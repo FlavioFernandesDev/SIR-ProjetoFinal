@@ -1,0 +1,15 @@
+{
+  "name": "fixmycampus-pitch-v3",
+  "private": true,
+  "description": "Gera o deck do Pitch Fase 1 (G07)",
+  "scripts": {
+    "mockups": "node shots.js",
+    "glifos": "node glyphs.js",
+    "deck": "node build.js ../FixMyCampus-Pitch-G07-v3.pptx"
+  },
+  "dependencies": {
+    "playwright-core": "^1.48.2",
+    "pptxgenjs": "^3.12.0",
+    "sharp": "^0.35.5"
+  }
+}
