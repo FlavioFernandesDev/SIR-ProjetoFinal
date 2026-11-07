@@ -81,6 +81,10 @@ Não nativa. O enunciado exige uma **aplicação web funcional** (secção 1) e,
 
 ---
 
+## Pitch Fase 1 — deck final
+
+**Apresentar:** [`docs/pitch/FixMyCampus-Pitch-G07-v3.pptx`](docs/pitch/FixMyCampus-Pitch-G07-v3.pptx) (backup em PDF ao lado). Análise dos critérios, das versões anteriores e o guião cronometrado em [`docs/pitch/ANALISE_E_DECK_V3.md`](docs/pitch/ANALISE_E_DECK_V3.md). Notas de orador com texto integral, tempos e respostas a perguntas estão dentro do `.pptx`.
+
 ## Estrutura do pitch (Fase 1)
 
 **Formato:** 6 min/grupo = 1 min setup + 3 min pitch + 2 min questões. 3–5 slides chegam.
