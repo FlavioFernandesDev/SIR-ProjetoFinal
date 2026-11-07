@@ -1,0 +1,126 @@
+# FixMyCampus — Projeto Final de SIR
+
+**UC:** Sistemas de Informação em Rede (SIR) · ESTG · IPVC · 2026/27
+**Grupo:** `PFSIR_G07`
+
+| Elemento | Nº Aluno | Observações |
+|---|---|---|
+| Afonso Barbosa | 33157 | Representante do grupo (faz a submissão no Workshop) |
+| Henrique Siano Fernandes | 33393 | |
+| Flávio Fernandes | 33215 | Moderador do Bloco 1 do Pitch (13h40–14h22) |
+
+## A ideia (submetida a 29/10/2026)
+
+**FixMyCampus** — Painel de reporte geolocalizado de avarias do campus.
+
+- **Problema:** Pequenas avarias na faculdade (ar condicionado avariado, autoclismos com fuga, projetores sem cabo HDMI) demoram meses a ser resolvidas porque ninguém sabe onde reportar ou qual a prioridade.
+- **Solução:** Painel de reporte geolocalizado por piso/bloco onde os estudantes submetem o problema com foto e outros utilizadores fazem **upvote** para dar prioridade visual ao que afeta mais gente. Inclui estado do pedido (**Pendente → Em Análise → Resolvido**).
+- **Stakeholders:** Alunos, professores, técnicos, auxiliares e restantes membros da comunidade académica.
+
+> Submissão original na atividade "Indicação de Tema de Projeto" (Moodle), último registo 29/10/2026 21:54.
+
+---
+
+## ⚠️ Próximas datas e pendentes
+
+| O quê | Quando | Quem |
+|---|---|---|
+| **Pitch Fase 1** — 2.ª feira, **9 nov 2026, 13h30, sala A.2.1** | G07 apresenta às **14h16–14h22** (último do Bloco 1) | Grupo |
+| Submissão no Workshop "SIR — Projeto Final — Pitch Fase 1" (título + grupo + elementos) | **Antes do pitch** — ainda não submetido | **Afonso (representante)** |
+| Avaliação interpares (2 pitches por aluno, no Workshop) | Fase de avaliação abre após os pitches | Cada aluno individualmente |
+
+### Avaliação interpares atribuída (Fase 1)
+
+| Aluno | Avaliar | Avaliar |
+|---|---|---|
+| **Flávio** | G06 · 13h46–13h52 · *UNIPVC Share — Partilha de Materiais Académicos* | G11 · 14h04–14h10 · *VianaUnbound* |
+| Afonso | G04 · 13h40–13h46 · *Info Center* | G10 · 13h58–14h04 · *StudyBuddy* |
+| Henrique | G09 · 13h52–13h58 · *Unihub* | G14 · 14h40–14h46 · *Campus Help* |
+
+**6 critérios, escala 1–5** (1 Insuficiente · 3 Adequado · 5 Muito bem fundamentado): Problema e relevância · Solução proposta · Stakeholders e utilizadores · Protótipo/representação da ideia · Tecnologias e viabilidade · Comunicação e discussão. Requer ainda **ponto forte + aspeto a melhorar + sugestão concreta**. *(Mockups/esboços podem atingir o nível máximo nesta fase.)*
+
+---
+
+## Requisitos obrigatórios do projeto
+
+### Técnicos
+- [ ] API **RESTful**
+- [ ] Base de dados (**preferencialmente MongoDB**)
+- [ ] Backend em **Node.js/Express** (ou equivalente)
+- [ ] Frontend com ou sem framework
+- [ ] **Autenticação** e gestão de utilizadores
+- [ ] Pelo menos uma componente **tempo real** (ex.: WebSockets/Socket.IO)
+- [ ] **Deployment** num serviço adequado
+- [ ] **Git/GitHub Classroom** (branches + Pull Requests por feature)
+- [ ] **Documentação** no repositório
+
+### Ligação à comunidade
+- Stakeholders/utilizadores **reais** identificados desde o início
+- Envolvimento durante o projeto (requisitos, discussão, protótipos)
+- **Teste final com utilizadores reais** exteriores ao grupo
+- Evidências documentadas (notas, inquéritos, fotos, registos) + análise crítica do feedback
+
+### Utilização de IA
+Permitida como apoio, desde que **transparente, crítica e documentada** (ferramentas + finalidades). O grupo responde pelas decisões e pelo código.
+
+---
+
+## Fases do projeto
+
+| Fase | Foco | Resultado | Avaliação |
+|---|---|---|---|
+| **1 — Pitch inicial** | Ideia + problema + stakeholders + protótipo | Pitch 9 nov | Docente + turma |
+| **2 — Desenvolvimento** | Implementação incremental (backend → frontend → auth → colaborativo → tempo real) | Versão estável | Acompanhamento formativo |
+| **3 — Protótipo funcional** | App utilizável por URL, sem instalação, com guia de teste e credenciais | Avaliação por pares + docente | Pares avaliam produto e UX |
+| **4 — Validação + Pitch final** | Teste com utilizadores + evidências + versão final | Problema → comunidade → solução → demo → evidências → feedback → reflexão | Apresentação final |
+
+**Ciclo global:** problema real → stakeholders → ideia/protótipo → desenvolvimento → avaliação por pares → teste com utilizadores → feedback → melhoria.
+
+---
+
+## Estrutura do pitch (Fase 1)
+
+**Formato:** 6 min/grupo = 1 min setup + 3 min pitch + 2 min questões. 3–5 slides chegam.
+
+1. **Problema** — que necessidade? quem é afetado? porquê relevante?
+2. **Solução** — a ideia e o valor acrescentado
+3. **Stakeholders e utilizadores** — quem usa/é impactado; como serão envolvidos
+4. **Protótipo** — esboço, wireframe, mockup ou fluxo das funcionalidades principais
+5. **Tecnologias** — quais e porquê
+
+Sugestões: mensagem simples, focada e visual; sustentar o problema com observações/evidências; distinguir proposta atual de funcionalidades-hipótese; justificar opções tecnológicas.
+
+---
+
+## Estrutura deste repositório
+
+```
+.
+├── README.md              ← este ficheiro
+├── .env                   ← credenciais Moodle (NÃO commitado; ver .gitignore)
+├── docs/
+│   ├── moodle/            ← PDFs + texto extraído da UC (fonte: elearning.ipvc.pt)
+│   │   ├── SIR_2026_27_Enunciado_Geral_e_Fases.pdf   ← ENUNCIADO OFICIAL
+│   │   ├── Orientacoes_para_o_Pitch_9.11.pdf
+│   │   ├── Escalonamento_Apresentacoes_Pitch1_9nov.pdf
+│   │   ├── Avaliacao_interpares_Instrucoes_e_escala.pdf
+│   │   └── Avaliacao_folha_registo_papel.pdf
+│   └── info_geral/        ← materiais de apoio da UC (Atividade Prática #1)
+│       ├── REST_API.pdf   ← guia Node/Express/MongoDB/JSON-Server/Swagger
+│       ├── template_repo.zip ← template com estrutura frontend/backend/mock-data/tests
+│       └── BD.json
+└── (app/)                 ← código da aplicação (a criar na Fase 2)
+```
+
+**Fonte:** Moodle@UNIPVC 2026/27 → curso `id=3506` (SIR) → secção *Projeto Final*. Recolhido em 07/11/2026.
+
+## Estado
+
+- [x] Grupo constituído (PFSIR_G07)
+- [x] Tema submetido ("Indicação de Tema de Projeto", 29/10)
+- [ ] Submissão no Workshop Pitch Fase 1 (representante) — **antes de 9/11**
+- [ ] Preparar pitch + mockup — **9/11, 14h16**
+- [ ] Avaliação interpares (2 pitches, após apresentações)
+- [ ] Fase 2 — desenvolvimento incremental
+- [ ] Fase 3 — protótipo funcional + avaliação por pares
+- [ ] Fase 4 — teste com utilizadores + pitch final

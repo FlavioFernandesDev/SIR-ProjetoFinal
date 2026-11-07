@@ -1,0 +1,242 @@
+    PROJETO — APLICAÇÃO WEB COLABORATIVA
+                         Sistemas de Informação em Rede · 2026/27
+                                    Enunciado geral e fases do projeto
+
+
+
+1. Enquadramento
+O projeto consiste na conceção, desenvolvimento e validação de uma aplicação web funcional orientada
+para uma necessidade, problema ou oportunidade concreta da comunidade académica, escolar ou do
+território próximo.
+
+O projeto pretende explorar a tecnologia como instrumento para ativar uma consciência cidadã e
+participativa na comunidade, envolvendo as pessoas na identificação de problemas, necessidades e
+oportunidades e mobilizando-as para contribuir, de forma ativa e colaborativa, para a construção de
+soluções com impacto positivo.
+
+Mais do que desenvolver uma solução exclusivamente técnica, pretende-se que os estudantes
+estabeleçam uma relação efetiva com uma comunidade de utilizadores, compreendam o contexto em que
+a aplicação poderá ser utilizada e desenvolvam uma solução informada pelas necessidades e contributos
+dessas pessoas.
+
+As aplicações deverão, preferencialmente, possuir uma dimensão colaborativa, promovendo participação,
+interação, partilha de informação ou recursos, produção de conhecimento coletivo ou outras formas de
+colaboração. Idealmente, a aplicação deverá ganhar valor à medida que mais pessoas participam e
+contribuem.
+
+
+
+2. Requisitos obrigatórios de ligação à comunidade
+•   Stakeholders e utilizadores reais: Cada grupo deverá identificar, desde o início, um conjunto de
+    stakeholders e/ou potenciais utilizadores interessados na aplicação. Devem privilegiar-se
+    comunidades acessíveis aos próprios estudantes: colegas, estudantes de outros anos ou cursos,
+    docentes, funcionários, núcleos, representantes de turma, familiares, vizinhos ou outros utilizadores
+    diretamente relacionados com o problema.
+•   Envolvimento durante o projeto: Os utilizadores deverão contribuir para compreender o problema e,
+    sempre que adequado, para recolher ou validar requisitos, discutir funcionalidades e experimentar
+    protótipos.
+•   Teste final com utilizadores: A versão final deverá ser testada por utilizadores reais exteriores ao grupo
+    e representativos, tanto quanto possível, do público-alvo. O objetivo é perceber se a aplicação
+    responde ao problema, que dificuldades surgem e que alterações ou melhorias são sugeridas.
+•   Evidências e feedback: O grupo deverá documentar o envolvimento realizado através de evidências
+    adequadas: notas, questionários, fotografias ou capturas, registos de utilização, observações,
+    resultados agregados ou outros elementos. O feedback deverá ser sintetizado e analisado
+    criticamente. Não é obrigatório implementar todas as sugestões, mas as decisões deverão poder ser
+    justificadas.
+
+
+                                   Sistemas de Informação em Rede · Projeto 2026/27
+3. Objetivos
+1.   Identificar uma necessidade, problema ou oportunidade com relevância para uma comunidade real.
+2.   Contactar e envolver potenciais stakeholders e utilizadores.
+3.   Recolher e analisar necessidades e requisitos.
+4.   Conceber e desenvolver uma aplicação web full-stack adequada ao problema.
+5.   Aplicar práticas de desenvolvimento colaborativo com Git e GitHub.
+6.   Desenvolver e integrar funcionalidades de forma incremental.
+7.   Envolver utilizadores reais na experimentação e avaliação da aplicação.
+8.   Recolher evidências, analisar feedback e refletir criticamente sobre os resultados.
+9.   Participar na avaliação e discussão dos projetos dos restantes grupos.
+
+
+
+4. Requisitos técnicos
+•    API RESTful.
+•    Base de dados, preferencialmente MongoDB.
+•    Backend em Node.js/Express ou tecnologia equivalente.
+•    Frontend desenvolvido com ou sem framework.
+•    Autenticação e gestão de utilizadores.
+•    Pelo menos uma componente de comunicação ou atualização em tempo real, por exemplo através de
+     WebSockets/Socket.IO.
+•    Deployment da aplicação num serviço adequado.
+•    Git/GitHub Classroom para gestão do código e do processo de desenvolvimento.
+•    Documentação adequada no repositório.
+
+
+
+5. Desenvolvimento colaborativo
+O desenvolvimento deverá ser incremental. As funcionalidades relevantes deverão, sempre que adequado,
+ser desenvolvidas em branches próprias e integradas através de Pull Requests (PR). Os PR deverão ajudar a
+documentar a evolução do projeto e tornar identificáveis os contributos dos diferentes elementos da
+equipa.
+
+Não é obrigatória, nesta edição, a revisão formal de código entre grupos. A avaliação entre pares incidirá
+sobre os projetos, protótipos, funcionalidades, experiência de utilização, decisões e resultados
+apresentados.
+
+
+
+6. Temáticas
+Os grupos são incentivados a procurar problemas com ligação à comunidade académica, à escola ou ao
+território próximo. Os exemplos seguintes são inspiradores e não constituem uma lista fechada.
+
+•    Right to the School — Quem consegue usar e participar na nossa escola?: Observar como a
+     comunidade utiliza a escola, identificar necessidades, barreiras e oportunidades relacionadas com
+     estudo, convívio, descanso, acessibilidade, inclusão, circulação ou participação e transformar
+     observações individuais em evidência e propostas coletivas de melhoria.
+•    Campus Voice: Dar visibilidade a problemas, necessidades e propostas da comunidade académica e
+     permitir discussão e acompanhamento.
+                                  Sistemas de Informação em Rede · Projeto 2026/27
+•   Campus Help: Criar uma rede de entreajuda para pedir e oferecer apoio, conhecimentos,
+    competências ou pequenas ajudas.
+•   UNIPVC Share: Promover empréstimo, troca, oferta e reutilização de livros, materiais e outros
+    recursos.
+•   Green School / Green Campus: Identificar problemas e oportunidades de sustentabilidade e mobilizar
+    a comunidade para pequenas ações de melhoria.
+•   Safe Routes to School: Documentar percursos quotidianos e dificuldades relacionadas com
+    deslocações a pé, bicicleta ou transportes.
+•   Accessibility Map: Construir colaborativamente um retrato da acessibilidade dos espaços e tornar
+    visíveis barreiras e possibilidades de melhoria.
+•   Campus Life: Criar, descobrir e participar em atividades académicas, culturais, sociais ou desportivas.
+•   Local Stories: Associar lugares a histórias, fotografias, testemunhos e memória local.
+•   Viana Outdoor: Criar e partilhar atividades e percursos outdoor e aproximar pessoas com interesses
+    comuns.
+•   OceanWatch / EcoWatch: Transformar observações ambientais individuais em informação coletiva e
+    apoiar iniciativas comunitárias.
+•   Right to the Neighbourhood: Observar criticamente o território próximo, identificar problemas e
+    oportunidades e construir propostas coletivas de melhoria.
+
+
+
+7. Utilização de Inteligência Artificial
+É permitida a utilização de ferramentas de Inteligência Artificial como apoio ao processo de
+desenvolvimento. A utilização deverá ser transparente, crítica e documentada, identificando as
+ferramentas e as finalidades de utilização. O grupo permanece responsável pelas decisões tomadas, pelo
+código entregue e pela capacidade de compreender, explicar e modificar a solução.
+
+
+
+
+                                  Sistemas de Informação em Rede · Projeto 2026/27
+8. Fases do Projeto
+O projeto desenvolve-se de forma incremental. Cada fase deverá contribuir para a seguinte, permitindo
+passar de uma ideia sustentada por utilizadores reais para um produto funcional, avaliado por pares e
+finalmente validado junto da comunidade.
+
+    Fase                      Foco                           Resultado principal         Avaliação / feedback
+    Fase 1                    Pitch inicial                  Ideia + problema +          Docente + feedback da
+                                                             stakeholders + protótipo    turma
+                                                             inicial
+    Fase 2                    Desenvolvimento                Implementação               Acompanhamento
+                                                             incremental das             formativo
+                                                             funcionalidades
+    Fase 3                    Protótipo funcional            Aplicação utilizável e      Avaliação por pares +
+                                                             testável                    docente
+    Fase 4                    Validação + Pitch final        Teste com utilizadores +    Apresentação e
+                                                             evidências + versão final   avaliação final
+
+Fase 1 — Pitch Inicial: Ideia e Protótipo
+Objetivo: apresentar e validar a ideia antes de avançar para o desenvolvimento intensivo. O pitch deverá
+mostrar que existe um problema suficientemente concreto, uma comunidade interessada e uma proposta
+de solução coerente.
+
+•     Problema, necessidade ou oportunidade identificada.
+•     Contexto local, académico ou escolar.
+•     Stakeholders e potenciais utilizadores já identificados/contactados.
+•     Evidências iniciais que sustentem o problema ou necessidade.
+•     Público-alvo e principais cenários de utilização.
+•     Funcionalidades essenciais propostas.
+•     Dimensão colaborativa/participativa da aplicação.
+•     Protótipo inicial: wireframes, mockups ou protótipo navegável.
+•     Primeira proposta de modelo de informação e tecnologias.
+
+Entrega sugerida: pitch + protótipo inicial + síntese breve do problema, stakeholders e requisitos.
+
+Feedback: docente e turma, com registo das principais observações a considerar na fase seguinte.
+
+Fase 2 — Desenvolvimento Incremental
+Objetivo: transformar a proposta num produto funcional através de ciclos curtos de implementação e teste.
+As funcionalidades deverão ser priorizadas e integradas progressivamente.
+
+•     Configuração do repositório e organização do trabalho.
+•     Implementação do backend, API e modelo de dados.
+•     Desenvolvimento do frontend.
+•     Autenticação e gestão de utilizadores.
+•     Implementação das funcionalidades colaborativas principais.
+•     Componente de comunicação/atualização em tempo real.
+•     Branches e Pull Requests para integração de features.
+•     Deployment progressivo e atualização da documentação.
+
+                                    Sistemas de Informação em Rede · Projeto 2026/27
+•   Contacto intermédio com utilizadores sempre que útil para validar opções.
+
+Resultado esperado: uma versão funcional suficientemente estável para poder ser utilizada e avaliada por
+pessoas exteriores ao grupo.
+
+Fase 3 — Protótipo Funcional e Avaliação por Pares
+Objetivo: colocar uma versão funcional do projeto nas mãos de outros estudantes, permitindo uma
+avaliação baseada na utilização efetiva da aplicação e não apenas na apresentação da ideia.
+
+•   Aplicação acessível através de URL e sem necessidade de instalação pelo avaliador.
+•   Credenciais e instruções de teste, quando necessárias.
+•   Percurso de teste curto que permita experimentar as funcionalidades principais.
+•   Identificação clara das funcionalidades efetivamente implementadas.
+•   Identificação de limitações conhecidas.
+•   Avaliação por outros grupos, incidindo no produto e na experiência de utilização.
+•   Recolha de feedback estruturado e sugestões de melhoria.
+•   Reflexão do grupo sobre o feedback recebido e seleção das alterações a realizar.
+
+Nota: a avaliação por pares não corresponde a uma revisão formal do código. Os colegas avaliam a
+aplicação, as funcionalidades, a adequação ao problema, a dimensão colaborativa e a experiência de
+utilização.
+
+Entrega sugerida: protótipo funcional + guia curto de teste + registo da avaliação/feedback recebido.
+
+Fase 4 — Teste com Utilizadores e Pitch Final
+Objetivo: fechar o ciclo iniciado com a comunidade, validar a solução junto de utilizadores reais e
+apresentar criticamente o percurso e os resultados do projeto.
+
+•   Realização obrigatória de teste final com utilizadores reais exteriores ao grupo.
+•   Descrição dos participantes e do contexto do teste, respeitando a privacidade.
+•   Registo das tarefas ou funcionalidades experimentadas.
+•   Evidências do teste e da interação realizada.
+•   Síntese do feedback recebido.
+•   Identificação do que funcionou bem e das principais dificuldades.
+•   Alterações realizadas após a avaliação por pares e/ou teste com utilizadores.
+•   Limitações atuais e melhorias futuras concretas.
+•   Demonstração funcional da aplicação.
+•   Reflexão sobre o impacto potencial da solução na comunidade.
+
+Pitch final: deverá articular problema → comunidade → solução → demonstração → evidências → feedback →
+reflexão, mostrando não apenas o produto final, mas aquilo que o grupo aprendeu ao colocá-lo em
+contacto com utilizadores reais.
+
+Entrega sugerida: aplicação final + repositório/documentação + evidências e síntese do teste com
+utilizadores + apresentação final.
+
+
+
+
+                                   Sistemas de Informação em Rede · Projeto 2026/27
+9. Ciclo global do projeto
+PROBLEMA REAL → STAKEHOLDERS → IDEIA/PROTÓTIPO → DESENVOLVIMENTO → AVALIAÇÃO
+          POR PARES → TESTE COM UTILIZADORES → FEEDBACK → MELHORIA
+
+O objetivo final não é apenas produzir uma aplicação tecnicamente funcional, mas demonstrar a
+capacidade de utilizar a tecnologia para compreender uma realidade, envolver pessoas e contribuir
+positivamente para a comunidade.
+
+
+
+
+                                 Sistemas de Informação em Rede · Projeto 2026/27
+

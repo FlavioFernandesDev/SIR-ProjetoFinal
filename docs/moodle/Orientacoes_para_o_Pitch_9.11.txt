@@ -1,0 +1,71 @@
+PITCH · FASE 1
+
+Apresentação da proposta de projeto
+SIR | Orientações para as equipas
+
+
+ SEGUNDA-FEIRA · 9 NOVEMBRO 2026                                 13h30 · SALA A.2.1
+
+
+
+Objetivo
+Comunicar de forma clara e convincente uma proposta de projeto: o problema identificado, a solução
+pensada, os seus destinatários e a abordagem inicial de desenvolvimento. Nesta fase, não se exige um
+produto funcional, mas uma proposta fundamentada e discutível.
+
+
+Organização do tempo · 6 minutos por equipa
+
+
+ 1 min                                  3 min                                 2 min
+ SETUP                                  PITCH                                 QUESTÕES
+
+ Preparação e transição                 Apresentação da proposta              Discussão e feedback
+
+
+
+
+Conteúdos possíveis para o pitch
+A estrutura seguinte é indicativa. Cada equipa pode adaptá-la à natureza do seu projeto e à mensagem que
+pretende transmitir.
+
+
+ 01       Problema
+          Que necessidade ou desafio se pretende resolver? Quem é afetado e porque é relevante?
+
+
+ 02       Solução
+          Qual é a ideia proposta? Como responde ao problema e que valor acrescenta?
+
+
+ 03       Stakeholders e utilizadores
+          Quem utilizará ou será impactado pela solução? Que entidades ou pessoas poderão colaborar e como
+          serão envolvidas?
+
+
+ 04       Protótipo
+          Como poderá funcionar a solução? Mostrar, se possível, um esboço, wireframe, mockup ou fluxo das
+          funcionalidades principais.
+
+
+ 05       Tecnologias
+          Que tecnologias estão a ser consideradas e porquê? Qual a sua adequação às funcionalidades previstas?
+
+
+
+Sugestões para a apresentação
+• Privilegiar uma mensagem simples, focada e visual; 3 a 5 slides poderão ser suficientes.
+• Sempre que possível, sustentar o problema com observações ou evidências iniciais.
+• Identificar stakeholders concretos e explicar como se pretende recolher contributos.
+• Distinguir claramente a proposta atual das funcionalidades que ainda são hipóteses.
+• Justificar as opções tecnológicas em função do problema e da solução.
+
+
+Discussão · 2 minutos
+As questões e sugestões dos docentes e colegas destinam-se a ajudar a clarificar o problema, ajustar o âmbito,
+identificar riscos e orientar os próximos passos.
+
+
+ Ideia-chave · Mais importante do que mostrar trabalho já implementado é explicar o que se pretende resolver,
+ para quem, como e porquê.
+

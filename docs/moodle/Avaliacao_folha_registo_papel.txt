@@ -1,0 +1,71 @@
+SIR PROJETO FINAL PITCH FASE 1
+Registo de avaliação interpares em papel
+9 novembro 2026 · 13h30 · A.2.1
+
+Nome do avaliador
+
+N.º de aluno                                                          Meu grupo
+
+Avalia os dois grupos que te foram atribuídos. Assinala uma pontuação por critério.
+1 Insuficiente 2 Pouco desenvolvido 3 Adequado
+4 Bem desenvolvido 5 Muito bem fundamentado
+
+AVALIAÇÃO 1                        ID do grupo avaliado                             Horário
+
+Título do projeto
+
+
+ Critério                                                                       1             2   3   4   5
+
+ Problema e relevância
+
+ Solução proposta
+
+ Stakeholders e utilizadores
+
+ Protótipo ou representação da ideia
+
+ Tecnologias e viabilidade
+
+ Comunicação e discussão
+
+Ponto forte
+
+Aspeto a melhorar
+
+Sugestão concreta
+
+
+
+
+AVALIAÇÃO 2                        ID do grupo avaliado                             Horário
+
+Título do projeto
+
+
+ Critério                                                                       1             2   3   4   5
+
+ Problema e relevância
+
+ Solução proposta
+
+ Stakeholders e utilizadores
+
+ Protótipo ou representação da ideia
+
+ Tecnologias e viabilidade
+
+ Comunicação e discussão
+
+Ponto forte
+
+Aspeto a melhorar
+
+Sugestão concreta
+
+
+
+
+Um mockup ou esboço pode alcançar o nível máximo nesta fase.
+Preenche as duas avaliações e entrega esta folha ao docente.
+

@@ -1,0 +1,10 @@
+# Segredos / credenciais
+.env
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
