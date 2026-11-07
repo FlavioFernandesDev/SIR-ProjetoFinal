@@ -1,6 +1,6 @@
 # Avaliação do PPT do pitch (versão do Afonso) — G07 FixMyCampus
 
-**Ficheiro:** `FixMyCampus-Pitch-G07.pptx` (6 slides) · Avaliado 07/11/2026 contra a rúbrica oficial (6 critérios × escala 1–5) e as "Orientações para o Pitch" do docente.
+**Ficheiro avaliado:** `FixMyCampus-Pitch-G07-v1.pptx` (6 slides) · Avaliado 07/11/2026 contra a rúbrica oficial (6 critérios × escala 1–5) e as "Orientações para o Pitch" do docente.
 
 **Verídio global: 7,5/10 — base muito forte. Com os fixes abaixo chega a ~9.** O deck já faz o que 90% dos grupos não faz: tem dados reais (n=19), estrutura certa e notas de orador com timing.
 
@@ -58,7 +58,7 @@
 
 ## Versão 2 (implementada)
 
-`FixMyCampus-Pitch-G07-v2.pptx` — mesmos template e imagens, com todos os fixes P0/P1/P2 aplicados via script (texto dos slides, notas reescritas com papéis e timings, fecho novo). **Ainda é preciso:** abrir, confirmar que o layout não desalinhou, e rever o checklist dos wireframes.
+`FixMyCampus-Pitch-G07-v2.pptx` — mesmos template e imagens da v1, com todos os fixes P0/P1/P2 aplicados via script (texto dos slides, notas reescritas com papéis e timings, fecho novo). **Ainda é preciso:** abrir, confirmar que o layout não desalinhou, e rever o checklist dos wireframes.
 
 ### Timing da v2 (fala total 2:50)
 
