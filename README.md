@@ -63,6 +63,9 @@
 ### Utilização de IA
 Permitida como apoio, desde que **transparente, crítica e documentada** (ferramentas + finalidades). O grupo responde pelas decisões e pelo código.
 
+### Pode ser uma mobile app?
+Não nativa. O enunciado exige uma **aplicação web funcional** (secção 1) e, na Fase 3, **acessível por URL e sem instalação pelo avaliador**. A abordagem certa é uma **web app mobile-first / PWA**: `manifest.json` + service worker (instalável no ecrã principal), câmara via `getUserMedia`/`<input capture>`, geolocalização via Geolocation API (ou seleção manual de bloco/piso). Ideal para o caso de uso do FixMyCampus ("vejo a avaria → foto → reporto").
+
 ---
 
 ## Fases do projeto
