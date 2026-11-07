@@ -87,8 +87,8 @@ Avaliam-nos 6 colegas e o docente. Os 6 critérios têm o mesmo peso, numa escal
 
 | Slide | Orador | Tempo | Mensagem |
 |---|---|---|---|
-| 1 · Capa | Afonso | 0:00–0:10 | Grupo e nome |
-| 2 · Problema | Afonso | 0:10–0:50 | 16 de 18 viram e não reportaram; ninguém sabe a quem reportar |
+| 1 · Capa | Afonso | 0:00–0:18 | **Hook: mãos ao ar** ("quem já teve uma aula com projetor/Wi‑Fi avariado? e quem reportou?") → a sala confirma o 89% ao vivo; plano B nas notas |
+| 2 · Problema | Afonso | 0:18–0:50 | 16 de 18 viram e não reportaram; ninguém sabe a quem reportar |
 | 3 · Solução | Henrique | 0:50–1:20 | Reportar → votar → acompanhar; um duplicado é um voto |
 | 4 · Protótipo | Henrique | 1:20–1:55 | O fluxo nos 3 ecrãs; mockup com dados fictícios |
 | 5 · Stakeholders | Flávio | 1:55–2:20 | 19 ouvidos; próximo passo: os serviços técnicos |

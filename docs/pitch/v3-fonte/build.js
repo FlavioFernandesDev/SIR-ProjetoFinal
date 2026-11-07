@@ -105,11 +105,17 @@ pres.addSection({ title: 'Pitch' });
     { text: 'Licenciatura em Engenharia Informática' },
   ], { x: 5.0, y: 5.85, w: 4.05, h: 0.85, fontSize: 11, color: 'FFFFFF', align: 'right', paraSpaceAfter: 3, objectName: 'Docente' });
   s.addNotes(
-`AFONSO · 0:00–0:10 (10 s)
+`AFONSO · 0:00–0:18 (18 s)
 
-«Boa tarde. Somos o grupo G07 — Afonso, Henrique e Flávio — e este é o FixMyCampus.»
+«Boa tarde. Pergunta rápida: quem aqui já teve uma aula em que o projetor ou o Wi‑Fi falhou?»
+[esperar mãos]
+«E quem disso reportou a alguém?»
+[mãos não sobem]
+«Acabaram de confirmar o nosso inquérito: 89% não reporta. Somos o G07 — Afonso, Henrique e Flávio — e isto é o FixMyCampus.»
 
-[Avançar logo. Não ler o slide.]`);
+[PLANO B, se a sala estiver morta: «Boa tarde. O projetor desta sala funciona — hoje tivemos sorte. Mas no dia em que avariar: quem sabe para onde ir reportar? Ninguém. Somos o G07 — e isto é o FixMyCampus.»]
+
+[Olhar para a sala nas duas perguntas; sorrir; só depois avançar. Não ler o slide.]`);
 }
 
 // ======================================================================
@@ -162,9 +168,9 @@ pres.addSection({ title: 'Pitch' });
     { x: 0.5, y: 6.3, w: 9, h: 0.4, fontSize: 9, color: MUTED, objectName: 'Fonte' });
 
   s.addNotes(
-`AFONSO · 0:10–0:50 (40 s)
+`AFONSO · 0:18–0:50 (32 s)
 
-«Antes de desenhar fosse o que fosse, fomos perguntar. Inquérito anónimo, 19 respostas: 16 estudantes e 3 técnicos e auxiliares.
+«Fomos perguntar. Inquérito anónimo, 19 respostas: 16 estudantes e 3 técnicos e auxiliares.
 18 em 19 encontraram uma avaria nos últimos seis meses — sobretudo Wi‑Fi e casas de banho.
 Mas o número que nos fez avançar é este: dos 18 que viram uma avaria, 16 não a reportaram. [apontar para os pontos]
 E não é desinteresse: 11 em 19 deram nota 1 em 5 a saber a quem reportar.
