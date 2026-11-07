@@ -1,0 +1,21 @@
+# Segredos / credenciais
+.env
+
+# Materiais descarregados do Moodle
+docs/moodle/moodle_estado.json
+docs/moodle/materiais/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# Editor
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
