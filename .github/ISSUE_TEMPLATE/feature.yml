@@ -1,0 +1,47 @@
+name: Funcionalidade
+description: Propor uma nova funcionalidade ou melhoria
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto e problema
+      description: Que necessidade resolve? Quem beneficia?
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: Comportamento pretendido, com detalhe suficiente para implementar.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceitação
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área principal
+      options:
+        - Backend / API
+        - Frontend / Interface
+        - Base de dados
+        - Tempo real
+        - Deploy / Infraestrutura
+        - Documentação
+        - Comunidade / Evidências
+    validations:
+      required: true
+  - type: input
+    id: dependencias
+    attributes:
+      label: Dependências
+      description: Issues ou PRs de que depende (opcional).
