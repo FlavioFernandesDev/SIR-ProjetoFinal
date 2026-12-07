@@ -26,6 +26,12 @@ npm run criar-tecnico -- "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 | `JWT_SECRET` | Chave usada para assinar os tokens |
 | `JWT_EXPIRES_IN` | Validade dos tokens (por omissão `7d`) |
 
+## Estado da API
+
+`GET /api/health` (público) devolve `200 { "estado": "ok", "baseDados": "ligada", "uptime": 12 }`.
+Se a ligação ao MongoDB estiver em baixo responde `503 { "estado": "indisponivel", "baseDados": "desligada" }`,
+por isso serve também como verificação de saúde no deploy.
+
 ## Autenticação
 
 Os pedidos autenticados levam o cabeçalho `Authorization: Bearer <token>`.

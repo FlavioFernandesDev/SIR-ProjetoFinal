@@ -99,6 +99,37 @@ Sugestões: mensagem simples, focada e visual; sustentar o problema com observa�
 
 ---
 
+## Como correr localmente
+
+Precisas de Node.js (versão LTS recente) e de um URI do MongoDB Atlas (pede-o ao grupo; nunca vai para o repositório).
+
+**Backend** (API em `http://localhost:3000`):
+
+```bash
+cd backend
+npm install
+cp .env.example .env     # preencher MONGODB_URI e JWT_SECRET
+npm run dev
+```
+
+Confirmar que está a funcionar: `curl http://localhost:3000/api/health` deve devolver `"estado":"ok"`.
+As rotas e a forma de criar o primeiro técnico estão em [`backend/README.md`](backend/README.md).
+
+**Frontend** (Ionic/Angular, em `http://localhost:4200`), quando a pasta `frontend/` estiver no branch:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+**Testes do backend:** `cd backend && npm test` (usam uma base de dados em memória, não tocam no Atlas).
+
+## Como trabalhamos (Git)
+
+- Uma branch por issue (`feature/<número>-<nome>`), com `Closes #<número>` na descrição do Pull Request.
+- Os Pull Requests vão para `dev`; no fim de cada sprint passa-se `dev` para `master`.
+
 ## Estrutura deste repositório
 
 ```
