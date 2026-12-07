@@ -1,5 +1,6 @@
 const Reporte = require("../models/Reporte");
 const ErroApi = require("../utils/ErroApi");
+const cloudinary = require("../config/cloudinary");
 
 const LIMITE_POR_OMISSAO = 20;
 const LIMITE_MAXIMO = 100;
@@ -77,11 +78,11 @@ async function criar(req, res) {
   const corpo = req.body || {};
   const local = corpo.local && typeof corpo.local === "object" ? corpo.local : {};
 
-  // Só se copiam os campos permitidos: estado, autor e votos nunca vêm do cliente.
-  const reporte = await Reporte.create({
+  // Só se copiam os campos permitidos: estado, autor, votos e foto nunca vêm do corpo do pedido
+  // (a foto só entra como ficheiro, no campo "foto" de um pedido multipart).
+  const reporte = new Reporte({
     titulo: textoOpcional(corpo.titulo, "O título"),
     descricao: textoOpcional(corpo.descricao, "A descrição"),
-    foto: textoOpcional(corpo.foto, "A foto"),
     categoria: textoOpcional(corpo.categoria, "A categoria"),
     local: {
       bloco: textoOpcional(local.bloco, "O bloco"),
@@ -91,6 +92,29 @@ async function criar(req, res) {
     autor: req.utilizador.id,
     historico: [{ estado: "Pendente", por: req.utilizador.id, nota: "Reporte criado" }],
   });
+
+  // Valida antes de enviar a foto, para não deixar imagens sem reporte.
+  await reporte.validate();
+
+  let foto;
+  if (req.file) {
+    try {
+      foto = await cloudinary.enviarFoto(req.file.buffer);
+    } catch (erro) {
+      if (erro instanceof ErroApi) throw erro;
+      console.error("Falha ao enviar a foto:", erro.message);
+      throw new ErroApi(502, "Não foi possível guardar a foto. Tente novamente");
+    }
+    reporte.foto = foto.url;
+    reporte.fotoId = foto.publicId;
+  }
+
+  try {
+    await reporte.save();
+  } catch (erro) {
+    if (foto) await cloudinary.apagarFoto(foto.publicId);
+    throw erro;
+  }
 
   await reporte.populate([
     { path: "autor", select: "nome" },

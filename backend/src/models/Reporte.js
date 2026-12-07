@@ -33,8 +33,9 @@ const reporteSchema = new mongoose.Schema(
       minlength: [5, "A descrição tem de ter pelo menos 5 caracteres"],
       maxlength: [1000, "A descrição não pode ter mais de 1000 caracteres"],
     },
-    // Caminho ou URL da foto. O upload em si é da issue #6.
-    foto: { type: String, trim: true, maxlength: [500, "O caminho da foto é demasiado longo"] },
+    // URL da foto no Cloudinary e o id público dela (para a poder apagar).
+    foto: { type: String, trim: true, maxlength: [500, "O URL da foto é demasiado longo"] },
+    fotoId: { type: String, trim: true, maxlength: 300 },
     local: {
       bloco: {
         type: String,
@@ -76,6 +77,7 @@ const reporteSchema = new mongoose.Schema(
         delete ret._id;
         delete ret.__v;
         delete ret.votos; // a lista de quem votou não é pública
+        delete ret.fotoId;
         return ret;
       },
     },

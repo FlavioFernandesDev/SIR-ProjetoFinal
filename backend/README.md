@@ -25,6 +25,7 @@ npm run criar-tecnico -- "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 | `MONGODB_URI` | Ligação ao MongoDB Atlas |
 | `JWT_SECRET` | Chave usada para assinar os tokens |
 | `JWT_EXPIRES_IN` | Validade dos tokens (por omissão `7d`) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Conta do Cloudinary para as fotos dos reportes (em alternativa, `CLOUDINARY_URL`). Opcionais: sem elas só falha o envio de fotos |
 
 ## Autenticação
 
@@ -52,25 +53,51 @@ Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, 
 `?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. Paginação: `?pagina=1&limite=20` (máx. 100).
 A resposta é `{ total, pagina, limite, reportes }`.
 
-Corpo do `POST`:
+Corpo do `POST` (JSON, sem foto):
 
 ```json
 {
   "titulo": "Projetor sem HDMI",
   "descricao": "O cabo HDMI da sala não funciona.",
   "categoria": "Projetor",
-  "local": { "bloco": "A", "piso": 2, "sala": "A.2.5" },
-  "foto": "/uploads/projetor.jpg"
+  "local": { "bloco": "A", "piso": 2, "sala": "A.2.5" }
 }
 ```
 
-`foto` e `local.sala` são opcionais. `estado`, `autor` e `votos` enviados no corpo são ignorados.
+`local.sala` é opcional. `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados.
+
+### Foto do reporte
+
+Para anexar uma foto, enviar `multipart/form-data` com o ficheiro no campo `foto`. Os campos de `local` vão como `local[bloco]`, `local[piso]` e `local[sala]`:
+
+```bash
+curl -X POST http://localhost:3000/api/reportes \
+  -H "Authorization: Bearer <token>" \
+  -F titulo="Projetor sem HDMI" -F descricao="O cabo HDMI não funciona." -F categoria=Projetor \
+  -F "local[bloco]=A" -F "local[piso]=2" -F "local[sala]=A.2.5" \
+  -F "foto=@projetor.jpg;type=image/jpeg"
+```
+
+```js
+// No frontend (Angular/Ionic): FormData, sem definir o Content-Type à mão
+const dados = new FormData();
+dados.append("titulo", titulo);
+dados.append("local[bloco]", "A");
+dados.append("local[piso]", "2");
+dados.append("foto", ficheiro); // File vindo de <input type="file" accept="image/*" capture>
+fetch("/api/reportes", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: dados });
+```
+
+- Formatos: JPG, PNG ou WebP. Tamanho máximo: 5 MB (`413` se passar). O tipo é confirmado pelo conteúdo do ficheiro, não só pelo que o cliente diz.
+- A foto fica no **Cloudinary** e o reporte guarda só o URL em `foto` (o disco do Render apaga os ficheiros a cada deploy).
+- Se os dados do reporte forem inválidos, a foto nem chega a ser enviada. Se o reporte não chegar a ser guardado depois do envio, a foto é apagada.
+- Sem as variáveis `CLOUDINARY_*` no `.env`, o servidor funciona mas os pedidos com foto respondem `503`. Os pedidos sem foto não são afetados.
 
 **Para quem trabalha nas issues seguintes**
 
 - **Votos (#5):** o modelo `Reporte` tem `votos` (lista de ids de utilizadores) e `totalVotos`. Basta fazer `push` em `votos` e `save()`: o `totalVotos` recalcula-se sozinho ao guardar (não funciona com `updateOne`/`findOneAndUpdate`). A lista `votos` nunca sai na API.
 - **Estados (#5):** ao mudar o `estado`, acrescentar uma entrada a `historico` (`{ estado, por, nota }`).
-- **Upload (#6):** `foto` guarda o caminho ou URL da imagem.
+- **Fotos (#6):** já resolvido: `foto` guarda o URL do Cloudinary (ver "Foto do reporte"). O `fotoId` interno (para apagar a imagem) não sai na API.
 
 ## Documentação (Swagger) e Postman
 

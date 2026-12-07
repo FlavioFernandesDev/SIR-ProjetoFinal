@@ -108,9 +108,22 @@ module.exports = {
         properties: {
           titulo: { type: "string", minLength: 3, maxLength: 100, example: "Projetor sem HDMI" },
           descricao: { type: "string", minLength: 5, maxLength: 1000, example: "O cabo HDMI da sala não funciona." },
-          foto: { type: "string", example: "/uploads/projetor.jpg" },
           categoria: { type: "string", enum: Reporte.CATEGORIAS },
           local: { $ref: "#/components/schemas/Local" },
+        },
+      },
+      NovoReporteComFoto: {
+        type: "object",
+        required: ["titulo", "descricao", "categoria", "local[bloco]", "local[piso]"],
+        description: "Os campos de `local` enviam-se como `local[bloco]`, `local[piso]` e `local[sala]`.",
+        properties: {
+          titulo: { type: "string", minLength: 3, maxLength: 100 },
+          descricao: { type: "string", minLength: 5, maxLength: 1000 },
+          categoria: { type: "string", enum: Reporte.CATEGORIAS },
+          "local[bloco]": { type: "string", enum: Reporte.BLOCOS },
+          "local[piso]": { type: "integer", minimum: Reporte.PISO_MIN, maximum: Reporte.PISO_MAX },
+          "local[sala]": { type: "string", example: "A.2.5" },
+          foto: { type: "string", format: "binary", description: "JPG, PNG ou WebP, até 5 MB" },
         },
       },
     },
@@ -328,11 +341,15 @@ module.exports = {
         summary: "Cria um reporte (qualquer utilizador autenticado)",
         description:
           "O autor é o utilizador autenticado e o estado inicial é `Pendente`. " +
-          "Os campos `estado`, `autor` e `votos` enviados no corpo são ignorados.",
+          "Os campos `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados: " +
+          "para anexar uma foto usar `multipart/form-data` com o ficheiro no campo `foto` (JPG, PNG ou WebP, até 5 MB).",
         security: seguranca,
         requestBody: {
           required: true,
-          content: { "application/json": { schema: { $ref: "#/components/schemas/NovoReporte" } } },
+          content: {
+            "application/json": { schema: { $ref: "#/components/schemas/NovoReporte" } },
+            "multipart/form-data": { schema: { $ref: "#/components/schemas/NovoReporteComFoto" } },
+          },
         },
         responses: {
           201: {
@@ -343,8 +360,11 @@ module.exports = {
               },
             },
           },
-          400: dadosInvalidos,
+          400: erro("Dados inválidos, ou foto que não é JPG, PNG ou WebP"),
           401: semSessao,
+          413: erro("A foto tem mais de 5 MB"),
+          502: erro("Não foi possível guardar a foto no Cloudinary"),
+          503: erro("O envio de fotos não está configurado no servidor"),
         },
       },
     },
