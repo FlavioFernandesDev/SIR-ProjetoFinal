@@ -23,6 +23,41 @@ const parametroId = (descricao) => ({
 
 const filtro = (name, description, schema) => ({ name, in: "query", required: false, description, schema });
 
+// Filtros, paginação e resposta partilhados pela lista pública
+// e por "os meus reportes".
+const parametrosLista = [
+  filtro("bloco", "Filtra por bloco", { type: "string", enum: Reporte.BLOCOS }),
+  filtro("piso", "Filtra por piso", {
+    type: "integer",
+    minimum: Reporte.PISO_MIN,
+    maximum: Reporte.PISO_MAX,
+  }),
+  filtro("estado", "Filtra por estado", { type: "string", enum: Reporte.ESTADOS }),
+  filtro("categoria", "Filtra por categoria", { type: "string", enum: Reporte.CATEGORIAS }),
+  filtro("pagina", "Número da página (a começar em 1)", { type: "integer", minimum: 1, default: 1 }),
+  filtro("limite", "Reportes por página", { type: "integer", minimum: 1, maximum: 100, default: 20 }),
+];
+
+const respostaLista = {
+  200: {
+    description: "Página de reportes",
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          properties: {
+            total: { type: "integer", description: "Total de reportes que cumprem os filtros" },
+            pagina: { type: "integer" },
+            limite: { type: "integer" },
+            reportes: { type: "array", items: { $ref: "#/components/schemas/Reporte" } },
+          },
+        },
+      },
+    },
+  },
+  400: erro("Filtro ou paginação inválidos"),
+};
+
 module.exports = {
   openapi: "3.0.3",
   info: {
@@ -76,7 +111,11 @@ module.exports = {
         type: "object",
         properties: {
           estado: { type: "string", enum: Reporte.ESTADOS },
-          por: { $ref: "#/components/schemas/AutorResumo" },
+          por: {
+            type: "string",
+            description: "Nome do técnico que mudou o estado. Não vem quando foi o autor do reporte.",
+            example: "João Técnico",
+          },
           data: { type: "string", format: "date-time" },
           nota: { type: "string", example: "Reporte criado" },
         },
@@ -290,38 +329,9 @@ module.exports = {
         summary: "Lista reportes, ordenados por votos",
         description:
           "Ordenação: mais votos primeiro; em empate, o mais recente primeiro. " +
-          "A lista não inclui o `historico` (usar o detalhe).",
-        parameters: [
-          filtro("bloco", "Filtra por bloco", { type: "string", enum: Reporte.BLOCOS }),
-          filtro("piso", "Filtra por piso", {
-            type: "integer",
-            minimum: Reporte.PISO_MIN,
-            maximum: Reporte.PISO_MAX,
-          }),
-          filtro("estado", "Filtra por estado", { type: "string", enum: Reporte.ESTADOS }),
-          filtro("categoria", "Filtra por categoria", { type: "string", enum: Reporte.CATEGORIAS }),
-          filtro("pagina", "Número da página (a começar em 1)", { type: "integer", minimum: 1, default: 1 }),
-          filtro("limite", "Reportes por página", { type: "integer", minimum: 1, maximum: 100, default: 20 }),
-        ],
-        responses: {
-          200: {
-            description: "Página de reportes",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  properties: {
-                    total: { type: "integer", description: "Total de reportes que cumprem os filtros" },
-                    pagina: { type: "integer" },
-                    limite: { type: "integer" },
-                    reportes: { type: "array", items: { $ref: "#/components/schemas/Reporte" } },
-                  },
-                },
-              },
-            },
-          },
-          400: erro("Filtro ou paginação inválidos"),
-        },
+          "A lista é anónima (não inclui o `autor`) e não inclui o `historico` (usar o detalhe).",
+        parameters: parametrosLista,
+        responses: respostaLista,
       },
       post: {
         tags: ["Reportes"],
@@ -348,10 +358,21 @@ module.exports = {
         },
       },
     },
+    "/api/reportes/meus": {
+      get: {
+        tags: ["Reportes"],
+        summary: "Os reportes do utilizador com sessão iniciada",
+        description: "A mesma lista e os mesmos filtros, mas só com os reportes do próprio utilizador.",
+        security: seguranca,
+        parameters: parametrosLista,
+        responses: { ...respostaLista, 401: semSessao },
+      },
+    },
     "/api/reportes/{id}": {
       get: {
         tags: ["Reportes"],
         summary: "Detalhe de um reporte, com o histórico de estados",
+        description: "O reporte é anónimo: não inclui o `autor`. No histórico só vem o nome dos técnicos.",
         parameters: [parametroId("Id do reporte")],
         responses: {
           200: {
