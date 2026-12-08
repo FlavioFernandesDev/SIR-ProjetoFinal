@@ -29,8 +29,9 @@ function textoOpcional(valor, nome) {
   return valor;
 }
 
-async function listar(req, res) {
-  const filtro = {};
+// A lista pública e "os meus" são iguais; só muda o filtro extra.
+async function listarReportes(req, res, filtroExtra = {}) {
+  const filtro = { ...filtroExtra };
 
   const bloco = filtroDeLista(req.query, "bloco", Reporte.BLOCOS);
   if (bloco) filtro["local.bloco"] = bloco;
@@ -52,25 +53,41 @@ async function listar(req, res) {
   const [total, reportes] = await Promise.all([
     Reporte.countDocuments(filtro),
     Reporte.find(filtro)
-      .select("-historico -votos")
+      // O reporte é anónimo: o autor nunca sai na API pública.
+      .select("-historico -votos -autor")
       .sort({ totalVotos: -1, createdAt: -1, _id: -1 })
       .skip((pagina - 1) * limite)
-      .limit(limite)
-      .populate("autor", "nome"),
+      .limit(limite),
   ]);
 
   res.json({ total, pagina, limite, reportes });
 }
 
+async function listar(req, res) {
+  return listarReportes(req, res);
+}
+
+// Os reportes de quem tem sessão iniciada (ecrã "Os meus").
+async function meus(req, res) {
+  return listarReportes(req, res, { autor: req.utilizador.id });
+}
+
 async function obter(req, res) {
-  const reporte = await Reporte.findById(req.params.id).populate([
-    { path: "autor", select: "nome" },
-    { path: "historico.por", select: "nome" },
-  ]);
+  const reporte = await Reporte.findById(req.params.id)
+    // O reporte é anónimo: o autor nunca sai. No histórico só aparece o nome dos técnicos.
+    .select("-autor")
+    .populate("historico.por", "nome perfil");
   if (!reporte) {
     throw new ErroApi(404, "Reporte não encontrado");
   }
-  res.json({ reporte });
+
+  const dados = reporte.toJSON();
+  dados.historico = dados.historico.map((entrada) => ({
+    ...entrada,
+    por: entrada.por?.perfil === "tecnico" ? entrada.por.nome : undefined,
+  }));
+
+  res.json({ reporte: dados });
 }
 
 async function criar(req, res) {
@@ -99,4 +116,4 @@ async function criar(req, res) {
   res.status(201).json({ reporte });
 }
 
-module.exports = { listar, obter, criar };
+module.exports = { listar, meus, obter, criar };
