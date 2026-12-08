@@ -3,6 +3,7 @@
 **Fonte:** [Moodle@UNIPVC · Sistemas de Informação em Rede](https://elearning.ipvc.pt/ipvc2026/course/view.php?id=3506)
 **Curso:** `id=3506` · docente **Pedro Miguel Moreira**
 **Última recolha:** 6 dezembro 2026 · conta `flaviof` (Flávio Fernandes, 33215)
+**Correção de 8 dez 2026:** a submissão do Workshop e as avaliações do Afonso foram confirmadas por ele; não houve nova recolha ao Moodle.
 
 Este documento regista o que está efetivamente publicado na UC e o estado das
 atividades, para que qualquer elemento do grupo (ou agente) saiba com o que
@@ -13,18 +14,20 @@ conta sem ter de voltar a entrar no Moodle. Para atualizar, ver
 
 ## 1. Resumo executivo
 
-| Item | Estado em 6 dez 2026 |
+| Item | Estado em 6 dez 2026 (com a correção de 8 dez) |
 |---|---|
 | Fase 1 — Pitch (9 nov, A.2.1) | **Realizada**; deck v3 no repositório |
-| Submissão do grupo no Workshop "Pitch Fase 1" | **Não aparece como submetida** na conta do Flávio — ver §5 |
+| Submissão do grupo no Workshop "Pitch Fase 1" | **Submetida** pelo Afonso (representante) a 3 nov, 17:00. Não aparece na conta do Flávio — ver §5 |
 | Avaliação interpares do Flávio (2 pitches) | **Concluída** (2/2, 0 pendentes) |
+| Avaliação interpares do Afonso (2 pitches) | **Concluída** (2/2, confirmado por ele) |
 | "Indicação de Tema de Projeto" (29 out) | **Submetida** pelo grupo G07, ainda não avaliada |
 | Fase 2 — Desenvolvimento | **Sem materiais publicados** no Moodle à data da recolha |
 | Próximos eventos no calendário | Nenhum |
 | Mensagens / notificações | Nenhuma |
 
 Não há, portanto, nenhum enunciado novo por ler: o que existe é o que já está
-em `docs/moodle/`. O único sinal de alarme é a submissão do Workshop (§5).
+em `docs/moodle/`. Não ficou nada por fazer da Fase 1: a submissão do Workshop
+foi feita (§5).
 
 ---
 
@@ -120,24 +123,22 @@ Grupos que o Flávio avaliou na Fase 1:
 | **Grading evaluation** | **atual** |
 | Closed | por iniciar |
 
-**Submissão do grupo:** a página do workshop, na conta do Flávio, diz
-**"You have not submitted your work yet"**, e no livro de notas o item
-*"SIR — Projeto Final — Pitch Fase 1 (submission)"* (escala 0–30) está vazio.
+**Submissão do grupo:** feita pelo Afonso (representante) a **3 nov 2026,
+17:00**, com o título "G07 — FixMyCampus". Na conta do Flávio a página do
+workshop diz "You have not submitted your work yet" e no livro de notas o item
+*"SIR — Projeto Final — Pitch Fase 1 (submission)"* (escala 0–30) está vazio,
+porque o Moodle só mostra a submissão a quem a fez.
 
-**Avaliações:** 2 atribuídas, 2 feitas, 0 pendentes. Os dois trabalhos
+**Avaliações (Flávio):** 2 atribuídas, 2 feitas, 0 pendentes. Os dois trabalhos
 avaliados foram o UNIPVC Share (G06) e o VianaUnbound (G11), como previsto.
+As do Afonso também estão feitas (2/2).
 
-> ⚠️ **Risco:** o docente pediu explicitamente que o representante assegurasse
-> **uma única submissão do grupo** no Workshop. Na conta do Flávio não há
-> submissão visível. Se o Workshop estiver em modo de grupo (o esperado nesta
-> atividade), a submissão feita pelo Afonso apareceria também aqui — o que
-> sugere que **não foi submetida por ninguém**. Confirmar com o Afonso e, se
-> necessário, com o docente, antes que a fase de grading feche.
+> **Confirmado pelo Afonso (7 dez 2026):** o docente pediu **uma única
+> submissão do grupo** no Workshop e foi isso que aconteceu. A submissão não
+> aparecia na conta do Flávio só porque o Moodle a mostra apenas a quem
+> submete.
 > Nota: no livro de notas todos os itens estão com peso `0.00 % (Empty)`, ou
 > seja, a pauta ainda não foi configurada; não se pode ler daí uma nota final.
-
-Como o workshop está em *grading evaluation*, já não é possível submeter pela
-interface normal. A via é falar com o docente (Pedro Miguel Moreira).
 
 ---
 
@@ -187,8 +188,8 @@ Boas práticas:
 
 ## 8. O que ainda falta (checklist)
 
-- [ ] **Confirmar a submissão do grupo no Workshop** com o Afonso; se não
-      existir, contactar o docente — é o único ponto que pode custar nota na Fase 1.
+- [x] **Confirmar a submissão do grupo no Workshop** — feita pelo Afonso a
+      3 nov, 17:00 (confirmado por ele a 7 dez).
 - [ ] Confirmar se o repositório aceite é o do GitHub Classroom ou o pessoal.
 - [ ] Assim que a Fase 2 for publicada, recolher enunciado e prazos e juntar a
       `docs/moodle/`.

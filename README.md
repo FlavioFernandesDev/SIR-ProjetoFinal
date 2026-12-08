@@ -21,13 +21,13 @@
 
 ---
 
-## Estado atual (6 dez 2026)
+## Estado atual (8 dez 2026)
 
 | O quê | Quando | Estado |
 |---|---|---|
 | **Pitch Fase 1** — sala A.2.1 | 9 nov 2026, G07 às **14h16–14h22** | **Realizado** (deck v3) |
-| Submissão do grupo no Workshop "SIR — Projeto Final — Pitch Fase 1" | durante a fase de submissão | ⚠️ **Não aparece como submetida** na conta do Flávio — confirmar com o Afonso |
-| Avaliação interpares (2 pitches por aluno, no Workshop) | após os pitches | Flávio: **2/2 feitas** (0 pendentes) |
+| Submissão do grupo no Workshop "SIR — Projeto Final — Pitch Fase 1" | 3 nov 2026, 17:00 | **Submetida** pelo Afonso (representante): "G07 — FixMyCampus" |
+| Avaliação interpares (2 pitches por aluno, no Workshop) | após os pitches | Flávio e Afonso: **2/2 feitas** (Henrique: não confirmado) |
 | Fase 2 — desenvolvimento | — | Sem materiais publicados no Moodle |
 
 > Estado detalhado do Moodle (secções, anúncios, notas, workshop): [`docs/moodle/CONTEXTO_MOODLE.md`](docs/moodle/CONTEXTO_MOODLE.md).
@@ -151,7 +151,7 @@ resume secções, atividades, datas, anúncios, workshop, trabalhos e notas.
 - [x] Grupo constituído (PFSIR_G07)
 - [x] Tema submetido ("Indicação de Tema de Projeto", 29/10)
 - [x] Pitch Fase 1 + mockup (9/11, deck v3)
-- [ ] **Confirmar a submissão do grupo no Workshop Pitch Fase 1** — não aparece na conta do Flávio
+- [x] Submissão do grupo no Workshop Pitch Fase 1 (feita pelo Afonso, representante, a 3/11)
 - [x] Avaliação interpares do Flávio (2/2)
 - [ ] Fase 2 — desenvolvimento incremental (sem materiais publicados no Moodle)
 - [ ] Fase 3 — protótipo funcional + avaliação por pares
