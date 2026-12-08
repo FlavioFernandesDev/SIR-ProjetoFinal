@@ -46,12 +46,15 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 | Método | Rota | Acesso | Descrição |
 |---|---|---|---|
 | GET | `/api/reportes` | Público | Lista reportes ordenados por votos (empate: o mais recente primeiro) |
+| GET | `/api/reportes/meus` | Autenticado | Os reportes do utilizador com sessão iniciada (aceita os mesmos filtros) |
 | GET | `/api/reportes/:id` | Público | Detalhe, com o histórico de estados |
 | POST | `/api/reportes` | Autenticado | Cria um reporte. O autor é o utilizador autenticado e o estado inicial é `Pendente` |
 
 Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Pendente|Em Análise|Resolvido`,
 `?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. Paginação: `?pagina=1&limite=20` (máx. 100).
 A resposta é `{ total, pagina, limite, reportes }`.
+
+**O reporte é anónimo**, como foi dito no pitch: a lista e o detalhe públicas não devolvem o `autor`, e no histórico só aparece o nome de quem é técnico. Para o ecrã "Os meus" usar `/api/reportes/meus`.
 
 Corpo do `POST` (JSON, sem foto):
 

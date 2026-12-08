@@ -140,14 +140,14 @@ describe("GET /api/reportes", () => {
     );
   });
 
-  it("não expõe quem votou, o histórico nem o email do autor", async () => {
+  it("não expõe quem votou, o histórico nem o autor", async () => {
     await criarNaBd({ votos: votantes(2) });
 
     const res = await request(app).get("/api/reportes");
     const [reporte] = res.body.reportes;
     assert.equal(reporte.votos, undefined);
     assert.equal(reporte.historico, undefined);
-    assert.deepEqual(Object.keys(reporte.autor).sort(), ["id", "nome"]);
+    assert.equal(reporte.autor, undefined);
   });
 
   it("filtra por bloco, piso, estado e categoria", async () => {
@@ -233,12 +233,18 @@ describe("GET /api/reportes", () => {
 });
 
 describe("GET /api/reportes/:id", () => {
-  it("devolve o reporte com o histórico e o autor", async () => {
+  it("devolve o reporte com o histórico, mas sem o autor", async () => {
+    const tecnico = await User.create({
+      nome: "João Técnico",
+      email: "tecnico@exemplo.pt",
+      password: "segura123",
+      perfil: "tecnico",
+    });
     const reporte = await criarNaBd({
       votos: votantes(3),
       historico: [
         { estado: "Pendente", por: autor.id, nota: "Reporte criado" },
-        { estado: "Em Análise", por: autor.id, nota: "A ver" },
+        { estado: "Em Análise", por: tecnico.id, nota: "A ver" },
       ],
     });
 
@@ -247,12 +253,14 @@ describe("GET /api/reportes/:id", () => {
     assert.equal(res.body.reporte.id, reporte.id);
     assert.equal(res.body.reporte.totalVotos, 3);
     assert.equal(res.body.reporte.votos, undefined);
-    assert.deepEqual(Object.keys(res.body.reporte.autor).sort(), ["id", "nome"]);
+    assert.equal(res.body.reporte.autor, undefined);
     assert.deepEqual(
       res.body.reporte.historico.map((h) => h.estado),
       ["Pendente", "Em Análise"]
     );
-    assert.equal(res.body.reporte.historico[1].por.nome, "Ana Costa");
+    // O reporte é anónimo: no histórico só aparece o nome dos técnicos.
+    assert.equal(res.body.reporte.historico[0].por, undefined);
+    assert.equal(res.body.reporte.historico[1].por, "João Técnico");
   });
 
   it("devolve 404 para um reporte que não existe e 400 para um id inválido", async () => {
@@ -264,6 +272,41 @@ describe("GET /api/reportes/:id", () => {
   });
 });
 
+describe("GET /api/reportes/meus", () => {
+  it("exige sessão iniciada", async () => {
+    const res = await request(app).get("/api/reportes/meus");
+    assert.equal(res.status, 401);
+  });
+
+  it("devolve só os reportes de quem tem sessão iniciada", async () => {
+    const outro = await User.create({ nome: "Rui", email: "rui@exemplo.pt", password: "segura123" });
+    await criarNaBd({ titulo: "Meu reporte" });
+    await criarNaBd({ titulo: "Reporte do Rui", autor: outro.id });
+
+    const res = await request(app).get("/api/reportes/meus").set("Authorization", `Bearer ${token}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.total, 1);
+    assert.deepEqual(
+      res.body.reportes.map((r) => r.titulo),
+      ["Meu reporte"]
+    );
+  });
+
+  it("aceita os mesmos filtros da lista", async () => {
+    await criarNaBd({ titulo: "Pendente", estado: "Pendente" });
+    await criarNaBd({ titulo: "Resolvido", estado: "Resolvido" });
+
+    const res = await request(app)
+      .get("/api/reportes/meus")
+      .query({ estado: "Resolvido" })
+      .set("Authorization", `Bearer ${token}`);
+    assert.deepEqual(
+      res.body.reportes.map((r) => r.titulo),
+      ["Resolvido"]
+    );
+  });
+});
+
 describe("Swagger", () => {
   it("serve a especificação OpenAPI com as rotas dos reportes", async () => {
     const res = await request(app).get("/api-docs.json");
@@ -271,6 +314,7 @@ describe("Swagger", () => {
     assert.equal(res.body.openapi, "3.0.3");
     assert.ok(res.body.paths["/api/reportes"].get);
     assert.ok(res.body.paths["/api/reportes"].post);
+    assert.ok(res.body.paths["/api/reportes/meus"].get);
     assert.ok(res.body.paths["/api/reportes/{id}"].get);
   });
 
