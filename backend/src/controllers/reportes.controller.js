@@ -1,5 +1,6 @@
 const Reporte = require("../models/Reporte");
 const ErroApi = require("../utils/ErroApi");
+const cloudinary = require("../config/cloudinary");
 
 const LIMITE_POR_OMISSAO = 20;
 const LIMITE_MAXIMO = 100;
@@ -29,9 +30,8 @@ function textoOpcional(valor, nome) {
   return valor;
 }
 
-// A lista pública e "os meus" são iguais; só muda o filtro extra.
-async function listarReportes(req, res, filtroExtra = {}) {
-  const filtro = { ...filtroExtra };
+async function listar(req, res) {
+  const filtro = {};
 
   const bloco = filtroDeLista(req.query, "bloco", Reporte.BLOCOS);
   if (bloco) filtro["local.bloco"] = bloco;
@@ -53,52 +53,36 @@ async function listarReportes(req, res, filtroExtra = {}) {
   const [total, reportes] = await Promise.all([
     Reporte.countDocuments(filtro),
     Reporte.find(filtro)
-      // O reporte é anónimo: o autor nunca sai na API pública.
-      .select("-historico -votos -autor")
+      .select("-historico -votos")
       .sort({ totalVotos: -1, createdAt: -1, _id: -1 })
       .skip((pagina - 1) * limite)
-      .limit(limite),
+      .limit(limite)
+      .populate("autor", "nome"),
   ]);
 
   res.json({ total, pagina, limite, reportes });
 }
 
-async function listar(req, res) {
-  return listarReportes(req, res);
-}
-
-// Os reportes de quem tem sessão iniciada (ecrã "Os meus").
-async function meus(req, res) {
-  return listarReportes(req, res, { autor: req.utilizador.id });
-}
-
 async function obter(req, res) {
-  const reporte = await Reporte.findById(req.params.id)
-    // O reporte é anónimo: o autor nunca sai. No histórico só aparece o nome dos técnicos.
-    .select("-autor")
-    .populate("historico.por", "nome perfil");
+  const reporte = await Reporte.findById(req.params.id).populate([
+    { path: "autor", select: "nome" },
+    { path: "historico.por", select: "nome" },
+  ]);
   if (!reporte) {
     throw new ErroApi(404, "Reporte não encontrado");
   }
-
-  const dados = reporte.toJSON();
-  dados.historico = dados.historico.map((entrada) => ({
-    ...entrada,
-    por: entrada.por?.perfil === "tecnico" ? entrada.por.nome : undefined,
-  }));
-
-  res.json({ reporte: dados });
+  res.json({ reporte });
 }
 
 async function criar(req, res) {
   const corpo = req.body || {};
   const local = corpo.local && typeof corpo.local === "object" ? corpo.local : {};
 
-  // Só se copiam os campos permitidos: estado, autor e votos nunca vêm do cliente.
-  const reporte = await Reporte.create({
+  // Só se copiam os campos permitidos: estado, autor, votos e foto nunca vêm do corpo do pedido
+  // (a foto só entra como ficheiro, no campo "foto" de um pedido multipart).
+  const reporte = new Reporte({
     titulo: textoOpcional(corpo.titulo, "O título"),
     descricao: textoOpcional(corpo.descricao, "A descrição"),
-    foto: textoOpcional(corpo.foto, "A foto"),
     categoria: textoOpcional(corpo.categoria, "A categoria"),
     local: {
       bloco: textoOpcional(local.bloco, "O bloco"),
@@ -109,6 +93,29 @@ async function criar(req, res) {
     historico: [{ estado: "Pendente", por: req.utilizador.id, nota: "Reporte criado" }],
   });
 
+  // Valida antes de enviar a foto, para não deixar imagens sem reporte.
+  await reporte.validate();
+
+  let foto;
+  if (req.file) {
+    try {
+      foto = await cloudinary.enviarFoto(req.file.buffer);
+    } catch (erro) {
+      if (erro instanceof ErroApi) throw erro;
+      console.error("Falha ao enviar a foto:", erro.message);
+      throw new ErroApi(502, "Não foi possível guardar a foto. Tente novamente");
+    }
+    reporte.foto = foto.url;
+    reporte.fotoId = foto.publicId;
+  }
+
+  try {
+    await reporte.save();
+  } catch (erro) {
+    if (foto) await cloudinary.apagarFoto(foto.publicId);
+    throw erro;
+  }
+
   await reporte.populate([
     { path: "autor", select: "nome" },
     { path: "historico.por", select: "nome" },
@@ -116,4 +123,4 @@ async function criar(req, res) {
   res.status(201).json({ reporte });
 }
 
-module.exports = { listar, meus, obter, criar };
+module.exports = { listar, obter, criar };
