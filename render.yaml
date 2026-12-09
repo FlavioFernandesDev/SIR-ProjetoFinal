@@ -1,0 +1,30 @@
+# Deploy no Render a partir do branch dev. Os passos estão no README, na secção "Deploy".
+services:
+  - type: web
+    name: fixmycampus-api
+    runtime: node
+    plan: free
+    branch: dev
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - backend/** # só faz deploy quando a API muda
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # pede o valor no dashboard, ao criar
+      - key: JWT_SECRET
+        generateValue: true # o Render gera a chave
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # Upload de fotos: cloudinary.com → Dashboard → API Keys
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
