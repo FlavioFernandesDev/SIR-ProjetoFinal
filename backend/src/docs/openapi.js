@@ -58,6 +58,17 @@ const respostaLista = {
   400: erro("Filtro ou paginação inválidos"),
 };
 
+const respostaReporte = (descricao) => ({
+  description: descricao,
+  content: {
+    "application/json": {
+      schema: { type: "object", properties: { reporte: { $ref: "#/components/schemas/Reporte" } } },
+    },
+  },
+});
+
+const segurancaOpcional = [{}, { bearerAuth: [] }];
+
 module.exports = {
   openapi: "3.0.3",
   info: {
@@ -131,7 +142,11 @@ module.exports = {
           categoria: { type: "string", enum: Reporte.CATEGORIAS },
           estado: { type: "string", enum: Reporte.ESTADOS },
           autor: { $ref: "#/components/schemas/AutorResumo" },
-          totalVotos: { type: "integer", example: 23 },
+          totalVotos: { type: "integer", example: 23, description: "Inclui o voto do autor" },
+          jaVotei: {
+            type: "boolean",
+            description: "Só vem com sessão iniciada: se o utilizador já votou (o autor conta sempre como votado)",
+          },
           historico: {
             type: "array",
             description: "Só vem no detalhe (`GET /api/reportes/{id}`)",
@@ -343,6 +358,7 @@ module.exports = {
         description:
           "Ordenação: mais votos primeiro; em empate, o mais recente primeiro. " +
           "A lista é anónima (não inclui o `autor`) e não inclui o `historico` (usar o detalhe).",
+        security: segurancaOpcional,
         parameters: parametrosLista,
         responses: respostaLista,
       },
@@ -393,6 +409,7 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Detalhe de um reporte, com o histórico de estados",
         description: "O reporte é anónimo: não inclui o `autor`. No histórico só vem o nome dos técnicos.",
+        security: segurancaOpcional,
         parameters: [parametroId("Id do reporte")],
         responses: {
           200: {
@@ -405,6 +422,106 @@ module.exports = {
           },
           400: erro("Identificador inválido"),
           404: naoEncontrado,
+        },
+      },
+    },
+    "/api/reportes/semelhantes": {
+      get: {
+        tags: ["Reportes"],
+        summary: "Reportes abertos no mesmo local e categoria",
+        description:
+          "Para chamar antes de criar um reporte e sugerir votar num que já existe. " +
+          "Devolve até 5 reportes que não estão `Resolvido`, os mais votados primeiro. " +
+          "`sala` é opcional e compara-se sem distinguir maiúsculas.",
+        security: segurancaOpcional,
+        parameters: [
+          { ...parametrosLista[0], required: true },
+          { ...parametrosLista[1], required: true },
+          { ...parametrosLista[3], required: true },
+          filtro("sala", "Sala (opcional)", { type: "string", example: "A.2.5" }),
+        ],
+        responses: {
+          200: {
+            description: "Reportes semelhantes",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    total: { type: "integer" },
+                    reportes: { type: "array", items: { $ref: "#/components/schemas/Reporte" } },
+                  },
+                },
+              },
+            },
+          },
+          400: erro("Falta bloco, piso ou categoria, ou algum é inválido"),
+        },
+      },
+    },
+    "/api/reportes/{id}/votos": {
+      post: {
+        tags: ["Reportes"],
+        summary: '"Também me afeta": vota ou retira o voto',
+        description:
+          "Se o utilizador ainda não votou, vota; se já votou, retira o voto. " +
+          "O autor já conta como o primeiro voto e não pode votar no próprio reporte.",
+        security: seguranca,
+        parameters: [parametroId("Id do reporte")],
+        responses: {
+          200: {
+            description: "Voto registado ou retirado",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    totalVotos: { type: "integer", example: 24 },
+                    jaVotei: { type: "boolean", example: true },
+                  },
+                },
+              },
+            },
+          },
+          400: erro("Identificador inválido"),
+          401: semSessao,
+          403: erro("O autor não pode votar no próprio reporte"),
+          404: naoEncontrado,
+          409: erro("O reporte está resolvido"),
+        },
+      },
+    },
+    "/api/reportes/{id}/estado": {
+      patch: {
+        tags: ["Reportes"],
+        summary: "Muda o estado de um reporte (só técnicos)",
+        description:
+          "Mudanças permitidas: Pendente → Em Análise, Em Análise → Resolvido e Resolvido → Em Análise (reabrir). " +
+          "Para reabrir, a `nota` com o motivo é obrigatória. Cada mudança fica registada no histórico.",
+        security: seguranca,
+        parameters: [parametroId("Id do reporte")],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["estado"],
+                properties: {
+                  estado: { type: "string", enum: Reporte.ESTADOS },
+                  nota: { type: "string", maxLength: 300, example: "A verificar com a manutenção" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: respostaReporte("Reporte com o estado e o histórico atualizados"),
+          400: erro("Estado inválido, mudança não permitida ou falta o motivo para reabrir"),
+          401: semSessao,
+          403: semPermissao,
+          404: naoEncontrado,
+          409: erro("O estado mudou entretanto"),
         },
       },
     },
