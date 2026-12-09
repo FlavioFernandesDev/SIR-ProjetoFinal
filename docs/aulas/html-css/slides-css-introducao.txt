@@ -1,0 +1,341 @@
+Cascading Style Sheets : Overview
+
+        Pedro Miguel Moreira
+Dinosaur Style : styles in the pre-history
+
+
+
+    Previous to CSS
+    Style was mixed up with HTML
+    Special HTML Tags, some of them non-standard, as for instance (these tags are now
+    deprecated)
+     ▶ <font>, <basefont> and <center>
+     ▶ <marquee>
+    Style oriented properties in some tags, as for instance (these properties are now
+    deprecated) :
+     ▶ border, bgcolor, cellpadding, cellspacing from the <table> HTML element
+    <h1> <font size=“14px”> My First Header </font> </h1>
+    <p> <font size=“12px” color=“red” face=“Verdana”> My information goes here. </fo
+
+    <h1> <font size=“14px”> My Second Header </font> </h1>
+    <p> <font size=“12px” color=“red” face=“Verdana”> Different information goes her
+CSS : Definition
+
+
+
+
+    Brief Timeline
+    idea proposed in 1994, 1st version published 1996, but with pratical application only
+    some years later
+      ▶ CSS1 : 1996 ; CSS2 : 1998; CSS Selectors Level 3: 2011; CSS Media Queries :
+         2012; Media Queries Level 3 : 2024
+         read more here
+
+    CSS : A Stylesheet Language
+     ▶ Standards-based set of properties and attributes to define styles
+     ▶ Describing how elements should be rendered on screen, on paper, in speech, or on
+       other media.
+     ▶ Main Goal : separate content from form (style)
+CSS : Definition
+
+
+
+
+    CSS : A Language oriented to markup documents
+     ▶ To describe the presentation a document written in a markup language’ like
+       HTML or XML
+     ▶ Markup encoding: <p>My paragraph here.</p>
+     ▶ Defines the style of how things in
+       tags appear.
+     ▶ Font, color, size, margins, etc.
+
+    Inheritance and Cascading Rules
+    Rules to determine which declaratiion prevails when several rules apply to the same
+    markup
+CSS : Syntax
+
+   CSS Rule Syntax
+   selector {
+       property1: value1;
+       property2: value2;
+       /* comment */
+   }
+   Selector: expressions that select a set of elements to modify / apply the desired style
+   rules
+   CSS block : a set of CSS declarations, grouped inside curly braces;
+   CSS declaration: a pair of property : value closed by a semi-colon;
+   property: name of style property (e.g. color, border-width, margin, font-face, etc)
+   value: the value to apply. according to the property different values may apply.
+
+   CSS Rule Example
+   p,h3 {
+       color: skyblue;
+       border : 1px;
+       /* comment */
+   }
+CSS : Applying Styles to HTML
+
+
+
+
+   1 . inline style (not recommended)
+   Use the style property of an HTML element to define style.
+    <p style="color:red;">This is my first CSS example</p>
+   Avoid this form whenever possible (hard to read, maintain, reuse, does not separate
+   content from form)
+CSS : Applying Styles to HTML
+
+   2. internal style sheet
+   An internal stylesheet is defined within an HTML document. Only use this form for
+   very specific contexts. Prefer external CSS.
+   To create an internal stylesheet, place CSS code inside a <style> tag inside the
+   <head>
+     <head>
+        <title>My first CSS </title>
+        <style>
+          h1 {
+             color: blue;
+             background-color: yellow;
+          }
+          p {
+             color: red;
+          }
+        </style>
+     </head>
+     <body>
+        <h1>Hello!</h1>
+        <p>This is my first CSS</p>
+     </body>
+   </html>
+CSS : Applying Styles to HTML
+   3. external style sheet
+    ▶ An external stylesheet contains CSS in a separate file with a .css extension.
+    ▶ Recommended approach (can be easily reused in multiple documents; separation
+       between form and content)
+    ▶ several stylesheets can be loaded into the same document
+   the html file
+     <head>
+        <title>My CSS experiment</title>
+        <link rel="stylesheet" href="styles.css" />
+     </head>
+     <body>
+        <h1>Hello!</h1>
+        <p>This is my first CSS</p>
+     </body>
+   </html>
+   the styles.css file
+   h1 {
+               color: blue;
+               background-color: yellow;
+           }
+   p {
+               color: red;
+           }
+CSS : Selectors (basic examples)
+
+
+    element selector : selects nodes by element name
+    p {
+          color: black;
+          text-decoration: underline;
+          }
+
+    class selector : selects nodes by class name
+    .news {
+        font-size: larger;
+        }
+    <p class="news highlight"> * some text</p>
+    <div class="news"> * another content</p>
+
+    id selector : selects node by id
+    #copyright {
+        font-size: larger;
+        }
+    <p id=#copyright> * some text</p>
+CSS Cascade
+
+
+
+
+   cascade
+   Rules for elements can be set in several places (the origin):
+    ▶ user agent : e.g. the browser sets default rules for elements
+    ▶ user agent can have rules marked as !important (e.g. browser for visually impaired
+       sets font-size as !important)
+    ▶ users can configure browsers with specific styles (e.g. settings for color blindness)
+    ▶ from the author stylesheets (developer).
+   The cascading algorithm determines how to find the value to apply for each property.
+    1. Relevance: It first filters all the rules from the different sources to keep only the
+       rules that apply to a given element. That means rules whose selector matches the
+       given element and which are part of an appropriate media at-rule.
+    2. Origin and importance: Then it sorts these rules according to their importance,
+       that is, whether or not they are followed by !important, and by their origin.
+       Ignoring layers for the moment, the cascade order is as follows:
+CSS Cascade
+
+
+
+
+   cascade
+
+             Order (high to low)   Origin                     Importance
+             8                     CSS transitions
+             7                     user-agent (browser)       !important
+             6                     user                       !important
+             5                     author (developer)         !important
+             4                     CSS @keyframe animations
+             3                     author (developer)         normal
+             2                     user                       normal
+             1                     user-agent (browser)       normal
+CSS inheritance
+
+
+
+
+    inheritance
+     ▶ In CSS, inheritance controls what happens when no value is specified for a
+       property on an element.
+     ▶ style properties can be:
+         ▶ inherited properties, which by default are set to the computed value of the parent
+           element
+         ▶ non-inherited properties, which by default are set to initial value of the property
+     ▶ This behavior allows to define styles at parent elements that area inherited by
+       descendants in the DOM tree.
+     ▶ check in a CSS reference that color is an inherited property, but border is
+       non-inherited.
+CSS specifity
+
+
+    specifity
+     ▶ Specificity is the algorithm used by browsers to determine the CSS declaration
+       that is the most relevant to an element, which will allow to determine what value
+       to apply for a given element property. (If there are more than 1 declaration that
+       applies).
+     ▶ The basic idea is to determine how important is a selector. This importance is
+       related to specificity. The more specific, more importance.
+     ▶ Three columns (I,C,E) to sum up the number of:
+         ▶ E : Elements and pseudo-elements
+         ▶ C : Classes and pseudo-classes
+         ▶ I : IDs
+     ▶ I has the greater significance, and E the least. So the selector that has the
+       greatest value on I wins. Ties go through the values of C and then E.
+     ▶ Consider the following exceptions :
+         ▶ The universal selector * has value 0
+         ▶ the following pseudo-classes have no value: :is(); :not(), :has()
+     ▶ Inline declarations overwrite normal styles
+     ▶ !important rules overwrite all the others
+CSS specifity examples
+
+
+    specifity
+    Example 1
+    /* --------------------------------I-C-E-*/
+    [type="password"] {}            /* 0-1-0 */
+    input:focus {}                  /* 0-1-1 */
+    :root #myApp input:required {} /* 1-2-1 */ /* the more specific selector */
+
+    Example 2
+    p {}                             /* 0-0-1 */
+    :is(p) {}                        /* 0-0-1 */ /* :is() has no value */
+    h2:nth-last-of-type(n + 2) {}    /* 0-1-1 */
+    h2:has(~ h2) {}                  /* 0-0-2 */ /* has() has no value */
+    div.outer p {}                   /* 0-1-2 */
+    div:not(.inner) p {}             /* 0-1-2 */ /* not() has no value */
+        check your results here
+CSS exercise #1
+
+
+
+   Given the HTML available here that renders like the figure at the left side, devise a
+   CSS to present it like the figure at the right side.
+       do it here
+CSS exercise #1
+  1. General Body Formatting:               4. Section Formatting:
+   ▶ Set a font family of Arial,             ▶ Give the section a background color of
+     sans-serif                                white.
+   ▶ Set a background color of #f9f9f9.      ▶ Add a subtle shadow around the
+   ▶ Add some spacing (padding) around         section to make it stand out.
+     the page content.                       ▶ Add padding inside the section to give
+                                               some spacing around the text.
+  2. Header Formatting:                      ▶ Ensure that the section heading (h2)
+   ▶ Set the header background color to a      is a slightly darker shade of blue than
+     shade of blue (#4A90E2).                  the header background, and center it.
+   ▶ Make the heading (h1) text white and
+     center it.                             5. Footer Formatting:
+   ▶ Make the (p) under the heading light    ▶ Center the text inside the footer.
+     gray and italic.                        ▶ Give the footer a dark background
+                                               color, similar to the navigation bar,
+  3. Navigation Menu Formatting:               and set the text color to white.
+   ▶ Display the navigation links            ▶ Add some padding inside the footer to
+     horizontally.                             give it space.
+   ▶ Use a dark background (#333) for the
+     navigation menu
+   ▶ Remove list bullets and remove
+     padding and margins.
+   ▶ Set the links (a) inside the menu to
+     white, and make sure they are well
+     spaced from each other.
+CSS exercise #2
+   Starting with a single <div> This is a cool box </div>work out a CSS to produce
+   a render like the following image.
+CSS exercise #2
+    ▶ A reasonable width for a large box, say around 200 pixels.
+    ▶ A reasonable height for a large box, centering the text vertically in the process.
+    ▶ Center the box horizontally.
+    ▶ Center the text within the box.
+    ▶ A slight increase in font size, to around 17-18 pixel computed style. Use rems.
+      Write a comment about how you worked out the value.
+    ▶ A base color for the design. Give the box this color as its background color.
+    ▶ A contrasting color for the text and a black text shadow.
+    ▶ A fairly subtle border radius.
+    ▶ A 1-pixel solid border with a color similar to the base color, but a slightly darker
+      shade.
+    ▶ A linear semi-transparent black gradient that goes toward the bottom right corner.
+      Make it completely transparent at the start, grading to around 0.2 opacity by 30%
+      along, and remaining at the same color until the end.
+    ▶ Multiple box shadows. Give it one standard box shadow to make the box look
+      slightly raised off the page. The other two should be inset box shadows — a
+      semi-transparent white shadow near the top left and a semi-transparent black
+      shadow near the bottom right — to add to the nice raised 3D look of the box.
+CSS other features
+
+
+
+
+    selector combinators
+    combination of selectors to fine-tune the selection
+    media queries
+    to query about the render context in order to adpat style to media
+    at-rules
+     * multi-purpose. : charset encoding; import fonts; define keyframes for animation;
+    etc.
+    advanced features properties : transforms, animations, transitions
+    layout model related properties : positionioning, grid, flexbox. multiple-column.
+        learn more here
+resources, bibliography & tools
+
+
+
+
+    Recommended
+     ▶ BOOK LEARNING WEB DESIGN A BEGINNER’S GUIDE TO HTML, CSS,
+       JAVASCRIPT, AND WEB GRAPHICS by Jennifer Niederst Robbins [ch11-ch15]
+     ▶ WEB MDN Docs - Learn CSS - by Mozilla Contributors
+
+    Additional & Reference
+     ▶ cssreference.io Visual guide : https://cssreference.io/
+     ▶ BOOK CSS: The Definitive Guide: Web Layout and Presentation [5 ed.] by Chris
+       Meyer
+     ▶ W3C CSS Validation Service
+     ▶ Chrome Dev Tools || Firefox Developer Tools
+     ▶ WEB CSS Tricks Guides; CSS Tricks Almanac
+disclaimer
+
+
+
+
+    with parts inspired from:
+     ▶ MDN by Mozilla Contributors
+     ▶ LEARNING WEB DESIGN A BEGINNER’S GUIDE TO HTML, CSS,
+       JAVASCRIPT, AND WEB GRAPHICS by Jennifer Niederst Robbins
+

@@ -21,13 +21,16 @@
 
 ---
 
-## ⚠️ Próximas datas e pendentes
+## Estado atual (8 dez 2026)
 
-| O quê | Quando | Quem |
+| O quê | Quando | Estado |
 |---|---|---|
-| **Pitch Fase 1** — 2.ª feira, **9 nov 2026, 13h30, sala A.2.1** | G07 apresenta às **14h16–14h22** (último do Bloco 1) | Grupo |
-| Submissão no Workshop "SIR — Projeto Final — Pitch Fase 1" (título + grupo + elementos) | **Antes do pitch** — ainda não submetido | **Afonso (representante)** |
-| Avaliação interpares (2 pitches por aluno, no Workshop) | Fase de avaliação abre após os pitches | Cada aluno individualmente |
+| **Pitch Fase 1** — sala A.2.1 | 9 nov 2026, G07 às **14h16–14h22** | **Realizado** (deck v3) |
+| Submissão do grupo no Workshop "SIR — Projeto Final — Pitch Fase 1" | 3 nov 2026, 17:00 | **Submetida** pelo Afonso (representante): "G07 — FixMyCampus" |
+| Avaliação interpares (2 pitches por aluno, no Workshop) | após os pitches | Flávio e Afonso: **2/2 feitas** (Henrique: não confirmado) |
+| Fase 2 — desenvolvimento | — | Sem materiais publicados no Moodle |
+
+> Estado detalhado do Moodle (secções, anúncios, notas, workshop): [`docs/moodle/CONTEXTO_MOODLE.md`](docs/moodle/CONTEXTO_MOODLE.md).
 
 ### Avaliação interpares atribuída (Fase 1)
 
@@ -160,30 +163,52 @@ Nenhuma palavra-passe vai para o repositório: os valores pedidos no passo 3 fic
 ```
 .
 ├── README.md              ← este ficheiro
-├── .env                   ← credenciais Moodle (NÃO commitado; ver .gitignore)
-├── docs/
-│   ├── moodle/            ← PDFs + texto extraído da UC (fonte: elearning.ipvc.pt)
-│   │   ├── SIR_2026_27_Enunciado_Geral_e_Fases.pdf   ← ENUNCIADO OFICIAL
-│   │   ├── Orientacoes_para_o_Pitch_9.11.pdf
-│   │   ├── Escalonamento_Apresentacoes_Pitch1_9nov.pdf
-│   │   ├── Avaliacao_interpares_Instrucoes_e_escala.pdf
-│   │   └── Avaliacao_folha_registo_papel.pdf
-│   └── info_geral/        ← materiais de apoio da UC (Atividade Prática #1)
-│       ├── REST_API.pdf   ← guia Node/Express/MongoDB/JSON-Server/Swagger
-│       ├── template_repo.zip ← template com estrutura frontend/backend/mock-data/tests
-│       └── BD.json
-└── (app/)                 ← código da aplicação (a criar na Fase 2)
+├── .env                   ← credenciais Moodle (NÃO commitado; modelo em .env.example)
+├── backend/               ← stub Node.js/Express (a desenvolver na Fase 2)
+├── frontend/              ← app Ionic/Angular (template base)
+├── scripts/
+│   ├── moodle_sync.py     ← lê o estado da UC no Moodle (usa o .env)
+│   └── requirements.txt   ← requests + lxml para o script
+└── docs/
+    ├── moodle/            ← PDFs + texto extraído da UC (fonte: elearning.ipvc.pt)
+    │   ├── SIR_2026_27_Enunciado_Geral_e_Fases.pdf   ← ENUNCIADO OFICIAL
+    │   ├── Orientacoes_para_o_Pitch_9.11.pdf
+    │   ├── Escalonamento_Apresentacoes_Pitch1_9nov.pdf
+    │   ├── Avaliacao_interpares_Instrucoes_e_escala.pdf
+    │   ├── Avaliacao_folha_registo_papel.pdf
+    │   └── CONTEXTO_MOODLE.md ← estado do curso, anúncios, workshop, notas
+    ├── info_geral/        ← materiais de apoio da UC
+    │   ├── REST_API.pdf   ← guia Node/Express/MongoDB/JSON-Server/Swagger
+    │   ├── AP_GIT_sopadenabo.pdf ← exercícios git/GitHub
+    │   ├── template_repo.zip ← template com estrutura frontend/backend/mock-data/tests
+    │   └── BD.json
+    ├── aulas/html-css/    ← slides e atividade de CSS
+    └── pitch/             ← deck v3, análise, guião e fontes do pitch
 ```
 
-**Fonte:** Moodle@UNIPVC 2026/27 → curso `id=3506` (SIR) → secção *Projeto Final*. Recolhido em 07/11/2026.
+**Fonte:** Moodle@UNIPVC 2026/27 → curso `id=3506` (SIR). Recolhido em 07/11/2026; estado revisto em 06/12/2026.
+
+## Acesso ao Moodle (para recolher mais contexto)
+
+As credenciais ficam em `.env` na raiz (não versionado; modelo em `.env.example`):
+
+```bash
+cp .env.example .env      # preencher MOODLE_USER / MOODLE_PASS
+python3 -m pip install -r scripts/requirements.txt
+python3 scripts/moodle_sync.py            # resumo do estado da UC
+python3 scripts/moodle_sync.py --json     # + docs/moodle/moodle_estado.json
+```
+
+O script autentica-se em `elearning.ipvc.pt/ipvc2026`, lê o curso `3506` e
+resume secções, atividades, datas, anúncios, workshop, trabalhos e notas.
 
 ## Estado
 
 - [x] Grupo constituído (PFSIR_G07)
 - [x] Tema submetido ("Indicação de Tema de Projeto", 29/10)
-- [ ] Submissão no Workshop Pitch Fase 1 (representante) — **antes de 9/11**
-- [ ] Preparar pitch + mockup — **9/11, 14h16**
-- [ ] Avaliação interpares (2 pitches, após apresentações)
-- [ ] Fase 2 — desenvolvimento incremental
+- [x] Pitch Fase 1 + mockup (9/11, deck v3)
+- [x] Submissão do grupo no Workshop Pitch Fase 1 (feita pelo Afonso, representante, a 3/11)
+- [x] Avaliação interpares do Flávio (2/2)
+- [ ] Fase 2 — desenvolvimento incremental (sem materiais publicados no Moodle)
 - [ ] Fase 3 — protótipo funcional + avaliação por pares
 - [ ] Fase 4 — teste com utilizadores + pitch final
