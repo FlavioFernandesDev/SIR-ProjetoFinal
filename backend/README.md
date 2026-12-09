@@ -125,6 +125,10 @@ router.patch("/:id/estado", autenticar, exigirPerfil("tecnico"), mudarEstado); /
 
 O utilizador autenticado fica disponível em `req.utilizador`.
 
+## CORS
+
+A API aceita pedidos de qualquer origem, para o frontend a conseguir chamar (em `localhost:4200` ou no deploy). Pode ficar aberto porque o token vai no cabeçalho `Authorization` e não em cookies.
+
 ## Testes
 
 ```bash
