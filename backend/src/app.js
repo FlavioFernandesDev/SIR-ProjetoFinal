@@ -1,4 +1,5 @@
 const express = require("express");
+const cors = require("cors");
 const healthRoutes = require("./routes/health.routes");
 const authRoutes = require("./routes/auth.routes");
 const utilizadoresRoutes = require("./routes/utilizadores.routes");
@@ -9,6 +10,8 @@ const { rotaNaoEncontrada, tratarErros } = require("./middleware/erros");
 
 const app = express();
 
+// O frontend corre noutra origem (localhost:4200 ou o deploy): sem isto o browser bloqueia os pedidos.
+app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
