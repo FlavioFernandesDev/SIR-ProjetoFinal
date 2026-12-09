@@ -137,8 +137,8 @@ Ferramentas escolhidas para o desenvolvimento (issue #1):
 - **Frontend:** Ionic + Angular, com Capacitor. O projeto foi criado com o template do Ionic.
 - **Fotos:** Cloudinary (plano gratuito), porque o disco do Render se apaga a cada deploy.
 - **Testes da API:** automatizados com `node --test` e supertest, sobre uma base de dados em memória (`cd backend && npm test`). Para testar à mão, importa-se `http://localhost:3000/api-docs.json` para o Postman.
-- **Regras dos PR:** cada um faz merge do próprio PR quando os testes passam e ele já não depende de outro PR aberto. A review dos colegas é bem-vinda, mas não bloqueia. *(proposta: confirmar)*
-- **ESLint + Prettier:** o frontend mantém os que vêm com o template do Ionic; o backend fica sem linter por agora. *(proposta: confirmar)*
+- **Regras dos PR:** cada um faz merge do próprio PR quando os testes passam e ele já não depende de outro PR aberto. Se o PR mexer em código que os outros usam (modelos, middleware de autenticação, `app.js`), pede-se pelo menos uma review antes, para ninguém ser apanhado de surpresa.
+- **ESLint + Prettier:** o frontend mantém os que vêm com o template do Ionic; o backend fica sem linter por agora.
 
 Já tinham ficado decididas no pitch: Node.js + Express, API REST, MongoDB Atlas, JWT com perfis membro/técnico, Socket.IO e deploy no Render.
 
