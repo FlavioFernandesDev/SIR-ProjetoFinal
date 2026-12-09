@@ -130,6 +130,19 @@ npm start
 - Uma branch por issue (`feature/<número>-<nome>`), com `Closes #<número>` na descrição do Pull Request.
 - Os Pull Requests vão para `dev`; no fim de cada sprint passa-se `dev` para `master`.
 
+## Deploy
+
+O backend está no Render e é criado a partir do [`render.yaml`](render.yaml) na raiz do repositório.
+
+1. Ter conta no Render e no Cloudinary (as duas têm plano gratuito).
+2. No Render, **New → Blueprint**, ligar o repositório e escolher o branch `dev`.
+3. Quando pedir os valores, preencher o `MONGODB_URI` (pedir ao grupo) e as três chaves do Cloudinary (`cloudinary.com` → Dashboard → API Keys). O `JWT_SECRET` é gerado pelo Render.
+4. Confirmar a criação. A API fica num endereço `onrender.com`, e `GET /api/health` tem de devolver `"estado":"ok"`.
+
+Depois disso, cada push para `dev` que mude a pasta `backend/` faz um deploy automático. No plano gratuito o serviço adormece ao fim de 15 minutos sem pedidos e demora cerca de um minuto a acordar.
+
+Nenhuma palavra-passe vai para o repositório: os valores pedidos no passo 3 ficam só no dashboard do Render.
+
 ## Estrutura deste repositório
 
 ```
