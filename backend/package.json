@@ -10,7 +10,8 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "test": "node --test tests/*.test.js",
-    "criar-tecnico": "node scripts/criarTecnico.js"
+    "criar-tecnico": "node scripts/criarTecnico.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

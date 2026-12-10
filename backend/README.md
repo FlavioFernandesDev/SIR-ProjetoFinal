@@ -17,6 +17,25 @@ Criar o primeiro técnico (os registos pela API ficam sempre com perfil `membro`
 npm run criar-tecnico "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 ```
 
+## Dados de demonstração
+
+Para ver a aplicação com conteúdo (desenvolvimento do frontend, reviews e demo):
+
+```bash
+npm run seed
+```
+
+Cria 7 contas e 15 reportes realistas nos blocos A, B e C, com estados, histórico e votos. Todas as contas usam a palavra-passe `demo12345`:
+
+| Email | Perfil |
+|---|---|
+| `tecnico@demo.fixmycampus.test` | técnico |
+| `ana@demo.fixmycampus.test` (também `bruno`, `carla`, `diogo`, `ines`, `joao`) | membro |
+
+- Pode correr-se as vezes que for preciso: apaga os dados de demonstração anteriores e cria-os de novo.
+- Só mexe nas contas `@demo.fixmycampus.test` e nos reportes delas. Os outros dados da base de dados nunca são tocados.
+- Não corre com `NODE_ENV=production`.
+
 ## Variáveis de ambiente
 
 | Variável | Descrição |
