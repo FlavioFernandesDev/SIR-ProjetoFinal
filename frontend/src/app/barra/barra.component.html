@@ -1,0 +1,89 @@
+<header class="barra">
+  <div class="interior">
+    <a class="logo" routerLink="/tabs/avarias" routerDirection="root"><app-marca /></a>
+
+    <nav [attr.aria-label]="'barra.navegacao' | translate">
+      @for (l of ligacoes(); track l.url) {
+        <a
+          class="ligacao"
+          [routerLink]="l.url"
+          routerDirection="root"
+          [attr.aria-current]="l.url === ativa() ? 'page' : null"
+          >{{ l.texto | translate }}
+          @if (l.contador && reportes.totalPorAprovar(); as n) {
+            <ion-badge color="danger">{{ n }}</ion-badge>
+          }
+        </a>
+      }
+      <span class="indicador" aria-hidden="true" [appIndicador]="'[href=&quot;' + ativa() + '&quot;]'"></span>
+    </nav>
+
+    <ion-searchbar
+      [placeholder]="'avarias.procurarDica' | translate"
+      [attr.aria-label]="'avarias.procurar' | translate"
+      [value]="pesquisa.termo()"
+      [debounce]="250"
+      (ionInput)="pesquisa.termo.set($event.detail.value ?? '')"
+      (keydown.enter)="procurar($event)"
+    />
+
+    <div class="acoes">
+      @if (!auth.tecnico()) {
+        <ion-button class="reportar" routerLink="/tabs/reportar" routerDirection="root">
+          {{ 'tabs.reportar' | translate }}
+          <ng-icon slot="end" name="lucideCirclePlus" size="18" aria-hidden="true" />
+        </ion-button>
+      }
+      <app-notificacoes />
+
+      @if (auth.utilizador(); as utilizador) {
+        <ion-button
+          id="menu-conta"
+          class="redondo"
+          fill="clear"
+          shape="round"
+          aria-haspopup="true"
+          [attr.aria-label]="'barra.conta' | translate"
+        >
+          <app-avatar [foto]="utilizador.foto" />
+        </ion-button>
+        <ion-popover trigger="menu-conta" side="bottom" alignment="end" [dismissOnSelect]="true" class="menu-conta">
+          <ng-template>
+            <div class="quem">
+              <strong>{{ utilizador.nome }}</strong>
+              <span class="fmc-muted">{{ utilizador.email }}</span>
+            </div>
+            <ion-list lines="none">
+              <ion-item button [detail]="false" routerLink="/perfil">
+                <ng-icon slot="start" name="lucideUser" size="18" aria-hidden="true" />
+                <ion-label>{{ 'perfil.titulo' | translate }}</ion-label>
+              </ion-item>
+              <ion-item button [detail]="false" routerLink="/tabs/definicoes" routerDirection="root">
+                <ng-icon slot="start" name="lucideSettings" size="18" aria-hidden="true" />
+                <ion-label>{{ 'tabs.definicoes' | translate }}</ion-label>
+              </ion-item>
+              <ion-item class="sair" button [detail]="false" (click)="sair()">
+                <ng-icon slot="start" name="lucideLogOut" size="18" aria-hidden="true" />
+                <ion-label>{{ 'definicoes.terminarSessao' | translate }}</ion-label>
+              </ion-item>
+            </ion-list>
+          </ng-template>
+        </ion-popover>
+      } @else {
+        <ion-button
+          class="redondo"
+          fill="clear"
+          shape="round"
+          routerLink="/tabs/definicoes"
+          routerDirection="root"
+          [attr.aria-label]="'tabs.definicoes' | translate"
+        >
+          <ng-icon name="lucideSettings" size="22" aria-hidden="true" />
+        </ion-button>
+        @if (caminho() !== '/login') {
+          <ion-button class="entrar" fill="outline" (click)="entrar()">{{ 'comum.entrar' | translate }}</ion-button>
+        }
+      }
+    </div>
+  </div>
+</header>

@@ -1,0 +1,14 @@
+@if (auth.utilizador(); as utilizador) {
+  <ion-button
+    fill="clear"
+    shape="round"
+    [attr.aria-label]="'perfil.de' | translate: { nome: utilizador.nome }"
+    (click)="abrirPerfil()"
+  >
+    <app-avatar [foto]="utilizador.foto" />
+  </ion-button>
+} @else {
+  <ion-button fill="clear" shape="round" [attr.aria-label]="'comum.entrar' | translate" (click)="entrar()">
+    <ion-icon name="person-add-outline" aria-hidden="true" />
+  </ion-button>
+}

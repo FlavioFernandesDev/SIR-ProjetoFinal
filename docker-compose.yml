@@ -1,0 +1,48 @@
+# Arranca o projeto todo em modo de desenvolvimento: docker compose up
+# Precisa do backend/.env preenchido (ver backend/.env.example); a base de dados é a do Atlas.
+#
+# O código vem das pastas do projeto, por isso as alterações aparecem sem reiniciar.
+# As dependências ficam em volumes, separadas das que estão instaladas no computador,
+# e só voltam a ser instaladas quando o package-lock.json muda.
+
+x-node: &node
+  image: node:24-alpine
+  working_dir: /app
+  init: true
+
+services:
+  backend:
+    <<: *node
+    environment:
+      PORT: 3000
+    command: >
+      sh -c "cmp -s package-lock.json node_modules/.lock-instalado
+      || (npm ci && cp package-lock.json node_modules/.lock-instalado)
+      && exec npx nodemon --legacy-watch index.js"
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    volumes:
+      - ./backend:/app
+      - backend_node_modules:/app/node_modules
+
+  frontend:
+    <<: *node
+    environment:
+      NG_CLI_ANALYTICS: "false"
+    command: >
+      sh -c "cmp -s package-lock.json node_modules/.lock-instalado
+      || (npm ci && cp package-lock.json node_modules/.lock-instalado)
+      && exec npx ng serve --host 0.0.0.0 --poll 1000"
+    ports:
+      - "${FRONTEND_PORT:-4200}:4200"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+      - frontend_cache:/app/.angular
+    depends_on:
+      - backend
+
+volumes:
+  backend_node_modules:
+  frontend_node_modules:
+  frontend_cache:

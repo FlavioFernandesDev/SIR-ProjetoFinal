@@ -1,0 +1,46 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/definicoes" text="" [attr.aria-label]="'comum.voltar' | translate" />
+    </ion-buttons>
+    <ion-title>{{ 'definicoes.guardados' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="fmc-page">
+    @if (!auth.autenticado()) {
+    <!-- Só acontece se a sessão acabar com a página aberta (a rota já exige sessão). -->
+    <div class="fmc-empty">
+      <ng-icon name="lucideBookmark" size="32" aria-hidden="true" />
+      <h3>{{ 'meusReportes.sessaoTerminou' | translate }}</h3>
+      <p>{{ 'guardados.sessaoTerminouTexto' | translate }}</p>
+    </div>
+    } @else if (lista.error() && !lista.isLoading()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      <h3>{{ 'guardados.erro' | translate }}</h3>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="lista.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+    </div>
+    } @else if (!lista.hasValue()) {
+    <div class="grelha" role="status" aria-busy="true" [attr.aria-label]="'guardados.aCarregar' | translate">
+      @for (i of esqueletos; track i) {
+      <app-reporte-esqueleto />
+      }
+    </div>
+    } @else {
+    <div class="grelha">
+      @for (reporte of reportes(); track reporte.id) {
+      <app-reporte-card [reporte]="reporte" />
+      } @empty {
+      <div class="fmc-empty">
+        <ng-icon name="lucideBookmark" size="32" aria-hidden="true" />
+        <h3>{{ 'guardados.vazio' | translate }}</h3>
+        <p>{{ 'guardados.vazioTexto' | translate }}</p>
+      </div>
+      }
+    </div>
+    }
+  </div>
+</ion-content>
