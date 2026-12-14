@@ -1,0 +1,71 @@
+Atividade — Exploring CSS: Fundamentals and
+Selectors
+Objetivo: Compreender os principais conceitos de CSS através da consulta dos materiais
+disponibilizados e de pesquisa autónoma.
+
+Instruções: Consulta os slides CSS Overview e CSS Selectors e responde às seguintes questões.
+Sempre que necessário, complementa a informação com pesquisas na Web, privilegiando
+documentação técnica de referência, como a MDN.
+
+1. CSS e HTML
+Qual é a principal função do CSS no desenvolvimento Web? Porque é importante separar o conteúdo
+da sua apresentação?
+
+2. Aplicação de estilos
+Quais são as três formas principais de aplicar CSS a um documento HTML? Explica as diferenças e
+identifica a abordagem geralmente recomendada.
+
+3. Cascata
+O que significa o termo Cascading em CSS? Como é determinada a regra que prevalece quando
+existem várias declarações para a mesma propriedade de um elemento?
+
+4. Herança
+O que é a herança em CSS? Identifica duas propriedades que são normalmente herdadas e duas que
+não são.
+
+5. Especificidade
+O que é a especificidade de um seletor CSS? Explica como é determinada e porque é importante na
+resolução de conflitos entre regras.
+
+6. Seletores básicos
+Quais são as diferenças entre os seletores de elemento, classe e identificador? Apresenta um
+exemplo de utilização de cada um.
+
+7. Combinadores
+Qual é a diferença entre os combinadores de descendência (A B), filho direto (A > B), irmão adjacente
+(A + B) e irmãos seguintes (A ~ B)? Apresenta um exemplo que permita compreender pelo menos
+duas destas diferenças.
+
+8. Pseudoclasses e pseudoelementos
+O que distingue uma pseudoclasse de um pseudoelemento? Apresenta dois exemplos de cada um e
+explica a sua utilidade.
+
+9. Seletores de atributos
+Para que servem os seletores de atributos? Como poderias selecionar todos os links (<a>) cujo
+atributo href termina em .pdf?
+
+
+
+
+                                                                                                    1
+10. Media queries
+O que são media queries e qual a sua importância no desenvolvimento de interfaces Web? Apresenta
+um exemplo de uma regra CSS que permita alterar a apresentação de uma página em função da
+largura do ecrã.
+
+
+
+Orientações para a realização
+• Recursos: Slides CSS Overview e CSS Selectors, complementados por pesquisa autónoma.
+• Modalidade: Individual ou em pares.
+• Tempo estimado: 30–40 minutos.
+• Respostas: Curtas e objetivas, utilizando palavras próprias e pequenos exemplos quando
+apropriado.
+• Discussão: As respostas serão posteriormente discutidas em aula, com particular atenção aos
+conceitos que suscitem maiores dificuldades.
+
+
+
+
+                                                                                                   2
+
