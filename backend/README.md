@@ -53,8 +53,11 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 |---|---|---|---|
 | GET | `/api/reportes` | Público | Lista reportes ordenados por votos (empate: o mais recente primeiro) |
 | GET | `/api/reportes/meus` | Autenticado | Os reportes do utilizador com sessão iniciada (aceita os mesmos filtros) |
+| GET | `/api/reportes/semelhantes` | Público | Reportes abertos no mesmo local e categoria (para sugerir votar em vez de duplicar) |
 | GET | `/api/reportes/:id` | Público | Detalhe, com o histórico de estados |
-| POST | `/api/reportes` | Autenticado | Cria um reporte. O autor é o utilizador autenticado e o estado inicial é `Pendente` |
+| POST | `/api/reportes` | Autenticado | Cria um reporte. O autor é o utilizador autenticado, o estado inicial é `Pendente` e começa com 1 voto (o do autor) |
+| POST | `/api/reportes/:id/votos` | Autenticado | "Também me afeta": vota ou, se já votou, retira o voto |
+| PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota opcional. Fica registado no histórico |
 
 Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Pendente|Em Análise|Resolvido`,
 `?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. Paginação: `?pagina=1&limite=20` (máx. 100).
@@ -74,6 +77,29 @@ Corpo do `POST` (JSON, sem foto):
 ```
 
 `local.sala` é opcional. `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados.
+
+### Votos ("Também me afeta")
+
+- `POST /api/reportes/:id/votos` funciona como um botão: o primeiro pedido vota, o seguinte retira o voto. Responde `{ totalVotos, jaVotei }`.
+- Quem cria o reporte já conta como afetado: o reporte começa com 1 voto e o autor não pode votar nem retirar esse voto (403).
+- Não se vota em reportes `Resolvido` (409). Se o reporte for reaberto, volta a aceitar votos.
+- A lista de quem votou nunca sai da API. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem `jaVotei: true|false` em cada reporte, para o frontend mostrar o botão no estado certo. Sem sessão (ou com um token expirado) o campo não vem.
+
+### Estados (só técnicos)
+
+`PATCH /api/reportes/:id/estado` com o corpo `{ "estado": "Em Análise", "nota": "A verificar" }`. A nota é opcional (até 300 caracteres).
+
+| De | Para | Notas |
+|---|---|---|
+| Pendente | Em Análise | |
+| Em Análise | Resolvido | |
+| Resolvido | Em Análise | Reabrir: a nota com o motivo é obrigatória |
+
+Qualquer outra mudança (saltar passos, voltar a `Pendente`, repetir o estado) responde 400. Cada mudança fica no `historico` com o estado, o técnico, a data e a nota. A resposta é o detalhe do reporte já atualizado.
+
+### Evitar duplicados
+
+Antes de enviar o formulário, o frontend chama `GET /api/reportes/semelhantes?bloco=A&piso=2&categoria=Projetor&sala=A.2.5`. `bloco`, `piso` e `categoria` são obrigatórios; `sala` é opcional e compara-se sem distinguir maiúsculas. Devolve `{ total, reportes }` com até 5 reportes não resolvidos, os mais votados primeiro. Se vier algum, a aplicação sugere votar nele em vez de criar outro.
 
 ### Foto do reporte
 

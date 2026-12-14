@@ -65,7 +65,8 @@ describe("POST /api/reportes", () => {
     const { reporte } = res.body;
     assert.equal(reporte.titulo, "Projetor sem HDMI");
     assert.equal(reporte.estado, "Pendente");
-    assert.equal(reporte.totalVotos, 0);
+    // O autor conta como o primeiro voto.
+    assert.equal(reporte.totalVotos, 1);
     assert.deepEqual(reporte.local, { bloco: "A", piso: 2, sala: "A.2.5" });
     assert.equal(reporte.autor.nome, "Ana Costa");
     assert.equal(reporte.autor.email, undefined);
@@ -87,7 +88,7 @@ describe("POST /api/reportes", () => {
     assert.equal(res.status, 201);
     assert.equal(res.body.reporte.estado, "Pendente");
     assert.equal(res.body.reporte.autor.id, autor.id);
-    assert.equal(res.body.reporte.totalVotos, 0);
+    assert.equal(res.body.reporte.totalVotos, 1);
   });
 
   it("valida os campos", async () => {
@@ -316,6 +317,9 @@ describe("Swagger", () => {
     assert.ok(res.body.paths["/api/reportes"].post);
     assert.ok(res.body.paths["/api/reportes/meus"].get);
     assert.ok(res.body.paths["/api/reportes/{id}"].get);
+    assert.ok(res.body.paths["/api/reportes/semelhantes"].get);
+    assert.ok(res.body.paths["/api/reportes/{id}/votos"].post);
+    assert.ok(res.body.paths["/api/reportes/{id}/estado"].patch);
   });
 
   it("serve a página /api-docs", async () => {

@@ -30,6 +30,17 @@ function textoOpcional(valor, nome) {
   return valor;
 }
 
+// Com sessão iniciada, cada reporte diz se o utilizador já votou (para o botão "Também me afeta").
+// A lista de quem votou nunca sai da API; só se consulta aqui, para o próprio utilizador.
+async function comJaVotei(reportes, utilizador) {
+  if (!utilizador) return reportes;
+  const votados = await Reporte.find({ _id: { $in: reportes.map((r) => r._id) }, votos: utilizador._id }).distinct(
+    "_id"
+  );
+  const ids = new Set(votados.map(String));
+  return reportes.map((r) => ({ ...r.toJSON(), jaVotei: ids.has(r.id) }));
+}
+
 // A lista pública e "os meus" são iguais; só muda o filtro extra.
 async function listarReportes(req, res, filtroExtra = {}) {
   const filtro = { ...filtroExtra };
@@ -61,7 +72,7 @@ async function listarReportes(req, res, filtroExtra = {}) {
       .limit(limite),
   ]);
 
-  res.json({ total, pagina, limite, reportes });
+  res.json({ total, pagina, limite, reportes: await comJaVotei(reportes, req.utilizador) });
 }
 
 async function listar(req, res) {
@@ -73,22 +84,27 @@ async function meus(req, res) {
   return listarReportes(req, res, { autor: req.utilizador.id });
 }
 
-async function obter(req, res) {
-  const reporte = await Reporte.findById(req.params.id)
-    // O reporte é anónimo: o autor nunca sai. No histórico só aparece o nome dos técnicos.
-    .select("-autor")
-    .populate("historico.por", "nome perfil");
-  if (!reporte) {
-    throw new ErroApi(404, "Reporte não encontrado");
-  }
-
+// Detalhe de um reporte: anónimo (sem autor) e, no histórico, só com o nome dos técnicos.
+async function respostaDetalhe(reporte, utilizador) {
+  await reporte.populate("historico.por", "nome perfil");
   const dados = reporte.toJSON();
+  delete dados.autor;
   dados.historico = dados.historico.map((entrada) => ({
     ...entrada,
     por: entrada.por?.perfil === "tecnico" ? entrada.por.nome : undefined,
   }));
+  if (utilizador) {
+    dados.jaVotei = reporte.votos.some((id) => id.equals(utilizador._id));
+  }
+  return dados;
+}
 
-  res.json({ reporte: dados });
+async function obter(req, res) {
+  const reporte = await Reporte.findById(req.params.id);
+  if (!reporte) {
+    throw new ErroApi(404, "Reporte não encontrado");
+  }
+  res.json({ reporte: await respostaDetalhe(reporte, req.utilizador) });
 }
 
 async function criar(req, res) {
@@ -107,6 +123,8 @@ async function criar(req, res) {
       sala: textoOpcional(local.sala, "A sala"),
     },
     autor: req.utilizador.id,
+    // Quem reporta é o primeiro afetado: o reporte começa com o voto do autor.
+    votos: [req.utilizador.id],
     historico: [{ estado: "Pendente", por: req.utilizador.id, nota: "Reporte criado" }],
   });
 
@@ -140,4 +158,130 @@ async function criar(req, res) {
   res.status(201).json({ reporte });
 }
 
-module.exports = { listar, meus, obter, criar };
+// "Também me afeta": votar outra vez retira o voto.
+// Cada operação é atómica (a lista de votos e o contador mudam juntos), por isso dois pedidos
+// ao mesmo tempo nunca contam o mesmo voto duas vezes.
+async function votar(req, res) {
+  const utilizadorId = req.utilizador._id;
+  const reporte = await Reporte.findById(req.params.id).select("autor estado");
+  if (!reporte) {
+    throw new ErroApi(404, "Reporte não encontrado");
+  }
+  if (reporte.autor.equals(utilizadorId)) {
+    throw new ErroApi(403, "O autor já conta como afetado e não pode votar no próprio reporte");
+  }
+
+  const abertoESemVoto = { _id: reporte._id, estado: { $ne: "Resolvido" }, votos: { $ne: utilizadorId } };
+  const adicionado = await Reporte.findOneAndUpdate(
+    abertoESemVoto,
+    { $addToSet: { votos: utilizadorId }, $inc: { totalVotos: 1 } },
+    { returnDocument: "after" }
+  );
+  if (adicionado) {
+    return res.json({ totalVotos: adicionado.totalVotos, jaVotei: true });
+  }
+
+  const abertoComVoto = { _id: reporte._id, estado: { $ne: "Resolvido" }, votos: utilizadorId };
+  const retirado = await Reporte.findOneAndUpdate(
+    abertoComVoto,
+    { $pull: { votos: utilizadorId }, $inc: { totalVotos: -1 } },
+    { returnDocument: "after" }
+  );
+  if (retirado) {
+    return res.json({ totalVotos: retirado.totalVotos, jaVotei: false });
+  }
+
+  // Nenhuma das duas atualizações encontrou o reporte aberto: está resolvido.
+  throw new ErroApi(409, "Não é possível votar num reporte resolvido");
+}
+
+// Mudanças de estado permitidas. Resolvido → Em Análise é reabrir (a avaria voltou).
+const TRANSICOES = {
+  Pendente: ["Em Análise"],
+  "Em Análise": ["Resolvido"],
+  Resolvido: ["Em Análise"],
+};
+const NOTA_MAXIMA = 300;
+
+// Só técnicos (a rota usa exigirPerfil("tecnico")).
+async function mudarEstado(req, res) {
+  const corpo = req.body || {};
+  const { estado } = corpo;
+  if (typeof estado !== "string" || !Reporte.ESTADOS.includes(estado)) {
+    throw new ErroApi(400, `estado inválido. Valores possíveis: ${Reporte.ESTADOS.join(", ")}`);
+  }
+
+  let nota = textoOpcional(corpo.nota, "A nota");
+  nota = nota?.trim() || undefined;
+  if (nota && nota.length > NOTA_MAXIMA) {
+    throw new ErroApi(400, `A nota não pode ter mais de ${NOTA_MAXIMA} caracteres`);
+  }
+
+  const reporte = await Reporte.findById(req.params.id).select("estado");
+  if (!reporte) {
+    throw new ErroApi(404, "Reporte não encontrado");
+  }
+
+  const atual = reporte.estado;
+  if (estado === atual) {
+    throw new ErroApi(400, `O reporte já está ${atual}`);
+  }
+  if (!TRANSICOES[atual].includes(estado)) {
+    throw new ErroApi(400, `Não é possível passar de ${atual} para ${estado}`);
+  }
+  const reabrir = atual === "Resolvido";
+  if (reabrir && !nota) {
+    throw new ErroApi(400, "Indique na nota o motivo para reabrir o reporte");
+  }
+
+  // O filtro pelo estado atual impede que dois técnicos mudem o mesmo reporte ao mesmo tempo
+  // a partir de estados diferentes.
+  const atualizado = await Reporte.findOneAndUpdate(
+    { _id: reporte._id, estado: atual },
+    { $set: { estado }, $push: { historico: { estado, por: req.utilizador._id, data: new Date(), nota } } },
+    { returnDocument: "after" }
+  );
+  if (!atualizado) {
+    throw new ErroApi(409, "O estado do reporte mudou entretanto. Atualize e tente novamente");
+  }
+
+  res.json({ reporte: await respostaDetalhe(atualizado, req.utilizador) });
+}
+
+function escaparRegex(texto) {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Antes de criar um reporte, o frontend pergunta se já existe um aberto no mesmo sítio e categoria,
+// para sugerir votar nele em vez de duplicar.
+const MAXIMO_SEMELHANTES = 5;
+
+async function semelhantes(req, res) {
+  for (const obrigatorio of ["bloco", "piso", "categoria"]) {
+    if (req.query[obrigatorio] === undefined) {
+      throw new ErroApi(400, `O parâmetro ${obrigatorio} é obrigatório`);
+    }
+  }
+
+  const filtro = {
+    estado: { $ne: "Resolvido" },
+    "local.bloco": filtroDeLista(req.query, "bloco", Reporte.BLOCOS),
+    "local.piso": inteiro(req.query.piso, "piso", Reporte.PISO_MIN, Reporte.PISO_MAX),
+    categoria: filtroDeLista(req.query, "categoria", Reporte.CATEGORIAS),
+  };
+
+  // A sala é opcional; se vier, compara-se sem distinguir maiúsculas ("a.2.5" = "A.2.5").
+  const sala = textoOpcional(req.query.sala, "A sala")?.trim();
+  if (sala) {
+    filtro["local.sala"] = new RegExp(`^${escaparRegex(sala)}$`, "i");
+  }
+
+  const reportes = await Reporte.find(filtro)
+    .select("-historico -votos -autor")
+    .sort({ totalVotos: -1, createdAt: -1, _id: -1 })
+    .limit(MAXIMO_SEMELHANTES);
+
+  res.json({ total: reportes.length, reportes: await comJaVotei(reportes, req.utilizador) });
+}
+
+module.exports = { listar, meus, obter, criar, votar, mudarEstado, semelhantes };
