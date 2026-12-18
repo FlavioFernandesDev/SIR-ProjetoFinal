@@ -1,0 +1,168 @@
+<app-header />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="atualizar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <div class="fmc-page pagina">
+    <!-- Só para leitores de ecrã: o título da página e quantas avarias há (é anunciado
+         quando se pesquisa ou se muda de categoria). No ecrã a pesquisa fica logo no topo. -->
+    <h1 class="fmc-sr-only">{{ 'avarias.titulo' | translate }}</h1>
+    <p class="fmc-sr-only" aria-live="polite">
+      @if (primeiraCarga()) { {{ 'avarias.aCarregar' | translate }} } @else if (!erro()) { {{ resumo() }} }
+    </p>
+
+    <!-- Pesquisa e categorias -->
+    <div class="filtros">
+      @if (!ecra.desktop()) {
+      <ion-searchbar
+        [placeholder]="'avarias.procurarDica' | translate"
+        [value]="pesquisa()"
+        [debounce]="250"
+        (ionInput)="pesquisar($event)"
+        [attr.aria-label]="'avarias.procurar' | translate"
+      />
+      }
+
+      <div class="botoes">
+        <ion-button id="avarias-filtrar" fill="outline" aria-haspopup="true">
+          <ng-icon name="lucideListFilter" size="16" aria-hidden="true" />
+          {{ 'avarias.filtrar' | translate }} @if (numeroFiltros(); as n) {
+          <ion-badge color="primary">{{ n }}</ion-badge>
+          }
+        </ion-button>
+        <ion-button id="avarias-ordenar" fill="outline" aria-haspopup="true">
+          <ng-icon name="lucideArrowDownUp" size="16" aria-hidden="true" />
+          <span class="fmc-sr-only">{{ 'avarias.ordenar' | translate }}: </span>
+          {{ 'avarias.ordens.' + ordem() | translate }}
+        </ion-button>
+        @if (auth.tecnico()) {
+        <ion-button
+          class="varias"
+          [class.so-icone]="!ecra.desktop()"
+          [fill]="aSelecionar() ? 'solid' : 'outline'"
+          [attr.aria-label]="'tecnico.selecionarVarias' | translate"
+          [attr.aria-pressed]="aSelecionar()"
+          (click)="alternarSelecao()"
+        >
+          <ng-icon name="lucideSquareCheckBig" size="16" aria-hidden="true" />
+          @if (ecra.desktop()) { {{ 'tecnico.selecionarVarias' | translate }} }
+        </ion-button>
+        }
+      </div>
+
+      <ion-popover class="menu-filtros" trigger="avarias-filtrar" side="bottom" alignment="start">
+        <ng-template>
+          <ion-content>
+            <ion-list lines="none">
+              <ion-list-header>{{ 'avarias.estado' | translate }}</ion-list-header>
+              @for (e of opcoesEstado(); track e) {
+              <ion-item>
+                <ion-checkbox
+                  labelPlacement="end"
+                  justify="start"
+                  [checked]="estados().includes(e)"
+                  (ionChange)="alternarEstado(e)"
+                >
+                  {{ 'estados.' + e | translate }}
+                </ion-checkbox>
+              </ion-item>
+              }
+              <ion-list-header>{{ 'avarias.categoria' | translate }}</ion-list-header>
+              @for (c of opcoesCategoria(); track c) {
+              <ion-item>
+                <ion-checkbox
+                  labelPlacement="end"
+                  justify="start"
+                  [checked]="categorias().includes(c)"
+                  (ionChange)="alternarCategoria(c)"
+                >
+                  {{ idioma.categoria(c) }}
+                </ion-checkbox>
+              </ion-item>
+              }
+            </ion-list>
+          </ion-content>
+          <ion-footer>
+            <ion-button fill="clear" expand="block" [disabled]="numeroFiltros() === 0" (click)="limparEscolhas()">
+              {{ 'avarias.limparFiltros' | translate }}
+            </ion-button>
+          </ion-footer>
+        </ng-template>
+      </ion-popover>
+
+      <ion-popover
+        class="menu-ordem"
+        trigger="avarias-ordenar"
+        side="bottom"
+        alignment="start"
+        [dismissOnSelect]="true"
+      >
+        <ng-template>
+          <ion-list lines="none">
+            <ion-radio-group
+              [value]="ordem()"
+              (ionChange)="ordem.set($event.detail.value)"
+              [attr.aria-label]="'avarias.ordenar' | translate"
+            >
+              @for (o of ordens; track o) {
+              <ion-item>
+                <ion-radio labelPlacement="end" justify="start" [value]="o"
+                  >{{ 'avarias.ordens.' + o | translate }}</ion-radio
+                >
+              </ion-item>
+              }
+            </ion-radio-group>
+          </ion-list>
+        </ng-template>
+      </ion-popover>
+    </div>
+
+    <!-- Resultados -->
+    @if (erro()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      <h2>{{ 'avarias.erro' | translate }}</h2>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="recarregar()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+    </div>
+    } @else if (primeiraCarga()) {
+    <div class="grelha" aria-busy="true" [attr.aria-label]="'avarias.aCarregarLista' | translate">
+      @for (i of esqueletos; track i) {
+      <app-reporte-esqueleto />
+      }
+    </div>
+    } @else if (reportes().length === 0) {
+    <div class="fmc-empty">
+      <ng-icon name="lucideSearchX" size="32" aria-hidden="true" />
+      @if (temFiltros()) {
+      <h2>{{ 'avarias.nenhuma' | translate }}</h2>
+      <p>{{ 'avarias.nenhumaDica' | translate }}</p>
+      <ion-button fill="outline" (click)="limparFiltros()">{{ 'avarias.limparFiltros' | translate }}</ion-button>
+      } @else {
+      <h2>{{ 'avarias.vazio' | translate }}</h2>
+      <p>{{ 'avarias.vazioDica' | translate }}</p>
+      }
+    </div>
+    } @else {
+    <div class="grelha" [class.a-atualizar]="aCarregar()">
+      @for (reporte of reportes(); track reporte.id) {
+      <app-reporte-card
+        [reporte]="reporte"
+        [acoes]="true"
+        [aSelecionar]="aSelecionar()"
+        [selecionado]="selecao().includes(reporte.id)"
+        (selecionar)="selecionar(reporte.id, $event)"
+      />
+      }
+    </div>
+    }
+  </div>
+</ion-content>
+
+@if (selecionados().length) {
+<ion-footer>
+  <app-acoes-selecao [reportes]="selecionados()" (selecao)="acabarSelecao($event)" />
+</ion-footer>
+}

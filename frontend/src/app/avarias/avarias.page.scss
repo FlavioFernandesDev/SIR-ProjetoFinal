@@ -1,0 +1,101 @@
+/* Esta página usa uma grelha de cartões, por isso é mais larga que o .fmc-page normal. */
+.pagina {
+  max-width: var(--fmc-desktop-max);
+  padding-top: var(--fmc-space-4); /* a pesquisa é a primeira coisa: fica perto do cabeçalho */
+}
+
+/* Pesquisa e categorias */
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-3);
+  margin-bottom: var(--fmc-space-6);
+}
+
+ion-searchbar {
+  --placeholder-font-style: normal;
+  max-width: 560px;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fmc-space-2);
+
+  ion-button {
+    margin: 0;
+  }
+
+  ng-icon {
+    margin-inline-end: var(--fmc-space-2);
+  }
+
+  ion-badge {
+    margin-inline-start: var(--fmc-space-2);
+    border-radius: var(--fmc-radius-full);
+  }
+
+  .varias {
+    margin-inline-start: auto;
+  }
+
+  .so-icone ng-icon {
+    margin-inline-end: 0;
+  }
+}
+
+.menu-filtros {
+  --width: 260px;
+  --max-height: min(600px, 70vh);
+  --offset-y: 4px;
+}
+
+.menu-ordem {
+  --width: 220px;
+  --offset-y: 4px;
+}
+
+.menu-filtros,
+.menu-ordem {
+  ion-item {
+    --min-height: 44px;
+  }
+
+  ion-list-header {
+    padding: var(--fmc-space-3) var(--fmc-space-4) 0;
+  }
+
+  ion-footer {
+    border-top: 1px solid var(--fmc-border);
+    background: var(--fmc-surface);
+    box-shadow: none;
+  }
+}
+
+/* Grelha: 1 coluna no telemóvel, 4 no desktop */
+.grelha {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--fmc-space-4);
+  transition: opacity 0.15s ease;
+
+  &.a-atualizar {
+    opacity: 0.6;
+  }
+}
+
+/* Estados vazio / erro */
+.fmc-empty {
+  h2 {
+    font-size: var(--fmc-text-base);
+    color: var(--fmc-text);
+  }
+
+  p {
+    max-width: 320px;
+  }
+
+  ion-button {
+    margin-top: var(--fmc-space-2);
+  }
+}
