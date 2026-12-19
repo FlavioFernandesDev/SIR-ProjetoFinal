@@ -431,14 +431,19 @@ ion-spinner {
 
 /* Badge de estado do reporte: <span class="fmc-badge" data-estado="Pendente">Pendente</span> */
 .fmc-badge {
+  // As cores vêm de variáveis para se poderem reutilizar (ex.: badge por cima de uma foto).
+  --fmc-badge-bg: var(--fmc-muted);
+  --fmc-badge-fg: var(--fmc-text-muted);
+  --fmc-badge-dot: currentColor;
+
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 24px;
   padding: 0 10px;
   border-radius: var(--fmc-radius-full);
-  background: var(--fmc-muted);
-  color: var(--fmc-text-muted);
+  background: var(--fmc-badge-bg);
+  color: var(--fmc-badge-fg);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -448,31 +453,25 @@ ion-spinner {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: currentColor;
+    background: var(--fmc-badge-dot);
   }
 
   &[data-estado='Pendente'] {
-    background: var(--fmc-pendente-bg);
-    color: var(--fmc-pendente-fg);
-    &::before {
-      background: var(--fmc-pendente-dot);
-    }
+    --fmc-badge-bg: var(--fmc-pendente-bg);
+    --fmc-badge-fg: var(--fmc-pendente-fg);
+    --fmc-badge-dot: var(--fmc-pendente-dot);
   }
 
   &[data-estado='Em Análise'] {
-    background: var(--fmc-analise-bg);
-    color: var(--fmc-analise-fg);
-    &::before {
-      background: var(--fmc-analise-dot);
-    }
+    --fmc-badge-bg: var(--fmc-analise-bg);
+    --fmc-badge-fg: var(--fmc-analise-fg);
+    --fmc-badge-dot: var(--fmc-analise-dot);
   }
 
   &[data-estado='Resolvido'] {
-    background: var(--fmc-resolvido-bg);
-    color: var(--fmc-resolvido-fg);
-    &::before {
-      background: var(--fmc-resolvido-dot);
-    }
+    --fmc-badge-bg: var(--fmc-resolvido-bg);
+    --fmc-badge-fg: var(--fmc-resolvido-fg);
+    --fmc-badge-dot: var(--fmc-resolvido-dot);
   }
 }
 

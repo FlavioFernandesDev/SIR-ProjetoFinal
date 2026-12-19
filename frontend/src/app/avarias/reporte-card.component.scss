@@ -1,0 +1,133 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ---------- Foto (16:9) ---------- */
+.media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--fmc-muted);
+  border-bottom: 1px solid var(--fmc-border);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.sem-foto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fmc-space-2);
+  height: 100%;
+  color: var(--fmc-gray-400);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--fmc-text-xs);
+  }
+}
+
+/* Badge do estado por cima da foto: a cor do estado sobre a superfície opaca,
+ * para se ler sobre qualquer imagem (no escuro a cor do badge é transparente). */
+.media .estado {
+  position: absolute;
+  top: var(--fmc-space-3);
+  left: var(--fmc-space-3);
+  background: linear-gradient(var(--fmc-badge-bg), var(--fmc-badge-bg)), var(--fmc-surface);
+}
+
+/* ---------- Detalhes ---------- */
+.corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fmc-space-2);
+  flex: 1;
+  padding: var(--fmc-space-4);
+}
+
+.categoria {
+  margin-bottom: var(--fmc-space-1);
+}
+
+.titulo {
+  font-size: var(--fmc-text-base);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.descricao {
+  color: var(--fmc-text-muted);
+  font-size: var(--fmc-text-sm);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: var(--fmc-space-2) 0 0;
+
+  div {
+    display: flex;
+    align-items: center;
+    gap: var(--fmc-space-2);
+  }
+
+  dt {
+    display: flex;
+    color: var(--fmc-gray-400);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--fmc-gray-600);
+    font-size: var(--fmc-text-xs);
+  }
+}
+
+/* ---------- Rodapé ---------- */
+.rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fmc-space-2);
+  padding: var(--fmc-space-3) var(--fmc-space-4);
+  border-top: 1px solid var(--fmc-border);
+  font-size: var(--fmc-text-xs);
+}
+
+.afetados {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--fmc-text);
+
+  &.ja-votei {
+    color: var(--fmc-analise-fg);
+  }
+}

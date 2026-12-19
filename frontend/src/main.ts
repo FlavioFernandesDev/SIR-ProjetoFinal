@@ -1,3 +1,4 @@
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import { inject, provideAppInitializer } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
@@ -19,6 +20,7 @@ bootstrapApplication(AppComponent, {
     // 'md' em todas as plataformas: o mesmo aspeto no iPhone, no Android e no desktop.
     provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
+    provideHttpClient(withFetch()),
     // Cria o TemaService logo no arranque para seguir o modo do sistema.
     provideAppInitializer(() => {
       inject(TemaService);

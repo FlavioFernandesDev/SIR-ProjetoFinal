@@ -1,0 +1,99 @@
+/* Esta página usa uma grelha de cartões, por isso é mais larga que o .fmc-page normal. */
+.pagina {
+  max-width: 1120px;
+}
+
+/* ---------- Pesquisa e categorias ---------- */
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-3);
+  margin-bottom: var(--fmc-space-6);
+}
+
+ion-searchbar {
+  --placeholder-font-style: normal;
+  max-width: 560px;
+}
+
+/* Chips numa linha que desliza para o lado no telemóvel. */
+.categorias {
+  display: flex;
+  gap: var(--fmc-space-2);
+  margin: 0 calc(-1 * var(--fmc-space-4));
+  padding: 2px var(--fmc-space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  ion-chip {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+}
+
+/* No desktop há espaço para todos: quebram para a linha seguinte em vez de deslizar. */
+@media (min-width: 768px) {
+  .categorias {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 2px 0;
+    overflow: visible;
+  }
+}
+
+/* ---------- Grelha: 1 coluna no telemóvel, 2–3 no desktop ---------- */
+.grelha {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--fmc-space-4);
+  transition: opacity 0.15s ease;
+
+  &.a-atualizar {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Esqueleto enquanto carrega ---------- */
+.esqueleto {
+  overflow: hidden;
+}
+
+.esqueleto-foto {
+  display: block;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  --border-radius: 0;
+}
+
+.esqueleto-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-2);
+  padding: var(--fmc-space-4);
+
+  ion-skeleton-text {
+    margin: 0;
+  }
+}
+
+/* ---------- Estados vazio / erro ---------- */
+.fmc-empty {
+  h2 {
+    font-size: var(--fmc-text-base);
+    color: var(--fmc-text);
+  }
+
+  p {
+    max-width: 320px;
+  }
+
+  ion-button {
+    margin-top: var(--fmc-space-2);
+  }
+}
