@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/avarias" text="" [attr.aria-label]="'comum.voltar' | translate" />
+    </ion-buttons>
+    <ion-title>{{ 'perfil.titulo' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="fmc-page">
+    @if (auth.utilizador(); as utilizador) {
+    <header class="identidade">
+      <div class="foto">
+        <ion-button
+          fill="clear"
+          shape="round"
+          [disabled]="aEnviarFoto()"
+          [attr.aria-label]="'perfil.mudarFoto' | translate"
+          (click)="mudarFoto()"
+        >
+          <app-avatar [foto]="utilizador.foto" />
+        </ion-button>
+        <span class="camara" aria-hidden="true">
+          @if (aEnviarFoto()) { <ion-spinner /> } @else { <ng-icon name="lucideCamera" size="16" /> }
+        </span>
+      </div>
+      <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />
+      <div class="nome">
+        <h1>{{ 'perfil.ola' | translate: { nome: utilizador.nome } }}</h1>
+        <ion-button fill="clear" shape="round" [attr.aria-label]="'perfil.mudarNome' | translate" (click)="mudarNome()">
+          <ng-icon name="lucidePencil" size="16" aria-hidden="true" />
+        </ion-button>
+      </div>
+      <p class="fmc-muted">{{ utilizador.email }}</p>
+      @if (auth.tecnico()) {
+      <span class="fmc-tag tecnico">{{ 'tecnico.perfil' | translate }}</span>
+      }
+    </header>
+
+    @if (dados.error() && !dados.isLoading()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      <h3>{{ 'perfil.erro' | translate }}</h3>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="dados.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+    </div>
+    } @else {
+    <ion-list inset lines="full" [attr.aria-label]="'perfil.titulo' | translate" [attr.aria-busy]="!linhas()">
+      @for (linha of linhas() ?? aCarregar; track linha.chave) { @if (linha.chave !== 'reportadas' || !auth.tecnico()) {
+      <ion-item>
+        <ng-icon slot="start" [name]="linha.icone" size="20" aria-hidden="true" />
+        <ion-label>{{ 'perfil.' + linha.chave | translate }}</ion-label>
+        @if (linha.valor !== null) {
+        <ion-note slot="end">{{ linha.valor }}</ion-note>
+        } @else {
+        <ion-skeleton-text slot="end" animated />
+        }
+      </ion-item>
+      } }
+    </ion-list>
+    } } @else {
+    <!-- Só acontece se a sessão acabar com a página aberta (a rota já exige sessão). -->
+    <div class="fmc-empty">
+      <ng-icon name="lucideUser" size="32" aria-hidden="true" />
+      <h3>{{ 'meusReportes.sessaoTerminou' | translate }}</h3>
+      <p>{{ 'perfil.sessaoTerminouTexto' | translate }}</p>
+    </div>
+    }
+  </div>
+</ion-content>
