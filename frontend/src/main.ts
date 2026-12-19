@@ -1,3 +1,4 @@
+import { inject, provideAppInitializer } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   RouteReuseStrategy,
@@ -10,6 +11,7 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
+import { TemaService } from './app/core/tema.service';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -17,5 +19,9 @@ bootstrapApplication(AppComponent, {
     // 'md' em todas as plataformas: o mesmo aspeto no iPhone, no Android e no desktop.
     provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
+    // Cria o TemaService logo no arranque para seguir o modo do sistema.
+    provideAppInitializer(() => {
+      inject(TemaService);
+    }),
   ],
 });

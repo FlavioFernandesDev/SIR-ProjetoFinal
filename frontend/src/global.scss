@@ -25,15 +25,11 @@
 @import '@ionic/angular/css/text-transformation.css';
 @import '@ionic/angular/css/flex-utils.css';
 
-/* Só modo claro: o import do modo escuro do template foi retirado. */
+/* Modo escuro: definido em src/theme/variables.scss (não se usa a paleta escura do Ionic). */
 
 /* ==========================================================================
  * Base
  * ======================================================================== */
-html {
-  color-scheme: light;
-}
-
 body {
   font-size: var(--fmc-text-sm);
   line-height: 1.5;
@@ -279,11 +275,14 @@ ion-checkbox {
   --border-color: var(--fmc-border-strong);
   --checkbox-background-checked: var(--fmc-text);
   --border-color-checked: var(--fmc-text);
+  --checkmark-color: var(--fmc-on-accent);
 }
 
 ion-toggle {
   --track-background: var(--fmc-gray-200);
   --track-background-checked: var(--fmc-text);
+  --handle-background: #ffffff;
+  --handle-background-checked: var(--fmc-on-accent);
   --handle-box-shadow: none;
 }
 
@@ -313,7 +312,7 @@ ion-segment-button {
   text-transform: none;
 
   &.segment-button-checked {
-    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+    box-shadow: var(--fmc-shadow-sm);
   }
 }
 
@@ -333,7 +332,7 @@ ion-chip {
   &.chip-selected,
   &[aria-pressed='true'] {
     --background: var(--fmc-text);
-    --color: #fff;
+    --color: var(--fmc-on-accent);
     border-color: var(--fmc-text);
   }
 }
@@ -359,7 +358,7 @@ ion-popover {
 
 ion-toast {
   --background: var(--fmc-text);
-  --color: #fff;
+  --color: var(--fmc-on-accent);
   --border-radius: var(--fmc-radius);
   --box-shadow: var(--fmc-shadow-float);
   font-size: var(--fmc-text-sm);
