@@ -10,8 +10,8 @@ describe('formatos', () => {
   });
 
   it('textoLocal junta bloco, piso e sala (o piso 0 é o R/C)', () => {
-    expect(textoLocal({ bloco: 'A', piso: 2, sala: 'A.2.1' })).toBe('Bloco A · Piso 2 · A.2.1');
-    expect(textoLocal({ bloco: 'C', piso: 0 })).toBe('Bloco C · R/C');
+    expect(textoLocal({ bloco: 'A', piso: 2, sala: 'A.2.1' })).toBe('Bloco A, Piso 2, A.2.1');
+    expect(textoLocal({ bloco: 'C', piso: 0 })).toBe('Bloco C, R/C');
   });
 
   it('fotoParaCartao pede ao Cloudinary uma foto mais pequena', () => {

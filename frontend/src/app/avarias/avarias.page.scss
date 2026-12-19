@@ -3,7 +3,7 @@
   max-width: 1120px;
 }
 
-/* ---------- Pesquisa e categorias ---------- */
+/* Pesquisa e categorias */
 .filtros {
   display: flex;
   flex-direction: column;
@@ -46,7 +46,7 @@ ion-searchbar {
   }
 }
 
-/* ---------- Grelha: 1 coluna no telemóvel, 2–3 no desktop ---------- */
+/* Grelha: 1 coluna no telemóvel, 2 ou 3 no desktop */
 .grelha {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
@@ -58,7 +58,7 @@ ion-searchbar {
   }
 }
 
-/* ---------- Esqueleto enquanto carrega ---------- */
+/* Esqueleto enquanto carrega */
 .esqueleto {
   overflow: hidden;
 }
@@ -82,7 +82,7 @@ ion-searchbar {
   }
 }
 
-/* ---------- Estados vazio / erro ---------- */
+/* Estados vazio / erro */
 .fmc-empty {
   h2 {
     font-size: var(--fmc-text-base);

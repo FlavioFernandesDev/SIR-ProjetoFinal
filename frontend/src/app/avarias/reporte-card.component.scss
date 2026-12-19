@@ -10,7 +10,7 @@
   overflow: hidden;
 }
 
-/* ---------- Foto (16:9) ---------- */
+/* Foto (16:9) */
 .media {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -51,7 +51,7 @@
   background: linear-gradient(var(--fmc-badge-bg), var(--fmc-badge-bg)), var(--fmc-surface);
 }
 
-/* ---------- Detalhes ---------- */
+/* Detalhes */
 .corpo {
   display: flex;
   flex-direction: column;
@@ -109,7 +109,7 @@
   }
 }
 
-/* ---------- Rodapé ---------- */
+/* Rodapé */
 .rodape {
   display: flex;
   align-items: center;

@@ -17,7 +17,7 @@
 :root {
   color-scheme: light;
 
-  /* ---------- Escala de cinzentos (zinc) ---------- */
+  /* Escala de cinzentos (zinc) */
   --fmc-gray-50: #fafafa;
   --fmc-gray-100: #f4f4f5;
   --fmc-gray-200: #e4e4e7;
@@ -29,7 +29,7 @@
   --fmc-gray-800: #27272a;
   --fmc-gray-900: #18181b;
 
-  /* ---------- Papéis (usar estes nos ecrãs) ---------- */
+  /* Papéis (usar estes nos ecrãs) */
   --fmc-bg: var(--fmc-gray-50); // fundo da página
   --fmc-surface: #ffffff; // cartões, barras, campos
   --fmc-muted: var(--fmc-gray-100); // fundos suaves (chips, segment)
@@ -41,7 +41,7 @@
   --fmc-bar: var(--fmc-surface); // cabeçalho e barra de tabs
   --fmc-on-accent: #ffffff; // texto sobre a cor de destaque (chip ativo, toast)
 
-  /* ---------- Estados do reporte (fundo / texto / ponto) ---------- */
+  /* Estados do reporte (fundo / texto / ponto) */
   --fmc-pendente-bg: #fef2f2;
   --fmc-pendente-fg: #b91c1c;
   --fmc-pendente-dot: #ef4444;
@@ -52,13 +52,13 @@
   --fmc-resolvido-fg: #047857;
   --fmc-resolvido-dot: #10b981;
 
-  /* ---------- Forma ---------- */
+  /* Forma */
   --fmc-radius-sm: 6px;
   --fmc-radius: 8px; // botões, campos
   --fmc-radius-lg: 12px; // cartões, modais
   --fmc-radius-full: 999px; // badges, avatares
 
-  /* ---------- Espaçamento (4px) ---------- */
+  /* Espaçamento (4px) */
   --fmc-space-1: 4px;
   --fmc-space-2: 8px;
   --fmc-space-3: 12px;
@@ -68,7 +68,7 @@
   --fmc-space-8: 32px;
   --fmc-space-10: 40px;
 
-  /* ---------- Tipografia: 13 · 15 · 17 · 22 · 28 ---------- */
+  /* Tipografia: 13, 15, 17, 22, 28 */
   --fmc-font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fmc-text-xs: 13px;
   --fmc-text-sm: 15px;
@@ -76,11 +76,11 @@
   --fmc-text-lg: 22px;
   --fmc-text-xl: 28px;
 
-  /* ---------- Sombra (só em camadas flutuantes: modais, popovers, toasts) ---------- */
+  /* Sombra (só em camadas flutuantes: modais, popovers, toasts) */
   --fmc-shadow-float: 0 8px 24px rgba(24, 24, 27, 0.08), 0 2px 6px rgba(24, 24, 27, 0.04);
   --fmc-shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.08); // segmento ativo
 
-  /* ---------- Largura máxima do conteúdo no desktop ---------- */
+  /* Largura máxima do conteúdo no desktop */
   --fmc-content-max: 720px;
 
   /* ======================================================================
@@ -129,7 +129,7 @@
   --ion-card-background: var(--fmc-surface);
   --ion-placeholder-color: var(--fmc-gray-400);
 
-  /* ---------- Paleta de cores do Ionic ---------- */
+  /* Paleta de cores do Ionic */
   // primary: destaque quase preto (botões principais, links, seleção).
   --ion-color-primary: #18181b;
   --ion-color-primary-rgb: 24, 24, 27;

@@ -22,10 +22,10 @@ export function haQuantoTempo(data: string | Date, agora: Date = new Date()): st
   return 'agora';
 }
 
-/** "Bloco A · Piso 2 · A.2.1" (o piso 0 é o "R/C"). */
+/** "Bloco A, Piso 2, A.2.1" (o piso 0 é o "R/C"). */
 export function textoLocal(local: Local): string {
   const piso = local.piso === 0 ? 'R/C' : `Piso ${local.piso}`;
-  return [`Bloco ${local.bloco}`, piso, local.sala].filter(Boolean).join(' · ');
+  return [`Bloco ${local.bloco}`, piso, local.sala].filter(Boolean).join(', ');
 }
 
 /**
