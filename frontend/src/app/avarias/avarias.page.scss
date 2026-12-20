@@ -1,6 +1,7 @@
 /* Esta página usa uma grelha de cartões, por isso é mais larga que o .fmc-page normal. */
 .pagina {
   max-width: 1120px;
+  padding-top: var(--fmc-space-4); /* a pesquisa é a primeira coisa: fica perto do cabeçalho */
 }
 
 /* Pesquisa e categorias */

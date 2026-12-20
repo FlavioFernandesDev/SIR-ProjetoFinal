@@ -6,13 +6,12 @@
   </ion-refresher>
 
   <div class="fmc-page pagina">
-    <header class="fmc-page-header">
-      <!-- Título só para leitores de ecrã: no ecrã o cabeçalho já diz onde se está. -->
-      <h1 class="fmc-sr-only">Avarias no campus</h1>
-      <p class="fmc-muted" aria-live="polite">
-        @if (primeiraCarga()) { A carregar… } @else if (!erro()) { {{ resumo() }} }
-      </p>
-    </header>
+    <!-- Só para leitores de ecrã: o título da página e quantas avarias há (é anunciado
+         quando se pesquisa ou se muda de categoria). No ecrã a pesquisa fica logo no topo. -->
+    <h1 class="fmc-sr-only">Avarias no campus</h1>
+    <p class="fmc-sr-only" aria-live="polite">
+      @if (primeiraCarga()) { A carregar… } @else if (!erro()) { {{ resumo() }} }
+    </p>
 
     <!-- Pesquisa e categorias -->
     <div class="filtros">
