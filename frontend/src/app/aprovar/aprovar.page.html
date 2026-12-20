@@ -1,0 +1,45 @@
+<app-header />
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="atualizar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <div class="fmc-page">
+    <header class="fmc-page-header">
+      <h1>{{ 'tecnico.porAprovar' | translate }}</h1>
+      <p class="fmc-muted">{{ 'tecnico.porAprovarTexto' | translate }}</p>
+    </header>
+
+    @if (lista.error() && !lista.isLoading()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      <h2>{{ 'avarias.erro' | translate }}</h2>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="lista.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+    </div>
+    } @else if (!lista.hasValue()) {
+    <div class="grelha" role="status" aria-busy="true" [attr.aria-label]="'avarias.aCarregarLista' | translate">
+      @for (i of esqueletos; track i) {
+      <app-reporte-esqueleto />
+      }
+    </div>
+    } @else {
+    <div class="grelha">
+      @for (reporte of lista.value().reportes; track reporte.id) {
+      <div class="fmc-cartao-acao">
+        <app-reporte-card [reporte]="reporte" />
+        <app-flags [flags]="reporte.flags ?? []" />
+        <app-mudar-estado [reporte]="reporte" />
+      </div>
+      } @empty {
+      <div class="fmc-empty">
+        <ng-icon name="lucideClipboardCheck" size="32" aria-hidden="true" />
+        <h2>{{ 'tecnico.nadaPorAprovar' | translate }}</h2>
+        <p>{{ 'tecnico.nadaPorAprovarTexto' | translate }}</p>
+      </div>
+      }
+    </div>
+    }
+  </div>
+</ion-content>
