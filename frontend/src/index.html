@@ -28,10 +28,31 @@
     <meta name="format-detection" content="telephone=no" />
     <meta name="msapplication-tap-highlight" content="no" />
 
-    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <!-- Ícone no separador: logo azul no modo claro, logo claro no modo escuro -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon/favicon-192.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="assets/icon/favicon-escuro-32.png"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="assets/icon/favicon-escuro-192.png"
+      media="(prefers-color-scheme: dark)"
+    />
+
+    <!-- Ícone ao instalar no ecrã principal (iPhone e Android) -->
+    <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
 
     <!-- add to homescreen for ios -->
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FixMyCampus" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
 
