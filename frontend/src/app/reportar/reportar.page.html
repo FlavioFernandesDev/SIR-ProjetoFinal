@@ -30,6 +30,50 @@
     }
 
     <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <!-- O quê? -->
+      <h2 class="secao" id="titulo-categoria">O quê?</h2>
+      <div class="categorias" role="group" aria-labelledby="titulo-categoria">
+        @for (c of categorias; track c) {
+        <ion-chip
+          role="button"
+          tabindex="0"
+          [attr.aria-pressed]="form.controls.categoria.value === c"
+          (click)="escolherCategoria(c)"
+          (keydown.enter)="escolherCategoria(c)"
+          (keydown.space)="$event.preventDefault(); escolherCategoria(c)"
+        >
+          <ng-icon [name]="iconeCategoria[c]" size="16" aria-hidden="true" />
+          {{ c }}
+        </ion-chip>
+        }
+      </div>
+      @if (form.controls.categoria.touched && form.controls.categoria.invalid) {
+      <p class="erro-campo">Escolhe uma categoria.</p>
+      }
+
+      <ion-input
+        formControlName="titulo"
+        label="Título"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="Ex.: Projetor sem cabo HDMI"
+        [counter]="true"
+        [maxlength]="limites.titulo.max"
+        errorText="Escreve um título com pelo menos 3 caracteres."
+      />
+      <ion-textarea
+        formControlName="descricao"
+        label="Descrição"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="O que se passa? Desde quando?"
+        [autoGrow]="true"
+        [rows]="3"
+        [counter]="true"
+        [maxlength]="limites.descricao.max"
+        errorText="Descreve a avaria em pelo menos 5 caracteres."
+      />
+
       <!-- Foto (opcional) -->
       <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />
       @if (fotoUrl(); as url) {
@@ -100,50 +144,6 @@
         errorText="A sala não pode ter mais de 30 caracteres."
       />
 
-      <!-- O quê? -->
-      <h2 class="secao" id="titulo-categoria">O quê?</h2>
-      <div class="categorias" role="group" aria-labelledby="titulo-categoria">
-        @for (c of categorias; track c) {
-        <ion-chip
-          role="button"
-          tabindex="0"
-          [attr.aria-pressed]="form.controls.categoria.value === c"
-          (click)="escolherCategoria(c)"
-          (keydown.enter)="escolherCategoria(c)"
-          (keydown.space)="$event.preventDefault(); escolherCategoria(c)"
-        >
-          <ng-icon [name]="iconeCategoria[c]" size="16" aria-hidden="true" />
-          {{ c }}
-        </ion-chip>
-        }
-      </div>
-      @if (form.controls.categoria.touched && form.controls.categoria.invalid) {
-      <p class="erro-campo">Escolhe uma categoria.</p>
-      }
-
-      <ion-input
-        formControlName="titulo"
-        label="Título"
-        labelPlacement="stacked"
-        fill="outline"
-        placeholder="Ex.: Projetor sem cabo HDMI"
-        [counter]="true"
-        [maxlength]="limites.titulo.max"
-        errorText="Escreve um título com pelo menos 3 caracteres."
-      />
-      <ion-textarea
-        formControlName="descricao"
-        label="Descrição"
-        labelPlacement="stacked"
-        fill="outline"
-        placeholder="O que se passa? Desde quando?"
-        [autoGrow]="true"
-        [rows]="3"
-        [counter]="true"
-        [maxlength]="limites.descricao.max"
-        errorText="Descreve a avaria em pelo menos 5 caracteres."
-      />
-
       <!-- Avarias parecidas no mesmo sítio: votar em vez de duplicar -->
       @if (semelhantes().length > 0) {
       <section class="semelhantes" aria-live="polite">
@@ -179,7 +179,7 @@
       }
 
       <ion-button type="submit" expand="block" size="large" [disabled]="aEnviar()">
-        {{ aEnviar() ? 'A enviar…' : 'Enviar reporte' }}
+        {{ aEnviar() ? 'A criar…' : 'Criar' }}
       </ion-button>
 
       @if (auth.utilizador(); as utilizador) {
