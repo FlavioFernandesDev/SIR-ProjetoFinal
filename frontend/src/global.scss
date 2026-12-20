@@ -416,6 +416,16 @@ ion-spinner {
   margin-bottom: var(--fmc-space-6);
 }
 
+/* Escondido no ecrã, mas lido pelos leitores de ecrã (ex.: título da página). */
+.fmc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .fmc-muted {
   color: var(--fmc-text-muted);
 }
