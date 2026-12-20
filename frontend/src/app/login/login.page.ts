@@ -3,6 +3,9 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute } from '@angular/router';
 import {
   IonButton,
+  IonButtons,
+  IonHeader,
+  IonToolbar,
   IonContent,
   IonInput,
   IonInputPasswordToggle,
@@ -11,6 +14,8 @@ import {
   IonSegmentButton,
   NavController,
 } from '@ionic/angular';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideArrowLeft } from '@ng-icons/lucide';
 
 import { destinoSeguro } from '../core/auth.guard';
 import { AuthService } from '../core/auth.service';
@@ -27,11 +32,27 @@ type Modo = 'entrar' | 'registo';
   selector: 'app-login',
   templateUrl: 'login.page.html',
   styles: `
-    /* Sem barra no topo: logo, título e formulário numa coluna centrada. */
+    /* No topo só a seta: toolbar transparente e sem a linha por baixo. */
+    .sem-barra ion-toolbar {
+      --background: transparent;
+      --border-width: 0;
+    }
+
+    .voltar {
+      --padding-start: 0;
+      --padding-end: 0;
+      --border-radius: 50%;
+      --color: var(--fmc-text);
+      width: 40px;
+      height: 40px;
+      margin: 0;
+    }
+
+    /* Logo, título e formulário numa coluna centrada. */
     .conteudo {
       max-width: 420px;
       margin: 0 auto;
-      padding-top: calc(var(--fmc-space-10) + var(--ion-safe-area-top, 0px));
+      padding-top: var(--fmc-space-4);
     }
 
     .topo {
@@ -54,10 +75,6 @@ type Modo = 'entrar' | 'registo';
     .campos {
       margin-top: var(--fmc-space-6);
     }
-
-    .voltar {
-      margin-top: var(--fmc-space-4);
-    }
   `,
   imports: [
     ReactiveFormsModule,
@@ -68,8 +85,13 @@ type Modo = 'entrar' | 'registo';
     IonLabel,
     IonInput,
     IonInputPasswordToggle,
+    IonHeader,
+    IonToolbar,
+    IonButtons,
+    NgIcon,
     MarcaComponent,
   ],
+  viewProviders: [provideIcons({ lucideArrowLeft })],
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);

@@ -1,3 +1,14 @@
+<!-- Só a seta para voltar, no canto superior esquerdo (sem título nem linha por baixo). -->
+<ion-header class="sem-barra">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button class="voltar" fill="clear" shape="round" aria-label="Voltar às avarias" (click)="voltar()">
+        <ng-icon name="lucideArrowLeft" size="24" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
 <ion-content class="ion-padding">
   <div class="conteudo">
     <header class="topo">
@@ -61,7 +72,5 @@
         {{ aEnviar() ? 'Um momento…' : modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}
       </ion-button>
     </form>
-
-    <ion-button class="voltar" fill="clear" expand="block" (click)="voltar()">Voltar às avarias</ion-button>
   </div>
 </ion-content>

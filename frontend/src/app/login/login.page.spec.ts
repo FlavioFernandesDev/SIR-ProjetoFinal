@@ -36,14 +36,18 @@ describe('LoginPage', () => {
     };
   }
 
-  it('não tem barra no topo: mostra o logo e o título', () => {
+  it('tem só a seta para voltar no topo, e o logo e o título no conteúdo', () => {
     criar(null);
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('ion-header')).toBeNull();
-    expect(el.querySelector('app-marca')).not.toBeNull();
-    expect(el.querySelector('h1')?.textContent).toContain('Entrar');
+    const seta = el.querySelector('ion-header ion-buttons[slot="start"] ion-button');
+    expect(seta?.getAttribute('aria-label')).toBe('Voltar às avarias');
+    expect(seta?.querySelector('ng-icon')?.getAttribute('name')).toBe('lucideArrowLeft');
+    expect(el.querySelector('ion-header ion-title')).toBeNull();
+    expect(el.textContent).not.toContain('Fechar');
+    expect(el.querySelector('ion-content app-marca')).not.toBeNull();
+    expect(el.querySelector('ion-content h1')?.textContent).toContain('Entrar');
   });
 
   it('depois de entrar volta à página que pediu sessão', async () => {
@@ -58,7 +62,7 @@ describe('LoginPage', () => {
     expect(navegar).toHaveBeenCalledWith('/tabs/reportar', { animated: false });
   });
 
-  it('"Voltar às avarias" volta às avarias', () => {
+  it('a seta volta às avarias', () => {
     const pagina = criar('/tabs/reportar');
     pagina.voltar();
     expect(navegar).toHaveBeenCalledWith('/tabs/avarias', { animated: false });
