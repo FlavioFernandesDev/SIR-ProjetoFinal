@@ -1,0 +1,65 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      <app-marca />
+    </ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button class="sino" [attr.aria-label]="rotulo()" (click)="abrir($event)">
+        <span class="icone">
+          <ng-icon name="lucideBell" size="22" aria-hidden="true" />
+          @if (notificacoes.naoLidas() > 0) {
+            <span class="contador" aria-hidden="true">{{ contador() }}</span>
+          }
+        </span>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-popover
+  class="popover-notificacoes"
+  [isOpen]="aberto()"
+  [event]="evento"
+  alignment="end"
+  (didDismiss)="aberto.set(false)"
+>
+  <ng-template>
+    <section class="painel" aria-label="Notificações">
+      <header class="painel-topo">
+        <h2>Notificações</h2>
+        @if (notificacoes.naoLidas() > 0) {
+          <ion-button fill="clear" size="small" (click)="notificacoes.marcarTodasLidas()">
+            Marcar como lidas
+          </ion-button>
+        }
+      </header>
+
+      @if (notificacoes.lista().length === 0) {
+        <div class="vazio">
+          <ng-icon name="lucideBellOff" size="28" aria-hidden="true" />
+          <p class="vazio-titulo">Sem notificações</p>
+          <p>Quando uma avaria que reportaste ou em que votaste mudar de estado, avisamos-te aqui.</p>
+        </div>
+      } @else {
+        <ul class="lista">
+          @for (n of notificacoes.lista(); track n.id) {
+            <li [class.por-ler]="!n.lida">
+              <button type="button" (click)="notificacoes.marcarLida(n.id)">
+                <span class="ponto" aria-hidden="true"></span>
+                <span class="texto">
+                  <span class="titulo">{{ n.titulo }}</span>
+                  <span class="descricao">{{ n.texto }}</span>
+                  <time [attr.datetime]="n.data">{{ haQuantoTempo(n.data) }}</time>
+                </span>
+                @if (!n.lida) {
+                  <span class="sr-only">(por ler)</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </ng-template>
+</ion-popover>

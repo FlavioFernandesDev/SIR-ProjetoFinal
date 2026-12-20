@@ -3,22 +3,19 @@ import {
   IonButton,
   IonChip,
   IonContent,
-  IonHeader,
   IonRefresher,
   IonRefresherContent,
   IonSearchbar,
   IonSkeletonText,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
 
 import { CATEGORIAS, type Categoria, type Reporte } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
+import { CabecalhoComponent } from '../shared/cabecalho.component';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { normalizar } from '../shared/formatos';
-import { MarcaComponent } from '../shared/marca.component';
 
 import { ReporteCardComponent } from './reporte-card.component';
 
@@ -27,9 +24,6 @@ import { ReporteCardComponent } from './reporte-card.component';
   templateUrl: 'avarias.page.html',
   styleUrls: ['avarias.page.scss'],
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
     IonRefresher,
     IonRefresherContent,
@@ -39,7 +33,7 @@ import { ReporteCardComponent } from './reporte-card.component';
     IonButton,
     NgIcon,
     ReporteCardComponent,
-    MarcaComponent,
+    CabecalhoComponent,
   ],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideLayoutGrid, lucideSearchX, lucideTriangleAlert })],
 })

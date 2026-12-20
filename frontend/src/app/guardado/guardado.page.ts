@@ -1,14 +1,12 @@
 import { Component } from '@angular/core';
-import { IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/angular';
+import { IonContent } from '@ionic/angular';
 
-import { ExploreContainerComponent } from '../explore-container/explore-container.component';
+import { CabecalhoComponent } from '../shared/cabecalho.component';
 
 @Component({
   selector: 'app-guardado',
   templateUrl: 'guardado.page.html',
   styleUrls: ['guardado.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, ExploreContainerComponent],
+  imports: [IonContent, CabecalhoComponent],
 })
-export class GuardadoPage {
-  constructor() {}
-}
+export class GuardadoPage {}

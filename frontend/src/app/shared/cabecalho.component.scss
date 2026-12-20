@@ -1,0 +1,153 @@
+/* O cabeçalho tem de ficar como filho direto da página do Ionic (layout em coluna). */
+:host {
+  display: contents;
+}
+
+/* Botão do sino com o contador por cima */
+.sino {
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --color: var(--fmc-text);
+}
+
+/* O contador fica preso ao canto superior direito do sino, sem o tapar. */
+.icone {
+  position: relative;
+  display: flex;
+}
+
+.contador {
+  position: absolute;
+  top: -8px;
+  left: 13px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--fmc-radius-full);
+  border: 2px solid var(--fmc-bar);
+  background: var(--ion-color-danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+}
+
+/* Painel (o popover é desenhado fora do componente, mas o Angular mantém estes estilos) */
+.painel {
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+}
+
+.painel-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fmc-space-2);
+  padding: var(--fmc-space-3) var(--fmc-space-2) var(--fmc-space-3) var(--fmc-space-4);
+  border-bottom: 1px solid var(--fmc-border);
+
+  h2 {
+    font-size: var(--fmc-text-sm);
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fmc-space-1);
+  padding: var(--fmc-space-8) var(--fmc-space-6);
+  text-align: center;
+  color: var(--fmc-text-muted);
+  font-size: var(--fmc-text-xs);
+
+  ng-icon {
+    margin-bottom: var(--fmc-space-2);
+    color: var(--fmc-gray-400);
+  }
+}
+
+.vazio-titulo {
+  color: var(--fmc-text);
+  font-size: var(--fmc-text-sm);
+  font-weight: 600;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+
+  li + li {
+    border-top: 1px solid var(--fmc-border);
+  }
+
+  button {
+    display: flex;
+    gap: var(--fmc-space-3);
+    width: 100%;
+    padding: var(--fmc-space-3) var(--fmc-space-4);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--fmc-muted);
+    }
+  }
+}
+
+.ponto {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+}
+
+.por-ler .ponto {
+  background: var(--fmc-analise-dot);
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fmc-text-xs);
+}
+
+.titulo {
+  font-weight: 600;
+  color: var(--fmc-text);
+}
+
+.descricao {
+  color: var(--fmc-gray-600);
+}
+
+time {
+  color: var(--fmc-text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+ion-popover.popover-notificacoes {
+  --width: min(340px, calc(100vw - 24px));
+}
