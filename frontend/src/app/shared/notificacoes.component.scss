@@ -1,0 +1,141 @@
+/* Botão do sino, contador e painel das notificações (usado no app-header). */
+:host {
+  display: flex;
+}
+/* Botão do sino: redondo (shape="round" no HTML; com 40x40 fica um círculo,
+ * por isso o hover e o foco aparecem como um círculo) */
+.sino {
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 50%; /* ganha aos 8px que o tema dá a todos os ion-button */
+  --color: var(--fmc-text);
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+
+/* O contador (ion-badge) fica no canto superior direito do sino, sem o tapar.
+ * Está fora do botão para não ser cortado e não apanha os toques (vão para o botão). */
+.sino-envolvente {
+  position: relative;
+  display: flex;
+}
+
+.contador {
+  --padding-start: 4px;
+  --padding-end: 4px;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  position: absolute;
+  top: -3px;
+  left: 23px;
+  min-width: 8px; /* conteúdo; com padding e borda dá um círculo de 20px para 1 algarismo */
+  height: 16px;
+  border: 2px solid var(--fmc-bar);
+  border-radius: var(--fmc-radius-full);
+  box-sizing: content-box;
+  font-size: 10px;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+/* Painel de notificações */
+.popover-notificacoes {
+  --width: 340px;
+  --max-height: 440px;
+}
+
+/* No telemóvel o painel ocupa a largura toda menos 12px de cada lado: fica centrado e
+ * com o canto superior direito logo abaixo do sino (que também está a 12px da margem). */
+@media (max-width: 599px) {
+  .popover-notificacoes {
+    --width: calc(100vw - 24px);
+  }
+}
+
+/* Canto superior direito do painel por baixo do sino: alinhado à direita com o botão
+ * (12px da margem) e 4px abaixo dele (o botão acaba a 48px). O Ionic põe o left/top em
+ * estilo inline, por isso é preciso !important. */
+.popover-notificacoes::part(content) {
+  left: auto !important;
+  right: calc(12px + var(--ion-safe-area-right, 0px));
+  top: calc(52px + var(--ion-safe-area-top, 0px)) !important;
+  transform-origin: right top !important; /* a animação de entrada cresce a partir do sino */
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+ion-list-header {
+  padding-inline: var(--fmc-space-4) var(--fmc-space-2);
+  min-height: 52px;
+  border-bottom: 1px solid var(--fmc-border);
+  color: var(--fmc-text);
+  font-size: var(--fmc-text-sm);
+  font-weight: 600;
+
+  ion-label {
+    margin: 0;
+  }
+
+  ion-button {
+    margin: 0;
+    font-size: var(--fmc-text-xs);
+  }
+}
+
+ion-item {
+  --padding-start: var(--fmc-space-4);
+  --inner-padding-end: var(--fmc-space-4);
+
+  ion-label {
+    margin: var(--fmc-space-3) 0;
+  }
+
+  h3,
+  p {
+    margin: 0 0 2px;
+    font-size: var(--fmc-text-xs);
+  }
+
+  h3 {
+    font-weight: 500;
+    color: var(--fmc-text);
+  }
+
+  p {
+    color: var(--fmc-gray-600);
+  }
+
+  ion-badge {
+    --padding-start: 8px;
+    --padding-end: 8px;
+    align-self: flex-start;
+    margin-top: var(--fmc-space-3);
+    border-radius: var(--fmc-radius-full);
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
+
+/* Por ler: título a negrito; já lidas: título normal */
+ion-item.por-ler h3 {
+  font-weight: 700;
+}
+
+/* Usa o .fmc-empty global; aqui só fica mais compacto. */
+.vazio {
+  gap: var(--fmc-space-1);
+  padding: var(--fmc-space-8) var(--fmc-space-6);
+  font-size: var(--fmc-text-xs);
+
+  ng-icon {
+    margin-bottom: var(--fmc-space-2);
+    color: var(--fmc-gray-400);
+  }
+}
+
+.vazio-titulo {
+  color: var(--fmc-text);
+  font-size: var(--fmc-text-sm);
+  font-weight: 600;
+}
