@@ -20,6 +20,7 @@
     <header class="fmc-page-header">
       <h1>Reportar avaria</h1>
       <p class="fmc-muted">Demora menos de 30 segundos. O teu nome não aparece no reporte.</p>
+      <p class="fmc-muted legenda">Os campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
     </header>
 
     @if (!auth.autenticado()) {
@@ -29,10 +30,13 @@
     </div>
     }
 
+    <!-- Obrigatórios: o * está no rótulo; os aria-label evitam que os leitores de ecrã leiam "asterisco"
+         (o ion-input e o ion-select copiam o texto do rótulo); o [required] faz anunciar "obrigatório". -->
     <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
       <!-- O quê? -->
-      <h2 class="secao" id="titulo-categoria">O quê?</h2>
-      <div class="categorias" role="group" aria-labelledby="titulo-categoria">
+      <h2 class="secao">O quê?</h2>
+      <p class="rotulo" id="rotulo-categoria">Categoria <span class="obrigatorio" aria-hidden="true">*</span></p>
+      <div class="categorias" role="group" aria-labelledby="rotulo-categoria" aria-required="true">
         @for (c of categorias; track c) {
         <ion-chip
           role="button"
@@ -53,18 +57,21 @@
 
       <ion-input
         formControlName="titulo"
-        label="Título"
         labelPlacement="stacked"
+        aria-label="Título"
+        [required]="true"
         fill="outline"
         placeholder="Ex.: Projetor sem cabo HDMI"
         [counter]="true"
         [maxlength]="limites.titulo.max"
         errorText="Escreve um título com pelo menos 3 caracteres."
-      />
+      >
+        <div slot="label">Título <span class="obrigatorio" aria-hidden="true">*</span></div>
+      </ion-input>
       <ion-textarea
         formControlName="descricao"
-        label="Descrição"
         labelPlacement="stacked"
+        [required]="true"
         fill="outline"
         placeholder="O que se passa? Desde quando?"
         [autoGrow]="true"
@@ -72,7 +79,9 @@
         [counter]="true"
         [maxlength]="limites.descricao.max"
         errorText="Descreve a avaria em pelo menos 5 caracteres."
-      />
+      >
+        <div slot="label">Descrição <span class="obrigatorio" aria-hidden="true">*</span></div>
+      </ion-textarea>
 
       <!-- Foto (opcional) -->
       <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />
@@ -107,24 +116,28 @@
       <div class="onde">
         <ion-select
           formControlName="bloco"
-          label="Bloco"
           labelPlacement="stacked"
+          aria-label="Bloco"
+          [required]="true"
           fill="outline"
           interface="popover"
           placeholder="Escolher"
         >
+          <div slot="label">Bloco <span class="obrigatorio" aria-hidden="true">*</span></div>
           @for (b of blocos; track b) {
           <ion-select-option [value]="b">Bloco {{ b }}</ion-select-option>
           }
         </ion-select>
         <ion-select
           formControlName="piso"
-          label="Piso"
           labelPlacement="stacked"
+          aria-label="Piso"
+          [required]="true"
           fill="outline"
           interface="popover"
           placeholder="Escolher"
         >
+          <div slot="label">Piso <span class="obrigatorio" aria-hidden="true">*</span></div>
           @for (p of pisos; track p) {
           <ion-select-option [value]="p">{{ p === 0 ? 'R/C' : 'Piso ' + p }}</ion-select-option>
           }

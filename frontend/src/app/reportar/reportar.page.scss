@@ -9,6 +9,21 @@ form {
   font-size: var(--fmc-text-base);
 }
 
+/* Campos obrigatórios: asterisco a vermelho */
+.obrigatorio {
+  color: var(--ion-color-danger);
+}
+
+.legenda {
+  font-size: var(--fmc-text-xs);
+}
+
+/* Rótulo da categoria, igual aos rótulos dos campos */
+.rotulo {
+  margin: 0 0 calc(-1 * var(--fmc-space-2));
+  font-size: 12px;
+}
+
 .aviso {
   display: flex;
   align-items: center;
