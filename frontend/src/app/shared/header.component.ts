@@ -1,5 +1,19 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { IonButton, IonButtons, IonHeader, IonPopover, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonBadge,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonNote,
+  IonPopover,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideBellOff } from '@ng-icons/lucide';
 
@@ -16,7 +30,23 @@ import { MarcaComponent } from './marca.component';
   selector: 'app-header',
   templateUrl: 'header.component.html',
   styleUrls: ['header.component.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonPopover, NgIcon, MarcaComponent],
+  imports: [
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonButtons,
+    IonButton,
+    IonBadge,
+    IonPopover,
+    IonContent,
+    IonList,
+    IonListHeader,
+    IonItem,
+    IonLabel,
+    IonNote,
+    NgIcon,
+    MarcaComponent,
+  ],
   viewProviders: [provideIcons({ lucideBell, lucideBellOff })],
 })
 export class HeaderComponent {

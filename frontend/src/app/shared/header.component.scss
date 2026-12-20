@@ -3,58 +3,98 @@
   display: contents;
 }
 
-/* Botão do sino com o contador por cima */
+/* Botão do sino */
 .sino {
   --padding-start: 10px;
   --padding-end: 10px;
   --color: var(--fmc-text);
 }
 
-/* O contador fica preso ao canto superior direito do sino, sem o tapar. */
-.icone {
+/* O contador (ion-badge) fica no canto superior direito do sino, sem o tapar.
+ * Está fora do botão para não ser cortado e não apanha os toques (vão para o botão). */
+.sino-envolvente {
   position: relative;
   display: flex;
 }
 
 .contador {
+  --padding-start: 4px;
+  --padding-end: 4px;
+  --padding-top: 0;
+  --padding-bottom: 0;
   position: absolute;
-  top: -8px;
-  left: 13px;
-  min-width: 16px;
+  top: -3px;
+  left: 23px;
+  min-width: 8px; /* conteúdo; com padding e borda dá um círculo de 20px para 1 algarismo */
   height: 16px;
-  padding: 0 4px;
-  border-radius: var(--fmc-radius-full);
   border: 2px solid var(--fmc-bar);
-  background: var(--ion-color-danger);
-  color: #fff;
+  border-radius: var(--fmc-radius-full);
+  box-sizing: content-box;
   font-size: 10px;
-  font-weight: 700;
-  line-height: 12px;
-  text-align: center;
+  line-height: 16px;
+  pointer-events: none;
 }
 
-/* Painel (o popover é desenhado fora do componente, mas o Angular mantém estes estilos) */
-.painel {
-  display: flex;
-  flex-direction: column;
-  max-height: 420px;
+/* Painel de notificações */
+ion-popover.popover-notificacoes {
+  --width: min(340px, calc(100vw - 24px));
+  --max-height: 440px;
 }
 
-.painel-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--fmc-space-2);
-  padding: var(--fmc-space-3) var(--fmc-space-2) var(--fmc-space-3) var(--fmc-space-4);
+ion-list-header {
+  padding-inline-start: var(--fmc-space-4);
+  padding-inline-end: var(--fmc-space-2);
+  min-height: 52px;
   border-bottom: 1px solid var(--fmc-border);
+  color: var(--fmc-text);
+  font-size: var(--fmc-text-sm);
+  font-weight: 600;
 
-  h2 {
-    font-size: var(--fmc-text-sm);
+  ion-label {
+    margin: 0;
   }
 
   ion-button {
     margin: 0;
+    font-size: var(--fmc-text-xs);
   }
+}
+
+ion-item {
+  --padding-start: var(--fmc-space-4);
+  --inner-padding-end: var(--fmc-space-4);
+
+  ion-label {
+    margin: var(--fmc-space-3) 0;
+  }
+
+  h3 {
+    margin: 0 0 2px;
+    font-size: var(--fmc-text-xs);
+    font-weight: 500;
+    color: var(--fmc-text);
+  }
+
+  p {
+    margin: 0 0 2px;
+    font-size: var(--fmc-text-xs);
+    color: var(--fmc-gray-600);
+  }
+
+  ion-badge {
+    --padding-start: 8px;
+    --padding-end: 8px;
+    align-self: flex-start;
+    margin-top: var(--fmc-space-3);
+    border-radius: var(--fmc-radius-full);
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
+
+/* Por ler: título a negrito; já lidas: título normal */
+ion-item.por-ler h3 {
+  font-weight: 700;
 }
 
 .vazio {
@@ -77,77 +117,4 @@
   color: var(--fmc-text);
   font-size: var(--fmc-text-sm);
   font-weight: 600;
-}
-
-.lista {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-y: auto;
-
-  li + li {
-    border-top: 1px solid var(--fmc-border);
-  }
-
-  button {
-    display: flex;
-    gap: var(--fmc-space-3);
-    width: 100%;
-    padding: var(--fmc-space-3) var(--fmc-space-4);
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--fmc-muted);
-    }
-  }
-}
-
-.ponto {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  border-radius: 50%;
-}
-
-.por-ler .ponto {
-  background: var(--fmc-analise-dot);
-}
-
-.texto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: var(--fmc-text-xs);
-}
-
-.titulo {
-  font-weight: 600;
-  color: var(--fmc-text);
-}
-
-.descricao {
-  color: var(--fmc-gray-600);
-}
-
-time {
-  color: var(--fmc-text-muted);
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-ion-popover.popover-notificacoes {
-  --width: min(340px, calc(100vw - 24px));
 }

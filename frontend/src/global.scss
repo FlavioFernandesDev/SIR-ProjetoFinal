@@ -147,9 +147,13 @@ ion-button {
     --color: var(--fmc-text);
   }
 
+  // fill="clear": hover e foco com um véu suave da cor do texto. Usa-se opacidade baixa porque
+  // dentro de toolbars o Ionic troca a cor do hover por currentColor (com opacidade 1 ficava preto).
   &.button-clear {
-    --background-hover: var(--fmc-muted);
-    --background-hover-opacity: 1;
+    --background-hover: var(--fmc-text);
+    --background-hover-opacity: 0.06;
+    --background-focused: var(--fmc-text);
+    --background-focused-opacity: 0.1;
   }
 }
 
