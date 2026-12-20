@@ -23,13 +23,6 @@
       <p class="fmc-muted legenda">Os campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
     </header>
 
-    @if (!auth.autenticado()) {
-    <div class="fmc-surface aviso">
-      <span>Para enviar precisas de entrar na tua conta.</span>
-      <ion-button fill="clear" size="small" (click)="entrarAberto.set(true)">Entrar</ion-button>
-    </div>
-    }
-
     <!-- Obrigatórios: o * está no rótulo; os aria-label evitam que os leitores de ecrã leiam "asterisco"
          (o ion-input e o ion-select copiam o texto do rótulo); o [required] faz anunciar "obrigatório". -->
     <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
@@ -203,16 +196,10 @@
       } @if (auth.utilizador(); as utilizador) {
       <p class="sessao fmc-muted">
         Sessão iniciada como {{ utilizador.nome }}.
-        <ion-button fill="clear" size="small" (click)="auth.sair()">Sair</ion-button>
+        <ion-button fill="clear" size="small" (click)="sair()">Sair</ion-button>
       </p>
       }
     </form>
     }
   </div>
-
-  <ion-modal [isOpen]="entrarAberto()" (didDismiss)="fecharEntrar()">
-    <ng-template>
-      <app-entrar (entrou)="aposEntrar()" (fechar)="fecharEntrar()" />
-    </ng-template>
-  </ion-modal>
 </ion-content>

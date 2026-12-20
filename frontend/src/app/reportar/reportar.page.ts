@@ -19,7 +19,6 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonModal,
   IonNote,
   IonSelect,
   IonSelectOption,
@@ -44,7 +43,6 @@ import {
 } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
-import { EntrarComponent } from '../shared/entrar.component';
 import { mensagemDeErro } from '../shared/erros';
 import { textoLocal } from '../shared/formatos';
 import { erroTamanhoFoto, erroTipoFoto, reduzirFoto } from '../shared/foto';
@@ -77,10 +75,8 @@ function tamanhoTexto(min: number, max: number): ValidatorFn {
     IonItem,
     IonLabel,
     IonNote,
-    IonModal,
     NgIcon,
     HeaderComponent,
-    EntrarComponent,
     ReporteCardComponent,
   ],
   viewProviders: [
@@ -150,10 +146,6 @@ export class ReportarPage {
   });
   protected readonly enviado = signal<Reporte | null>(null);
 
-  protected readonly entrarAberto = signal(false);
-  /** Se o utilizador carregou em "Enviar" sem sessão, envia-se logo depois de entrar. */
-  private enviarDepoisDeEntrar = false;
-
   constructor() {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => this.trocarPreVisualizacao(null));
@@ -205,10 +197,6 @@ export class ReportarPage {
   }
 
   protected async votar(reporte: Reporte): Promise<void> {
-    if (!this.auth.autenticado()) {
-      this.entrarAberto.set(true);
-      return;
-    }
     this.aVotar.set(reporte.id);
     try {
       const { totalVotos, jaVotei } = await this.reportes.votar(reporte.id);
@@ -230,12 +218,6 @@ export class ReportarPage {
       this.form.markAllAsTouched();
       return;
     }
-    if (!this.auth.autenticado()) {
-      this.enviarDepoisDeEntrar = true;
-      this.entrarAberto.set(true);
-      return;
-    }
-
     const v = this.form.getRawValue();
     const dados: NovoReporte = {
       titulo: v.titulo.trim(),
@@ -251,26 +233,20 @@ export class ReportarPage {
       await this.conteudo().scrollToTop(300);
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
+      // Sessão expirada (o interceptor já a terminou): entrar outra vez e voltar ao formulário,
+      // que continua preenchido.
       if (erro instanceof HttpErrorResponse && erro.status === 401) {
-        this.enviarDepoisDeEntrar = true;
-        this.entrarAberto.set(true);
+        void this.router.navigate(['/login'], { queryParams: { voltar: '/tabs/reportar' } });
       }
     } finally {
       this.aEnviar.set(false);
     }
   }
 
-  protected async aposEntrar(): Promise<void> {
-    this.entrarAberto.set(false);
-    if (this.enviarDepoisDeEntrar) {
-      this.enviarDepoisDeEntrar = false;
-      await this.enviar();
-    }
-  }
-
-  protected fecharEntrar(): void {
-    this.enviarDepoisDeEntrar = false;
-    this.entrarAberto.set(false);
+  /** Terminar sessão: sem conta não se pode reportar, por isso volta-se às avarias. */
+  protected sair(): void {
+    this.auth.sair();
+    void this.router.navigateByUrl('/tabs/avarias');
   }
 
   protected novoReporte(): void {

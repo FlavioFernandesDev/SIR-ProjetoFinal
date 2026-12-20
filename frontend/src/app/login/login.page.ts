@@ -1,5 +1,6 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonButton,
   IonButtons,
@@ -14,21 +15,19 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
+import { destinoSeguro } from '../core/auth.guard';
 import { AuthService } from '../core/auth.service';
-
-import { mensagemDeErro } from './erros';
+import { mensagemDeErro } from '../shared/erros';
 
 type Modo = 'entrar' | 'registo';
 
 /**
- * Entrar ou criar conta. Mostra-se dentro de um ion-modal (ex.: no ecrã Reportar).
- * Emite `entrou` quando a sessão fica iniciada e `fechar` quando o utilizador desiste.
+ * Página /login: entrar ou criar conta. Chega-se aqui ao abrir uma página que exige sessão
+ * (ex.: Reportar, ver auth.guard.ts); depois de entrar volta-se a essa página (?voltar=...).
  */
 @Component({
-  selector: 'app-entrar',
-  templateUrl: 'entrar.component.html',
-  // Dentro de um ion-modal, o componente tem de ser uma "página" do Ionic para o ion-content ocupar o espaço.
-  host: { class: 'ion-page' },
+  selector: 'app-login',
+  templateUrl: 'login.page.html',
   styles: `
     .intro {
       margin: 0 0 var(--fmc-space-4);
@@ -37,6 +36,11 @@ type Modo = 'entrar' | 'registo';
 
     .campos {
       margin-top: var(--fmc-space-6);
+    }
+
+    .conteudo {
+      max-width: 420px;
+      margin: 0 auto;
     }
   `,
   imports: [
@@ -54,11 +58,10 @@ type Modo = 'entrar' | 'registo';
     IonInputPasswordToggle,
   ],
 })
-export class EntrarComponent {
+export class LoginPage {
   private readonly auth = inject(AuthService);
-
-  readonly entrou = output<void>();
-  readonly fechar = output<void>();
+  private readonly router = inject(Router);
+  private readonly destino = destinoSeguro(inject(ActivatedRoute).snapshot.queryParamMap.get('voltar'));
 
   protected readonly modo = signal<Modo>('entrar');
   protected readonly aEnviar = signal(false);
@@ -69,6 +72,11 @@ export class EntrarComponent {
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
+
+  /** Desistir: volta às avarias (a página que pediu sessão não abre sem ela). */
+  protected fechar(): void {
+    void this.router.navigateByUrl('/tabs/avarias', { replaceUrl: true });
+  }
 
   protected mudarModo(valor: unknown): void {
     const modo: Modo = valor === 'registo' ? 'registo' : 'entrar';
@@ -95,7 +103,7 @@ export class EntrarComponent {
     try {
       if (this.modo() === 'registo') await this.auth.registar(nome.trim(), email.trim(), password);
       else await this.auth.entrar(email.trim(), password);
-      this.entrou.emit();
+      await this.router.navigateByUrl(this.destino, { replaceUrl: true });
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
     } finally {

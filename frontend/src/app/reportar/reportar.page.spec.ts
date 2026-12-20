@@ -2,11 +2,11 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { authInterceptor } from '../core/auth.interceptor';
-import { CHAVE_SESSAO } from '../core/auth.service';
+import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
 import { ReportesService } from '../core/reportes.service';
 
 import { ReportarPage } from './reportar.page';
@@ -19,7 +19,6 @@ describe('ReportarPage', () => {
   let pagina: {
     form: { setValue(valor: unknown): void; patchValue(valor: unknown): void };
     enviar(): Promise<void>;
-    entrarAberto(): boolean;
     semelhantes(): unknown[];
   };
 
@@ -68,11 +67,6 @@ describe('ReportarPage', () => {
     vi.useRealTimers();
   });
 
-  it('sem sessão mostra o aviso para entrar', () => {
-    criar();
-    expect(el().textContent).toContain('Para enviar precisas de entrar');
-  });
-
   it('o botão Criar está desativado e diz o que falta até o formulário estar completo', () => {
     criar();
     const botao = () => el().querySelector('ion-button[type="submit"]') as HTMLElement & { disabled: boolean };
@@ -94,14 +88,6 @@ describe('ReportarPage', () => {
     criar();
     await pagina.enviar();
     fixture.detectChanges();
-    http.expectNone((p) => p.method === 'POST');
-  });
-
-  it('sem sessão, ao enviar abre o "Entrar" em vez de enviar', async () => {
-    criar();
-    preencher();
-    await pagina.enviar();
-    expect(pagina.entrarAberto()).toBe(true);
     http.expectNone((p) => p.method === 'POST');
   });
 
@@ -139,6 +125,28 @@ describe('ReportarPage', () => {
     await envio;
     fixture.detectChanges();
     expect(el().textContent).toContain('A foto não pode ter mais de 5 MB');
+  });
+
+  it('se a sessão expirou (401) vai para o login e volta ao Reportar depois', async () => {
+    comSessao();
+    criar();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    preencher();
+    const envio = pagina.enviar();
+    http
+      .expectOne((p) => p.method === 'POST')
+      .flush({ erro: 'Sessão inválida ou expirada' }, { status: 401, statusText: 'x' });
+    await envio;
+    expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { voltar: '/tabs/reportar' } });
+  });
+
+  it('Sair termina a sessão e volta às avarias', () => {
+    comSessao();
+    criar();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    (fixture.componentInstance as unknown as { sair(): void }).sair();
+    expect(TestBed.inject(AuthService).autenticado()).toBe(false);
+    expect(navegar).toHaveBeenCalledWith('/tabs/avarias');
   });
 
   it('com bloco, piso e categoria procura reportes semelhantes e mostra-os', async () => {

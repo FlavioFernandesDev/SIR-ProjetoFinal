@@ -1,5 +1,7 @@
 import type { Routes } from '@angular/router';
 
+import { exigirSessao } from '../core/auth.guard';
+
 import { TabsPage } from './tabs.page';
 
 export const routes: Routes = [
@@ -13,6 +15,8 @@ export const routes: Routes = [
       },
       {
         path: 'reportar',
+        // Para reportar é preciso conta: sem sessão vai para o /login e volta aqui depois de entrar.
+        canActivate: [exigirSessao],
         loadComponent: () => import('../reportar/reportar.page').then((m) => m.ReportarPage),
       },
       {
