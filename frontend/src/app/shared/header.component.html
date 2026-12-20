@@ -7,7 +7,7 @@
     <ion-buttons slot="end">
       <!-- O contador fica fora do botão: o ion-button corta o que sai dos seus limites. -->
       <div class="sino-envolvente">
-        <ion-button class="sino" fill="clear" [attr.aria-label]="rotulo()" (click)="abrir($event)">
+        <ion-button class="sino" fill="clear" shape="round" [attr.aria-label]="rotulo()" (click)="abrir($event)">
           <ng-icon name="lucideBell" size="22" aria-hidden="true" />
         </ion-button>
         @if (notificacoes.naoLidas() > 0) {
