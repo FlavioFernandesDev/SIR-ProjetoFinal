@@ -46,6 +46,15 @@ ion-popover.popover-notificacoes {
   --max-height: 440px;
 }
 
+/* Painel centrado na horizontal e logo abaixo do cabeçalho, com cantos mais redondos.
+ * O Ionic põe o left/top em estilo inline (junto ao botão), por isso é preciso !important. */
+ion-popover.popover-notificacoes::part(content) {
+  left: calc((100vw - min(340px, 100vw - 24px)) / 2) !important;
+  top: calc(64px + var(--ion-safe-area-top, 0px)) !important; /* 56px do cabeçalho + 8px */
+  border-radius: 16px;
+  overflow: hidden;
+}
+
 ion-list-header {
   padding-inline-start: var(--fmc-space-4);
   padding-inline-end: var(--fmc-space-2);
