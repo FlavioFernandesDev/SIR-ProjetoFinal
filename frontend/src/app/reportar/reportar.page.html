@@ -2,9 +2,199 @@
 
 <ion-content>
   <div class="fmc-page">
+    @if (enviado(); as reporte) {
+    <!-- Confirmação depois de enviar -->
+    <section class="enviado" aria-live="polite">
+      <ng-icon name="lucideCircleCheck" size="44" class="visto" aria-hidden="true" />
+      <h1>Reporte enviado!</h1>
+      <p class="fmc-muted">Obrigado por ajudares a melhorar o campus. Já aparece nas avarias e conta com o teu voto.</p>
+      <div class="resumo">
+        <app-reporte-card [reporte]="reporte" />
+      </div>
+      <div class="fmc-stack acoes">
+        <ion-button expand="block" size="large" (click)="verAvarias()">Ver nas avarias</ion-button>
+        <ion-button expand="block" fill="outline" (click)="novoReporte()">Reportar outra avaria</ion-button>
+      </div>
+    </section>
+    } @else {
     <header class="fmc-page-header">
       <h1>Reportar avaria</h1>
-      <p class="fmc-muted">Em breve vais poder reportar uma avaria com foto e local.</p>
+      <p class="fmc-muted">Demora menos de 30 segundos. O teu nome não aparece no reporte.</p>
     </header>
+
+    @if (!auth.autenticado()) {
+    <div class="fmc-surface aviso">
+      <span>Para enviar precisas de entrar na tua conta.</span>
+      <ion-button fill="clear" size="small" (click)="entrarAberto.set(true)">Entrar</ion-button>
+    </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <!-- Foto (opcional) -->
+      <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />
+      @if (fotoUrl(); as url) {
+      <div class="foto">
+        <img [src]="url" alt="Foto da avaria escolhida" />
+        <div class="foto-acoes">
+          <ion-button size="small" color="light" (click)="ficheiro.click()">
+            <ng-icon name="lucideRefreshCw" size="16" aria-hidden="true" />
+            Trocar
+          </ion-button>
+          <ion-button size="small" color="light" (click)="removerFoto()">
+            <ng-icon name="lucideTrash2" size="16" aria-hidden="true" />
+            Remover
+          </ion-button>
+        </div>
+      </div>
+      } @else {
+      <ion-button class="escolher-foto" fill="outline" expand="block" (click)="ficheiro.click()">
+        <span class="escolher-foto-conteudo">
+          <ng-icon name="lucideCamera" size="28" aria-hidden="true" />
+          <span>Tirar ou escolher foto</span>
+          <small class="fmc-muted">Opcional, ajuda a perceber a avaria</small>
+        </span>
+      </ion-button>
+      } @if (erroFoto(); as mensagem) {
+      <p class="fmc-erro" role="alert">{{ mensagem }}</p>
+      }
+
+      <!-- Onde? -->
+      <h2 class="secao">Onde?</h2>
+      <div class="onde">
+        <ion-select
+          formControlName="bloco"
+          label="Bloco"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          placeholder="Escolher"
+        >
+          @for (b of blocos; track b) {
+          <ion-select-option [value]="b">Bloco {{ b }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-select
+          formControlName="piso"
+          label="Piso"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover"
+          placeholder="Escolher"
+        >
+          @for (p of pisos; track p) {
+          <ion-select-option [value]="p">{{ p === 0 ? 'R/C' : 'Piso ' + p }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+      @if ((form.controls.bloco.touched && form.controls.bloco.invalid) || (form.controls.piso.touched &&
+      form.controls.piso.invalid)) {
+      <p class="erro-campo">Escolhe o bloco e o piso.</p>
+      }
+      <ion-input
+        formControlName="sala"
+        label="Sala (opcional)"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="Ex.: A.2.5, Biblioteca, WC do piso 1"
+        [maxlength]="limites.sala.max"
+        errorText="A sala não pode ter mais de 30 caracteres."
+      />
+
+      <!-- O quê? -->
+      <h2 class="secao" id="titulo-categoria">O quê?</h2>
+      <div class="categorias" role="group" aria-labelledby="titulo-categoria">
+        @for (c of categorias; track c) {
+        <ion-chip
+          role="button"
+          tabindex="0"
+          [attr.aria-pressed]="form.controls.categoria.value === c"
+          (click)="escolherCategoria(c)"
+          (keydown.enter)="escolherCategoria(c)"
+          (keydown.space)="$event.preventDefault(); escolherCategoria(c)"
+        >
+          <ng-icon [name]="iconeCategoria[c]" size="16" aria-hidden="true" />
+          {{ c }}
+        </ion-chip>
+        }
+      </div>
+      @if (form.controls.categoria.touched && form.controls.categoria.invalid) {
+      <p class="erro-campo">Escolhe uma categoria.</p>
+      }
+
+      <ion-input
+        formControlName="titulo"
+        label="Título"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="Ex.: Projetor sem cabo HDMI"
+        [counter]="true"
+        [maxlength]="limites.titulo.max"
+        errorText="Escreve um título com pelo menos 3 caracteres."
+      />
+      <ion-textarea
+        formControlName="descricao"
+        label="Descrição"
+        labelPlacement="stacked"
+        fill="outline"
+        placeholder="O que se passa? Desde quando?"
+        [autoGrow]="true"
+        [rows]="3"
+        [counter]="true"
+        [maxlength]="limites.descricao.max"
+        errorText="Descreve a avaria em pelo menos 5 caracteres."
+      />
+
+      <!-- Avarias parecidas no mesmo sítio: votar em vez de duplicar -->
+      @if (semelhantes().length > 0) {
+      <section class="semelhantes" aria-live="polite">
+        <h2>Já existe um reporte parecido aqui</h2>
+        <p class="fmc-muted">Se for a mesma avaria, vota nela em vez de criar outra. Assim sobe na lista.</p>
+        <ion-list lines="full">
+          @for (r of semelhantes(); track r.id) {
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ r.titulo }}</h3>
+              <ion-note
+                >{{ textoLocal(r.local) }}, {{ r.totalVotos }} {{ r.totalVotos === 1 ? 'pessoa afetada' : 'pessoas
+                afetadas' }}</ion-note
+              >
+            </ion-label>
+            <ion-button
+              slot="end"
+              size="small"
+              [fill]="r.jaVotei ? 'solid' : 'outline'"
+              [disabled]="aVotar() === r.id"
+              (click)="votar(r)"
+            >
+              {{ r.jaVotei ? 'Votaste' : 'Também me afeta' }}
+            </ion-button>
+          </ion-item>
+          }
+        </ion-list>
+      </section>
+      } @if (faltamCampos()) {
+      <p class="fmc-erro" role="alert">Falta preencher alguns campos. Revê os que estão assinalados.</p>
+      } @if (erro(); as mensagem) {
+      <p class="fmc-erro" role="alert">{{ mensagem }}</p>
+      }
+
+      <ion-button type="submit" expand="block" size="large" [disabled]="aEnviar()">
+        {{ aEnviar() ? 'A enviar…' : 'Enviar reporte' }}
+      </ion-button>
+
+      @if (auth.utilizador(); as utilizador) {
+      <p class="sessao fmc-muted">
+        Sessão iniciada como {{ utilizador.nome }}.
+        <ion-button fill="clear" size="small" (click)="auth.sair()">Sair</ion-button>
+      </p>
+      }
+    </form>
+    }
   </div>
+
+  <ion-modal [isOpen]="entrarAberto()" (didDismiss)="fecharEntrar()">
+    <ng-template>
+      <app-entrar (entrou)="aposEntrar()" (fechar)="fecharEntrar()" />
+    </ng-template>
+  </ion-modal>
 </ion-content>

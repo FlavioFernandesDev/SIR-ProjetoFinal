@@ -30,11 +30,6 @@ ion-searchbar {
   &::-webkit-scrollbar {
     display: none;
   }
-
-  ion-chip {
-    gap: 6px;
-    padding-inline: 12px;
-  }
 }
 
 /* No desktop há espaço para todos: quebram para a linha seguinte em vez de deslizar. */

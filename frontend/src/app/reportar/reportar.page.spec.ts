@@ -1,19 +1,155 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { reporteFalso } from '../../testing/reportes-falsos';
+import { authInterceptor } from '../core/auth.interceptor';
+import { CHAVE_SESSAO } from '../core/auth.service';
+import { ReportesService } from '../core/reportes.service';
 
 import { ReportarPage } from './reportar.page';
 
 describe('ReportarPage', () => {
-  let component: ReportarPage;
   let fixture: ComponentFixture<ReportarPage>;
+  let http: HttpTestingController;
+  let url: string;
+  // Acesso ao formulário e aos métodos protegidos, só para os testes.
+  let pagina: {
+    form: { setValue(valor: unknown): void };
+    enviar(): Promise<void>;
+    entrarAberto(): boolean;
+    semelhantes(): unknown[];
+  };
 
-  beforeEach(async () => {
+  const el = (): HTMLElement => fixture.nativeElement;
+
+  function preencher(): void {
+    pagina.form.setValue({
+      titulo: '  Projetor sem cabo HDMI ',
+      descricao: 'O cabo da mesa do professor desapareceu.',
+      categoria: 'Projetor',
+      bloco: 'A',
+      piso: 2,
+      sala: 'A.2.5',
+    });
+  }
+
+  function comSessao(): void {
+    localStorage.setItem(
+      CHAVE_SESSAO,
+      JSON.stringify({ token: 't', utilizador: { id: '1', nome: 'Ana', email: 'a@ipvc.pt', perfil: 'membro' } }),
+    );
+  }
+
+  function criar(): void {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        provideRouter([]),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    url = TestBed.inject(ReportesService).url;
     fixture = TestBed.createComponent(ReportarPage);
-    component = fixture.componentInstance;
+    pagina = fixture.componentInstance as unknown as typeof pagina;
     fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => {
+    http.match(() => true); // ignora pedidos de semelhantes que ficaram pendentes
+    vi.useRealTimers();
+  });
+
+  it('sem sessão mostra o aviso para entrar', () => {
+    criar();
+    expect(el().textContent).toContain('Para enviar precisas de entrar');
+  });
+
+  it('com campos em falta não envia e mostra o erro', async () => {
+    comSessao();
+    criar();
+    await pagina.enviar();
+    fixture.detectChanges();
+    http.expectNone(url);
+    expect(el().textContent).toContain('Falta preencher alguns campos');
+    expect(el().textContent).toContain('Escolhe uma categoria.');
+  });
+
+  it('a mensagem "Falta preencher" desaparece quando o formulário fica completo', async () => {
+    criar();
+    await pagina.enviar();
+    fixture.detectChanges();
+    expect(el().textContent).toContain('Falta preencher alguns campos');
+    preencher();
+    fixture.detectChanges();
+    expect(el().textContent).not.toContain('Falta preencher alguns campos');
+  });
+
+  it('sem sessão, ao enviar abre o "Entrar" em vez de enviar', async () => {
+    criar();
+    preencher();
+    await pagina.enviar();
+    expect(pagina.entrarAberto()).toBe(true);
+    http.expectNone((p) => p.method === 'POST');
+  });
+
+  it('envia em multipart com o local no formato local[...] e mostra a confirmação', async () => {
+    comSessao();
+    criar();
+    preencher();
+    const envio = pagina.enviar();
+    const pedido = http.expectOne((p) => p.method === 'POST' && p.url === url);
+    const corpo = pedido.request.body as FormData;
+    expect(pedido.request.headers.get('Authorization')).toBe('Bearer t');
+    expect(corpo.get('titulo')).toBe('Projetor sem cabo HDMI');
+    expect(corpo.get('categoria')).toBe('Projetor');
+    expect(corpo.get('local[bloco]')).toBe('A');
+    expect(corpo.get('local[piso]')).toBe('2');
+    expect(corpo.get('local[sala]')).toBe('A.2.5');
+    expect(corpo.has('foto')).toBe(false);
+    pedido.flush(
+      { reporte: reporteFalso({ titulo: 'Projetor sem cabo HDMI' }) },
+      { status: 201, statusText: 'Created' },
+    );
+    await envio.catch(() => undefined); // o scrollToTop do ion-content não existe no jsdom
+    fixture.detectChanges();
+    expect(el().textContent).toContain('Reporte enviado!');
+  });
+
+  it('mostra o erro da API se o envio falhar', async () => {
+    comSessao();
+    criar();
+    preencher();
+    const envio = pagina.enviar();
+    http
+      .expectOne((p) => p.method === 'POST')
+      .flush({ erro: 'A foto não pode ter mais de 5 MB' }, { status: 413, statusText: 'x' });
+    await envio;
+    fixture.detectChanges();
+    expect(el().textContent).toContain('A foto não pode ter mais de 5 MB');
+  });
+
+  it('com bloco, piso e categoria procura reportes semelhantes e mostra-os', async () => {
+    criar();
+    preencher();
+    await vi.advanceTimersByTimeAsync(450);
+    const pedido = http.expectOne((p) => p.url === `${url}/semelhantes`);
+    expect(pedido.request.params.get('bloco')).toBe('A');
+    expect(pedido.request.params.get('piso')).toBe('2');
+    expect(pedido.request.params.get('categoria')).toBe('Projetor');
+    expect(pedido.request.params.get('sala')).toBe('A.2.5');
+    pedido.flush({ total: 1, reportes: [reporteFalso({ id: '9', titulo: 'Projetor sem HDMI', totalVotos: 9 })] });
+    fixture.detectChanges();
+    expect(el().textContent).toContain('Já existe um reporte parecido aqui');
+    expect(el().textContent).toContain('Projetor sem HDMI');
+    expect(el().textContent).toContain('Também me afeta');
   });
 });

@@ -255,6 +255,17 @@ ion-select {
   font-size: var(--fmc-text-base); // 16px+ evita o zoom automático no iOS
 }
 
+// O Ionic define as cores de destaque com uma classe (ex.: .sc-ion-textarea-md-h), que ganha ao
+// seletor acima; com .md (todos os componentes têm, por causa do mode: 'md') o tema ganha.
+// Sem isto, um campo válido com foco ficava verde.
+ion-input.md,
+ion-textarea.md,
+ion-select.md {
+  --highlight-color-focused: var(--fmc-text);
+  --highlight-color-valid: var(--fmc-text);
+  --highlight-color-invalid: var(--ion-color-danger);
+}
+
 ion-input.input-fill-outline,
 ion-textarea.textarea-fill-outline,
 ion-select.select-fill-outline {
@@ -329,6 +340,8 @@ ion-chip {
   border: 1px solid var(--fmc-border-strong);
   border-radius: var(--fmc-radius-full);
   flex-shrink: 0;
+  gap: 6px; // espaço entre o ícone e o texto
+  padding-inline: 12px;
   white-space: nowrap;
   font-size: var(--fmc-text-xs);
   font-weight: 500;
@@ -503,6 +516,16 @@ ion-spinner {
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
+}
+
+/* Mensagem de erro (ex.: resposta da API a um formulário). */
+.fmc-erro {
+  margin: 0;
+  padding: var(--fmc-space-3) var(--fmc-space-4);
+  border-radius: var(--fmc-radius);
+  background: var(--fmc-pendente-bg);
+  color: var(--fmc-pendente-fg);
+  font-size: var(--fmc-text-sm);
 }
 
 /* Estado vazio. */

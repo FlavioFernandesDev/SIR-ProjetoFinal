@@ -1,27 +1,70 @@
-import { httpResource, type HttpResourceRef } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { HttpClient, httpResource, type HttpResourceRef } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { firstValueFrom, map, type Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
-import type { Categoria, ListaReportes } from './modelos';
+import type { Categoria, ListaReportes, Local, NovoReporte, Reporte } from './modelos';
 
 /** A API devolve no máximo 100 por página. */
 export const LIMITE_LISTA = 100;
 
 @Injectable({ providedIn: 'root' })
 export class ReportesService {
+  private readonly http = inject(HttpClient);
   readonly url = `${environment.apiUrl}/reportes`;
 
+  /** Sobe sempre que se cria um reporte ou se vota: as listas voltam a pedir os dados. */
+  private readonly versao = signal(0);
+
   /**
-   * Lista de reportes que se volta a pedir sozinha quando a categoria muda.
-   * Tem de ser criada no contexto de injeção de um componente (ex.: num campo da classe).
+   * Lista de reportes que se volta a pedir sozinha quando a categoria muda
+   * (ou depois de criar/votar). Tem de ser criada num campo de um componente.
    */
   lista(categoria: () => Categoria | null): HttpResourceRef<ListaReportes | undefined> {
     return httpResource<ListaReportes>(() => {
+      this.versao();
       const params: Record<string, string | number> = { limite: LIMITE_LISTA };
       const escolhida = categoria();
       if (escolhida) params['categoria'] = escolhida;
       return { url: this.url, params };
     });
+  }
+
+  /**
+   * Cria um reporte (precisa de sessão). Vai sempre como multipart/form-data, com ou sem foto;
+   * os campos do local seguem o formato que a API espera: local[bloco], local[piso], local[sala].
+   */
+  async criar(dados: NovoReporte, foto: File | null): Promise<Reporte> {
+    const corpo = new FormData();
+    corpo.append('titulo', dados.titulo);
+    corpo.append('descricao', dados.descricao);
+    corpo.append('categoria', dados.categoria);
+    corpo.append('local[bloco]', dados.local.bloco);
+    corpo.append('local[piso]', String(dados.local.piso));
+    if (dados.local.sala) corpo.append('local[sala]', dados.local.sala);
+    if (foto) corpo.append('foto', foto);
+
+    const resposta = await firstValueFrom(this.http.post<{ reporte: Reporte }>(this.url, corpo));
+    this.versao.update((v) => v + 1);
+    return resposta.reporte;
+  }
+
+  /** Reportes abertos no mesmo local e categoria (para votar em vez de duplicar). */
+  semelhantes(local: Local, categoria: Categoria): Observable<Reporte[]> {
+    const params: Record<string, string | number> = { bloco: local.bloco, piso: local.piso, categoria };
+    if (local.sala) params['sala'] = local.sala;
+    return this.http
+      .get<{ total: number; reportes: Reporte[] }>(`${this.url}/semelhantes`, { params })
+      .pipe(map((r) => r.reportes));
+  }
+
+  /** "Também me afeta": vota ou, se já votou, retira o voto. */
+  async votar(id: string): Promise<{ totalVotos: number; jaVotei: boolean }> {
+    const resposta = await firstValueFrom(
+      this.http.post<{ totalVotos: number; jaVotei: boolean }>(`${this.url}/${id}/votos`, {}),
+    );
+    this.versao.update((v) => v + 1);
+    return resposta;
   }
 }

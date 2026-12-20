@@ -1,0 +1,124 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-4);
+}
+
+.secao {
+  margin-top: var(--fmc-space-2);
+  font-size: var(--fmc-text-base);
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fmc-space-2);
+  margin-bottom: var(--fmc-space-4);
+  padding: var(--fmc-space-2) var(--fmc-space-2) var(--fmc-space-2) var(--fmc-space-4);
+  font-size: var(--fmc-text-sm);
+}
+
+/* Foto */
+.escolher-foto {
+  --border-style: dashed;
+  --border-width: 2px;
+  height: auto;
+  min-height: 140px;
+  margin: 0;
+}
+
+.escolher-foto-conteudo,
+.enviado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fmc-space-1);
+}
+
+.foto {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--fmc-radius-lg);
+  border: 1px solid var(--fmc-border);
+
+  img {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+  }
+}
+
+.foto-acoes {
+  position: absolute;
+  right: var(--fmc-space-2);
+  bottom: var(--fmc-space-2);
+  display: flex;
+  gap: var(--fmc-space-2);
+
+  ng-icon {
+    margin-inline-end: 6px;
+  }
+}
+
+/* Onde? */
+.onde {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--fmc-space-3);
+}
+
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fmc-space-2);
+}
+
+.erro-campo {
+  margin: calc(-1 * var(--fmc-space-2)) 0 0;
+  color: var(--ion-color-danger);
+  font-size: var(--fmc-text-xs);
+}
+
+/* Semelhantes */
+.semelhantes {
+  padding: var(--fmc-space-4);
+  border-radius: var(--fmc-radius-lg);
+  background: var(--fmc-analise-bg);
+
+  h2 {
+    font-size: var(--fmc-text-sm);
+  }
+
+  p {
+    margin: var(--fmc-space-1) 0 var(--fmc-space-3);
+    font-size: var(--fmc-text-xs);
+  }
+
+  ion-list {
+    border-radius: var(--fmc-radius);
+  }
+}
+
+.sessao {
+  font-size: var(--fmc-text-xs);
+  text-align: center;
+}
+
+/* Confirmação */
+.enviado {
+  text-align: center;
+
+  .visto {
+    color: var(--fmc-resolvido-dot);
+  }
+}
+
+.resumo,
+.acoes {
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--fmc-space-4);
+  text-align: left;
+}

@@ -45,3 +45,22 @@ export interface ListaReportes {
   limite: number;
   reportes: Reporte[];
 }
+
+export const PISOS = [0, 1, 2, 3] as const;
+
+/** Limites iguais aos do backend (Reporte.js e middleware/upload.js). */
+export const LIMITES = {
+  titulo: { min: 3, max: 100 },
+  descricao: { min: 5, max: 1000 },
+  sala: { max: 30 },
+  fotoBytes: 5 * 1024 * 1024,
+  fotoTipos: ['image/jpeg', 'image/png', 'image/webp'],
+} as const;
+
+/** Dados do formulário "Reportar" (POST /api/reportes). */
+export interface NovoReporte {
+  titulo: string;
+  descricao: string;
+  categoria: Categoria;
+  local: Local;
+}
