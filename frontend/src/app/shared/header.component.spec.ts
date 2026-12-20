@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 
 import { NotificacoesService } from '../core/notificacoes.service';
 
-import { CabecalhoComponent } from './cabecalho.component';
+import { HeaderComponent } from './header.component';
 
-describe('CabecalhoComponent', () => {
+describe('HeaderComponent', () => {
   function criar() {
-    const fixture = TestBed.createComponent(CabecalhoComponent);
+    const fixture = TestBed.createComponent(HeaderComponent);
     fixture.detectChanges();
     return fixture;
   }

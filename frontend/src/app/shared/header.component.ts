@@ -10,16 +10,16 @@ import { MarcaComponent } from './marca.component';
 
 /**
  * Cabeçalho comum dos ecrãs das tabs: logo à esquerda e notificações à direita.
- * Uso: pôr `<app-cabecalho />` antes do `<ion-content>` da página.
+ * Uso: pôr `<app-header />` antes do `<ion-content>` da página.
  */
 @Component({
-  selector: 'app-cabecalho',
-  templateUrl: 'cabecalho.component.html',
-  styleUrls: ['cabecalho.component.scss'],
+  selector: 'app-header',
+  templateUrl: 'header.component.html',
+  styleUrls: ['header.component.scss'],
   imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonPopover, NgIcon, MarcaComponent],
   viewProviders: [provideIcons({ lucideBell, lucideBellOff })],
 })
-export class CabecalhoComponent {
+export class HeaderComponent {
   protected readonly notificacoes = inject(NotificacoesService);
 
   protected readonly aberto = signal(false);

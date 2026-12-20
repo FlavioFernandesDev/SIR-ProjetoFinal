@@ -13,9 +13,9 @@ import { lucideLayoutGrid, lucideSearchX, lucideTriangleAlert } from '@ng-icons/
 
 import { CATEGORIAS, type Categoria, type Reporte } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
-import { CabecalhoComponent } from '../shared/cabecalho.component';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { normalizar } from '../shared/formatos';
+import { HeaderComponent } from '../shared/header.component';
 
 import { ReporteCardComponent } from './reporte-card.component';
 
@@ -33,7 +33,7 @@ import { ReporteCardComponent } from './reporte-card.component';
     IonButton,
     NgIcon,
     ReporteCardComponent,
-    CabecalhoComponent,
+    HeaderComponent,
   ],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideLayoutGrid, lucideSearchX, lucideTriangleAlert })],
 })
