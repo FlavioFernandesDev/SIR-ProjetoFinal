@@ -18,6 +18,7 @@ import { CATEGORIAS, type Categoria, type Reporte } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { normalizar } from '../shared/formatos';
+import { MarcaComponent } from '../shared/marca.component';
 
 import { ReporteCardComponent } from './reporte-card.component';
 
@@ -38,6 +39,7 @@ import { ReporteCardComponent } from './reporte-card.component';
     IonButton,
     NgIcon,
     ReporteCardComponent,
+    MarcaComponent,
   ],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideLayoutGrid, lucideSearchX, lucideTriangleAlert })],
 })
