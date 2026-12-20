@@ -101,6 +101,12 @@ form {
   }
 }
 
+.em-falta {
+  margin: calc(-1 * var(--fmc-space-2)) 0 0;
+  font-size: var(--fmc-text-xs);
+  text-align: center;
+}
+
 .sessao {
   font-size: var(--fmc-text-xs);
   text-align: center;

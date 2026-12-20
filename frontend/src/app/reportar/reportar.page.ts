@@ -128,10 +128,26 @@ export class ReportarPage {
   protected readonly aEnviar = signal(false);
   /** Erro da API ao enviar. */
   protected readonly erro = signal<string | null>(null);
-  /** "Falta preencher": só depois de tentar enviar, e desaparece quando o formulário fica válido. */
-  private readonly tentouEnviar = signal(false);
+  /** O botão "Criar" só fica ativo com o formulário válido; por baixo diz-se o que falta. */
   private readonly estadoForm = toSignal(this.form.statusChanges, { initialValue: this.form.status });
-  protected readonly faltamCampos = computed(() => this.tentouEnviar() && this.estadoForm() === 'INVALID');
+  /** Muda a cada tecla; o estado geral fica INVALID até ao último campo, por isso não chega. */
+  private readonly valoresForm = toSignal(this.form.valueChanges);
+  protected readonly formValido = computed(() => this.estadoForm() === 'VALID');
+  protected readonly emFalta = computed(() => {
+    this.valoresForm(); // recalcula a cada alteração do formulário
+    const c = this.form.controls;
+    const nomes: [AbstractControl, string][] = [
+      [c.categoria, 'categoria'],
+      [c.titulo, 'título'],
+      [c.descricao, 'descrição'],
+      [c.bloco, 'bloco'],
+      [c.piso, 'piso'],
+      [c.sala, 'sala (demasiado longa)'],
+    ];
+    const falta = nomes.filter(([controlo]) => controlo.invalid).map(([, nome]) => nome);
+    if (falta.length <= 1) return falta.join('');
+    return `${falta.slice(0, -1).join(', ')} e ${falta[falta.length - 1]}`;
+  });
   protected readonly enviado = signal<Reporte | null>(null);
 
   protected readonly entrarAberto = signal(false);
@@ -209,7 +225,7 @@ export class ReportarPage {
 
   protected async enviar(): Promise<void> {
     this.erro.set(null);
-    this.tentouEnviar.set(true);
+    // O botão está desativado com o formulário inválido; isto cobre o Enter num campo.
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -274,7 +290,6 @@ export class ReportarPage {
 
   private limpar(): void {
     this.form.reset();
-    this.tentouEnviar.set(false);
     this.removerFoto();
     this.semelhantes.set([]);
     this.erro.set(null);

@@ -172,17 +172,22 @@
           }
         </ion-list>
       </section>
-      } @if (faltamCampos()) {
-      <p class="fmc-erro" role="alert">Falta preencher alguns campos. Revê os que estão assinalados.</p>
       } @if (erro(); as mensagem) {
       <p class="fmc-erro" role="alert">{{ mensagem }}</p>
       }
 
-      <ion-button type="submit" expand="block" size="large" [disabled]="aEnviar()">
+      <ion-button
+        type="submit"
+        expand="block"
+        size="large"
+        [disabled]="aEnviar() || !formValido()"
+        aria-describedby="em-falta"
+      >
         {{ aEnviar() ? 'A criar…' : 'Criar' }}
       </ion-button>
-
-      @if (auth.utilizador(); as utilizador) {
+      @if (!formValido()) {
+      <p id="em-falta" class="em-falta fmc-muted">Para criar, falta: {{ emFalta() }}.</p>
+      } @if (auth.utilizador(); as utilizador) {
       <p class="sessao fmc-muted">
         Sessão iniciada como {{ utilizador.nome }}.
         <ion-button fill="clear" size="small" (click)="auth.sair()">Sair</ion-button>

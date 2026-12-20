@@ -17,7 +17,7 @@ describe('ReportarPage', () => {
   let url: string;
   // Acesso ao formulário e aos métodos protegidos, só para os testes.
   let pagina: {
-    form: { setValue(valor: unknown): void };
+    form: { setValue(valor: unknown): void; patchValue(valor: unknown): void };
     enviar(): Promise<void>;
     entrarAberto(): boolean;
     semelhantes(): unknown[];
@@ -73,24 +73,28 @@ describe('ReportarPage', () => {
     expect(el().textContent).toContain('Para enviar precisas de entrar');
   });
 
-  it('com campos em falta não envia e mostra o erro', async () => {
+  it('o botão Criar está desativado e diz o que falta até o formulário estar completo', () => {
+    criar();
+    const botao = () => el().querySelector('ion-button[type="submit"]') as HTMLElement & { disabled: boolean };
+    expect(botao().disabled).toBe(true);
+    expect(el().textContent).toContain('Para criar, falta: categoria, título, descrição, bloco e piso.');
+
+    pagina.form.patchValue({ categoria: 'Tomada', titulo: 'Tomadas sem corrente' });
+    fixture.detectChanges();
+    expect(el().textContent).toContain('Para criar, falta: descrição, bloco e piso.');
+
+    preencher();
+    fixture.detectChanges();
+    expect(botao().disabled).toBe(false);
+    expect(el().textContent).not.toContain('Para criar, falta');
+  });
+
+  it('com campos em falta não envia nada (ex.: Enter num campo)', async () => {
     comSessao();
     criar();
     await pagina.enviar();
     fixture.detectChanges();
-    http.expectNone(url);
-    expect(el().textContent).toContain('Falta preencher alguns campos');
-    expect(el().textContent).toContain('Escolhe uma categoria.');
-  });
-
-  it('a mensagem "Falta preencher" desaparece quando o formulário fica completo', async () => {
-    criar();
-    await pagina.enviar();
-    fixture.detectChanges();
-    expect(el().textContent).toContain('Falta preencher alguns campos');
-    preencher();
-    fixture.detectChanges();
-    expect(el().textContent).not.toContain('Falta preencher alguns campos');
+    http.expectNone((p) => p.method === 'POST');
   });
 
   it('sem sessão, ao enviar abre o "Entrar" em vez de enviar', async () => {
