@@ -1,23 +1,21 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonInput,
   IonInputPasswordToggle,
   IonLabel,
   IonSegment,
   IonSegmentButton,
-  IonTitle,
-  IonToolbar,
+  NavController,
 } from '@ionic/angular';
 
 import { destinoSeguro } from '../core/auth.guard';
 import { AuthService } from '../core/auth.service';
 import { mensagemDeErro } from '../shared/erros';
+import { MarcaComponent } from '../shared/marca.component';
 
 type Modo = 'entrar' | 'registo';
 
@@ -29,26 +27,40 @@ type Modo = 'entrar' | 'registo';
   selector: 'app-login',
   templateUrl: 'login.page.html',
   styles: `
-    .intro {
-      margin: 0 0 var(--fmc-space-4);
-      font-size: var(--fmc-text-sm);
+    /* Sem barra no topo: logo, título e formulário numa coluna centrada. */
+    .conteudo {
+      max-width: 420px;
+      margin: 0 auto;
+      padding-top: calc(var(--fmc-space-10) + var(--ion-safe-area-top, 0px));
+    }
+
+    .topo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--fmc-space-2);
+      margin-bottom: var(--fmc-space-6);
+      text-align: center;
+
+      h1 {
+        margin-top: var(--fmc-space-4);
+      }
+
+      p {
+        font-size: var(--fmc-text-sm);
+      }
     }
 
     .campos {
       margin-top: var(--fmc-space-6);
     }
 
-    .conteudo {
-      max-width: 420px;
-      margin: 0 auto;
+    .voltar {
+      margin-top: var(--fmc-space-4);
     }
   `,
   imports: [
     ReactiveFormsModule,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
     IonButton,
     IonContent,
     IonSegment,
@@ -56,11 +68,12 @@ type Modo = 'entrar' | 'registo';
     IonLabel,
     IonInput,
     IonInputPasswordToggle,
+    MarcaComponent,
   ],
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+  private readonly nav = inject(NavController);
   private readonly destino = destinoSeguro(inject(ActivatedRoute).snapshot.queryParamMap.get('voltar'));
 
   protected readonly modo = signal<Modo>('entrar');
@@ -73,9 +86,9 @@ export class LoginPage {
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
-  /** Desistir: volta às avarias (a página que pediu sessão não abre sem ela). */
-  protected fechar(): void {
-    void this.router.navigateByUrl('/tabs/avarias', { replaceUrl: true });
+  /** Desistir: volta às avarias (a página que pediu sessão não abre sem ela). Sem animação, como ao entrar. */
+  protected voltar(): void {
+    void this.nav.navigateRoot('/tabs/avarias', { animated: false });
   }
 
   protected mudarModo(valor: unknown): void {
@@ -103,7 +116,7 @@ export class LoginPage {
     try {
       if (this.modo() === 'registo') await this.auth.registar(nome.trim(), email.trim(), password);
       else await this.auth.entrar(email.trim(), password);
-      await this.router.navigateByUrl(this.destino, { replaceUrl: true });
+      await this.nav.navigateRoot(this.destino, { animated: false });
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
     } finally {

@@ -1,5 +1,7 @@
 import { inject } from '@angular/core';
-import { Router, type CanActivateFn } from '@angular/router';
+import { NavigationStart, Router, type CanActivateFn } from '@angular/router';
+import { NavController } from '@ionic/angular';
+import { filter, take } from 'rxjs';
 
 import { AuthService } from './auth.service';
 
@@ -9,7 +11,20 @@ import { AuthService } from './auth.service';
  */
 export const exigirSessao: CanActivateFn = (_rota, estado) => {
   if (inject(AuthService).autenticado()) return true;
-  return inject(Router).createUrlTree(['/login'], { queryParams: { voltar: estado.url } });
+
+  // Abre o login sem animação: a animação do Ionic mostrava o login transparente por cima das avarias.
+  // Não chega chamar setDirection aqui: o redirecionamento cancela esta navegação e o NavController
+  // repõe a animação ao cancelar. Por isso marca-se no início da navegação seguinte (a do /login).
+  const nav = inject(NavController);
+  const router = inject(Router);
+  router.events
+    .pipe(
+      filter((evento) => evento instanceof NavigationStart),
+      take(1),
+    )
+    .subscribe(() => nav.setDirection('root', false));
+
+  return router.createUrlTree(['/login'], { queryParams: { voltar: estado.url } });
 };
 
 /** Para onde voltar depois de entrar: só caminhos internos da app (nunca outro site). */

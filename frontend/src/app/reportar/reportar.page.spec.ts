@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { NavController } from '@ionic/angular';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { authInterceptor } from '../core/auth.interceptor';
@@ -130,14 +131,14 @@ describe('ReportarPage', () => {
   it('se a sessão expirou (401) vai para o login e volta ao Reportar depois', async () => {
     comSessao();
     criar();
-    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navegar = vi.spyOn(TestBed.inject(NavController), 'navigateRoot').mockResolvedValue(true);
     preencher();
     const envio = pagina.enviar();
     http
       .expectOne((p) => p.method === 'POST')
       .flush({ erro: 'Sessão inválida ou expirada' }, { status: 401, statusText: 'x' });
     await envio;
-    expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { voltar: '/tabs/reportar' } });
+    expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { voltar: '/tabs/reportar' }, animated: false });
   });
 
   it('Sair termina a sessão e volta às avarias', () => {

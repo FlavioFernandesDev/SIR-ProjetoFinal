@@ -23,6 +23,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonTextarea,
+  NavController,
   ToastController,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -88,6 +89,7 @@ export class ReportarPage {
   private readonly reportes = inject(ReportesService);
   private readonly toasts = inject(ToastController);
   private readonly router = inject(Router);
+  private readonly nav = inject(NavController);
   private readonly conteudo = viewChild.required(IonContent);
 
   protected readonly categorias = CATEGORIAS;
@@ -236,7 +238,7 @@ export class ReportarPage {
       // Sessão expirada (o interceptor já a terminou): entrar outra vez e voltar ao formulário,
       // que continua preenchido.
       if (erro instanceof HttpErrorResponse && erro.status === 401) {
-        void this.router.navigate(['/login'], { queryParams: { voltar: '/tabs/reportar' } });
+        void this.nav.navigateRoot(['/login'], { queryParams: { voltar: '/tabs/reportar' }, animated: false });
       }
     } finally {
       this.aEnviar.set(false);
