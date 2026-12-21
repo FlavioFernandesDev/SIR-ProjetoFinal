@@ -33,7 +33,7 @@ import { TemaService } from '../core/tema.service';
 export class MarcaComponent {
   private readonly tema = inject(TemaService);
 
-  /** Logo azul no modo claro; logo claro no modo escuro (o azul não se via bem no fundo escuro). */
+  /** Logo azul no modo claro; logo branco no modo escuro (o azul não se via bem no fundo escuro). */
   protected readonly logo = computed(() =>
     this.tema.escuro() ? 'assets/logo/logo-claro.png' : 'assets/logo/logo-azul.png',
   );
