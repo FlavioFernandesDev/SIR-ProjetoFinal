@@ -50,6 +50,18 @@ describe('LoginPage', () => {
     expect(el.querySelector('ion-content h1')?.textContent).toContain('Entrar');
   });
 
+  it('sem título grande: o switch vem antes do texto, e o título fica só para leitores de ecrã', () => {
+    criar(null);
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('h1')?.classList).toContain('fmc-sr-only');
+    const segment = el.querySelector('ion-segment')!;
+    const texto = el.querySelector('.explicacao')!;
+    expect(texto.textContent?.trim()).toBe('Para criar um reporte ou votar precisas de uma conta.');
+    expect(segment.compareDocumentPosition(texto) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('depois de entrar volta à página que pediu sessão', async () => {
     const pagina = criar('/tabs/reportar');
     pagina.form.setValue({ nome: '', email: 'ana@ipvc.pt', password: 'segredo123' });

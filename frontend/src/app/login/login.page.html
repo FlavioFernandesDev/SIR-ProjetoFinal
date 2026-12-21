@@ -13,10 +13,8 @@
   <div class="conteudo">
     <header class="topo">
       <app-marca />
-      <h1>{{ modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}</h1>
-      <p class="fmc-muted">
-        Qualquer pessoa vê as avarias. Para reportar e votar precisas de conta, para cada pessoa contar uma vez.
-      </p>
+      <!-- Título só para leitores de ecrã; no ecrã o switch já diz se é entrar ou criar conta. -->
+      <h1 class="fmc-sr-only">{{ modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}</h1>
     </header>
 
     <ion-segment [value]="modo()" (ionChange)="mudarModo($event.detail.value)">
@@ -27,6 +25,8 @@
         <ion-label>Criar conta</ion-label>
       </ion-segment-button>
     </ion-segment>
+
+    <p class="fmc-muted explicacao">Para criar um reporte ou votar precisas de uma conta.</p>
 
     <form class="fmc-stack campos" [formGroup]="form" (ngSubmit)="enviar()">
       @if (modo() === 'registo') {

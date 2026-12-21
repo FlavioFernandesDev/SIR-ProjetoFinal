@@ -57,19 +57,14 @@ type Modo = 'entrar' | 'registo';
 
     .topo {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--fmc-space-2);
-      margin-bottom: var(--fmc-space-6);
+      justify-content: center;
+      margin-bottom: var(--fmc-space-8);
+    }
+
+    .explicacao {
+      margin: var(--fmc-space-4) 0 0;
+      font-size: var(--fmc-text-sm);
       text-align: center;
-
-      h1 {
-        margin-top: var(--fmc-space-4);
-      }
-
-      p {
-        font-size: var(--fmc-text-sm);
-      }
     }
 
     .campos {
