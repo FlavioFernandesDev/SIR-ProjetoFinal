@@ -310,10 +310,13 @@ ion-segment {
   border-radius: var(--fmc-radius);
 }
 
+// A seleção é o indicador do Ionic em forma de "pílula" (altura toda), que desliza de um
+// botão para o outro. Não se usa --background-checked, que mudava a cor sem animação.
 ion-segment-button {
-  --background-checked: var(--fmc-surface);
-  --indicator-color: transparent;
-  --indicator-height: 0;
+  --indicator-color: var(--fmc-segmento-ativo);
+  --indicator-height: 100%;
+  --indicator-box-shadow: var(--fmc-shadow-sm);
+  --ripple-color: transparent; // sem a "onda" do Material por cima da pílula a deslizar
   --color: var(--fmc-text-muted);
   --color-checked: var(--fmc-text);
   --border-radius: var(--fmc-radius-sm);
@@ -326,8 +329,15 @@ ion-segment-button {
   letter-spacing: 0;
   text-transform: none;
 
-  &.segment-button-checked {
-    box-shadow: var(--fmc-shadow-sm);
+  // O contentor do indicador está preso ao fundo do botão e tem altura 0: estica-se ao botão todo,
+  // senão a "pílula" (100% dessa altura) ficava com 0px e não se via.
+  &::part(indicator) {
+    top: 0;
+    height: 100%;
+  }
+
+  &::part(indicator-background) {
+    border-radius: var(--fmc-radius-sm);
   }
 }
 
