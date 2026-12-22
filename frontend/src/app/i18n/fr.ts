@@ -143,6 +143,7 @@ export const fr: Textos = {
     idioma: 'Langue',
     meusReportes: 'Mes signalements',
     guardados: 'Enregistrés',
+    terminarSessao: 'Se déconnecter',
   },
   meusReportes: {
     sessaoTerminou: 'Ta session est terminée',

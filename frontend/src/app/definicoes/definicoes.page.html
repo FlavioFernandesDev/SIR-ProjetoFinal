@@ -43,5 +43,14 @@
         <ion-label>{{ 'definicoes.guardados' | translate }}</ion-label>
       </ion-item>
     </ion-list>
+
+    @if (auth.autenticado()) {
+    <ion-list class="sessao" inset lines="none">
+      <ion-item button (click)="auth.sair()">
+        <ng-icon slot="start" name="lucideLogOut" size="20" aria-hidden="true" />
+        <ion-label>{{ 'definicoes.terminarSessao' | translate }}</ion-label>
+      </ion-item>
+    </ion-list>
+    }
   </div>
 </ion-content>

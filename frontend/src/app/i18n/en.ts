@@ -142,6 +142,7 @@ export const en: Textos = {
     idioma: 'Language',
     meusReportes: 'My reports',
     guardados: 'Saved',
+    terminarSessao: 'Log out',
   },
   meusReportes: {
     sessaoTerminou: 'Your session has ended',

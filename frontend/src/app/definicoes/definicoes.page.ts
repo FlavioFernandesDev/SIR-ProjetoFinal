@@ -2,9 +2,10 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonItem, IonLabel, IonList, IonRouterLink, IonSelect, IonSelectOption } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBookmark, lucideClipboardList, lucideLanguages, lucidePalette } from '@ng-icons/lucide';
+import { lucideBookmark, lucideClipboardList, lucideLanguages, lucideLogOut, lucidePalette } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AuthService } from '../core/auth.service';
 import { IDIOMAS, IdiomaService, type Idioma } from '../core/idioma.service';
 import { TemaService } from '../core/tema.service';
 import { HeaderComponent } from '../shared/header.component';
@@ -17,6 +18,19 @@ import { HeaderComponent } from '../shared/header.component';
     ng-icon[slot='start'] {
       margin-inline-end: var(--fmc-space-3);
       color: var(--fmc-text-muted);
+    }
+
+    /* Separado das definições e a vermelho, para não se tocar sem querer. */
+    ion-list.sessao.list-inset.md {
+      margin-top: var(--fmc-space-6);
+    }
+
+    .sessao ion-item {
+      --color: var(--ion-color-danger);
+    }
+
+    .sessao ng-icon[slot='start'] {
+      color: inherit;
     }
 
     /* Sem fundo próprio, que tapava a onda ao tocar na linha (via-se uma caixa escura), e com o tamanho de letra das outras linhas. */
@@ -38,11 +52,12 @@ import { HeaderComponent } from '../shared/header.component';
     TranslatePipe,
     HeaderComponent,
   ],
-  viewProviders: [provideIcons({ lucideBookmark, lucideClipboardList, lucideLanguages, lucidePalette })],
+  viewProviders: [provideIcons({ lucideBookmark, lucideClipboardList, lucideLanguages, lucideLogOut, lucidePalette })],
 })
 export class DefinicoesPage {
   private readonly temaService = inject(TemaService);
 
+  protected readonly auth = inject(AuthService);
   private readonly idiomaService = inject(IdiomaService);
 
   protected readonly tema = this.temaService.tema;

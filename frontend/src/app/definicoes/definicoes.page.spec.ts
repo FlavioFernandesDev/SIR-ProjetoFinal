@@ -2,6 +2,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
 import { TemaService } from '../core/tema.service';
 
@@ -34,6 +35,25 @@ describe('DefinicoesPage', () => {
     expect(itens[1].querySelector<HTMLIonSelectElement>('ion-select')?.label).toBe('Idioma');
     expect(itens[2].textContent).toContain('Meus reportes');
     expect(itens[3].textContent).toContain('Guardados');
+  });
+
+  it('só com sessão mostra Terminar sessão, numa lista à parte, que termina a sessão', () => {
+    expect(fixture.nativeElement.querySelector('.sessao')).toBeNull();
+
+    const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' };
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    fixture = TestBed.createComponent(DefinicoesPage);
+    fixture.detectChanges();
+    const botao: HTMLElement = fixture.nativeElement.querySelector('ion-list.sessao ion-item');
+    expect(botao.textContent).toContain('Terminar sessão');
+
+    botao.click();
+    fixture.detectChanges();
+    expect(TestBed.inject(AuthService).autenticado()).toBe(false);
+    expect(localStorage.getItem(CHAVE_SESSAO)).toBeNull();
+    expect(fixture.nativeElement.querySelector('.sessao')).toBeNull();
   });
 
   it('escolher um idioma traduz logo a página', () => {

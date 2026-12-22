@@ -141,6 +141,7 @@ export const pt = {
     idioma: 'Idioma',
     meusReportes: 'Meus reportes',
     guardados: 'Guardados',
+    terminarSessao: 'Terminar sessão',
   },
   meusReportes: {
     sessaoTerminou: 'A tua sessão terminou',
