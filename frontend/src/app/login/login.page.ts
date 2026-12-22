@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import {
   IonButton,
@@ -23,6 +24,10 @@ import { mensagemDeErro } from '../shared/erros';
 import { MarcaComponent } from '../shared/marca.component';
 
 type Modo = 'entrar' | 'registo';
+
+/** O campo tem de ser igual ao campo "password" do mesmo formulário. */
+const igualAPassword: ValidatorFn = (controlo) =>
+  controlo.value === controlo.parent?.get('password')?.value ? null : { diferente: true };
 
 /**
  * Página /login: entrar ou criar conta. Chega-se aqui ao abrir uma página que exige sessão
@@ -101,7 +106,15 @@ export class LoginPage {
     nome: new FormControl('', { nonNullable: true }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    /** Só ao criar conta; não vai para a API. */
+    confirmar: new FormControl('', { nonNullable: true }),
   });
+
+  constructor() {
+    // Mudar a palavra-passe depois de a confirmar tem de voltar a comparar as duas.
+    const { password, confirmar } = this.form.controls;
+    password.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => confirmar.updateValueAndValidity());
+  }
 
   /** Desistir: volta às avarias (a página que pediu sessão não abre sem ela). Sem animação, como ao entrar. */
   protected voltar(): void {
@@ -112,12 +125,14 @@ export class LoginPage {
     const modo: Modo = valor === 'registo' ? 'registo' : 'entrar';
     this.modo.set(modo);
     this.erro.set(null);
-    // O nome e a palavra-passe com 8 caracteres só se pedem ao criar conta (regras do backend).
-    const { nome, password } = this.form.controls;
+    // O nome, a confirmação e a palavra-passe com 8 caracteres só se pedem ao criar conta (regras do backend).
+    const { nome, password, confirmar } = this.form.controls;
     nome.setValidators(
       modo === 'registo' ? [Validators.required, Validators.minLength(2), Validators.maxLength(80)] : [],
     );
     password.setValidators(modo === 'registo' ? [Validators.required, Validators.minLength(8)] : [Validators.required]);
+    confirmar.setValidators(modo === 'registo' ? [igualAPassword] : []);
+    confirmar.reset();
     nome.updateValueAndValidity();
     password.updateValueAndValidity();
   }

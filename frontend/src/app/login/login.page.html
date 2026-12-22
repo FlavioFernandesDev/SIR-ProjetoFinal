@@ -63,8 +63,19 @@
       >
         <ion-input-password-toggle slot="end" />
       </ion-input>
-
-      @if (erro(); as mensagem) {
+      @if (modo() === 'registo') {
+      <ion-input
+        formControlName="confirmar"
+        type="password"
+        label="Confirmar palavra-passe"
+        labelPlacement="stacked"
+        fill="outline"
+        autocomplete="new-password"
+        errorText="As palavras-passe não são iguais."
+      >
+        <ion-input-password-toggle slot="end" />
+      </ion-input>
+      } @if (erro(); as mensagem) {
       <p class="fmc-erro" role="alert">{{ mensagem }}</p>
       }
 

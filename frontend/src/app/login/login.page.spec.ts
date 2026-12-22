@@ -30,9 +30,10 @@ describe('LoginPage', () => {
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     return fixture.componentInstance as unknown as {
-      form: { setValue(v: unknown): void };
+      form: { setValue(v: unknown): void; patchValue(v: unknown): void; valid: boolean };
       enviar(): Promise<void>;
       voltar(): void;
+      mudarModo(modo: string): void;
     };
   }
 
@@ -64,7 +65,7 @@ describe('LoginPage', () => {
 
   it('depois de entrar volta à página que pediu sessão', async () => {
     const pagina = criar('/tabs/reportar');
-    pagina.form.setValue({ nome: '', email: 'ana@ipvc.pt', password: 'segredo123' });
+    pagina.form.setValue({ nome: '', email: 'ana@ipvc.pt', password: 'segredo123', confirmar: '' });
     const envio = pagina.enviar();
     http.expectOne(`${environment.apiUrl}/auth/login`).flush({
       token: 't',
@@ -72,6 +73,44 @@ describe('LoginPage', () => {
     });
     await envio;
     expect(navegar).toHaveBeenCalledWith('/tabs/reportar', { animated: false });
+  });
+
+  it('ao criar conta a confirmação tem de ser igual à palavra-passe', async () => {
+    const pagina = criar(null);
+    pagina.mudarModo('registo');
+    pagina.form.setValue({ nome: 'Ana', email: 'ana@ipvc.pt', password: 'segredo123', confirmar: 'segredo124' });
+    await pagina.enviar();
+    http.expectNone(`${environment.apiUrl}/auth/registo`);
+
+    pagina.form.patchValue({ confirmar: 'segredo123' });
+    expect(pagina.form.valid).toBe(true);
+    pagina.form.patchValue({ password: 'outra12345' }); // mudar a primeira volta a comparar
+    expect(pagina.form.valid).toBe(false);
+
+    pagina.form.patchValue({ confirmar: 'outra12345' });
+    const envio = pagina.enviar();
+    const pedido = http.expectOne(`${environment.apiUrl}/auth/registo`);
+    expect(pedido.request.body).toEqual({ nome: 'Ana', email: 'ana@ipvc.pt', password: 'outra12345' });
+    pedido.flush({ token: 't', utilizador: { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' } });
+    await envio;
+  });
+
+  it('a confirmação só aparece ao criar conta e não bloqueia o entrar', () => {
+    criar(null);
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const pagina = fixture.componentInstance as unknown as ReturnType<typeof criar>;
+    const campo = () => el.querySelector('ion-input[formControlName="confirmar"]');
+    expect(campo()).toBeNull();
+    pagina.mudarModo('registo');
+    fixture.detectChanges();
+    expect(campo()).not.toBeNull();
+    pagina.mudarModo('entrar');
+    fixture.detectChanges();
+    expect(campo()).toBeNull();
+    pagina.form.patchValue({ email: 'ana@ipvc.pt', password: 'segredo123' });
+    expect(pagina.form.valid).toBe(true);
   });
 
   it('a seta volta às avarias', () => {
