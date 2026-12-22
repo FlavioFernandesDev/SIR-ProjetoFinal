@@ -568,3 +568,9 @@ ion-spinner {
 ion-router-outlet > .ion-page {
   will-change: opacity, transform;
 }
+
+/* Firefox com zoom (ex.: 110% na vista de telemóvel): ao recarregar ficava uma linha escura de 1px de cima a baixo,
+   uma falha entre os blocos em que ele desenha a zona de scroll. Numa camada própria deixa de acontecer. */
+ion-router-outlet ion-content::part(scroll) {
+  will-change: transform;
+}
