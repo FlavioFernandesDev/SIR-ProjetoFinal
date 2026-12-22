@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { NavController } from '@ionic/angular';
+import { NavController, ToastController } from '@ionic/angular';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { authInterceptor } from '../core/auth.interceptor';
@@ -58,6 +58,11 @@ describe('ReportarPage', () => {
     fixture.detectChanges();
   }
 
+  function espiarToast() {
+    const falso = { present: () => Promise.resolve() } as HTMLIonToastElement;
+    return vi.spyOn(TestBed.inject(ToastController), 'create').mockResolvedValue(falso);
+  }
+
   beforeEach(() => {
     localStorage.clear();
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -95,6 +100,7 @@ describe('ReportarPage', () => {
   it('envia em multipart com o local no formato local[...] e mostra a confirmação', async () => {
     comSessao();
     criar();
+    const toast = espiarToast();
     preencher();
     const envio = pagina.enviar();
     const pedido = http.expectOne((p) => p.method === 'POST' && p.url === url);
@@ -113,11 +119,15 @@ describe('ReportarPage', () => {
     await envio.catch(() => undefined); // o scrollToTop do ion-content não existe no jsdom
     fixture.detectChanges();
     expect(el().textContent).toContain('Reporte enviado!');
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Reporte criado com sucesso.', position: 'top' }),
+    );
   });
 
   it('mostra o erro da API se o envio falhar', async () => {
     comSessao();
     criar();
+    const toast = espiarToast();
     preencher();
     const envio = pagina.enviar();
     http
@@ -126,6 +136,7 @@ describe('ReportarPage', () => {
     await envio;
     fixture.detectChanges();
     expect(el().textContent).toContain('A foto não pode ter mais de 5 MB');
+    expect(toast).not.toHaveBeenCalled();
   });
 
   it('se a sessão expirou (401) vai para o login e volta ao Reportar depois', async () => {

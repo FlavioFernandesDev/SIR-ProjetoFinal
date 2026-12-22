@@ -232,6 +232,7 @@ export class ReportarPage {
     try {
       this.enviado.set(await this.reportes.criar(dados, this.foto()));
       this.limpar();
+      void this.mostrarToast('Reporte criado com sucesso.', 'top');
       await this.conteudo().scrollToTop(300);
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
@@ -279,8 +280,8 @@ export class ReportarPage {
     this.fotoUrl.set(ficheiro ? URL.createObjectURL(ficheiro) : null);
   }
 
-  private async mostrarToast(mensagem: string): Promise<void> {
-    const toast = await this.toasts.create({ message: mensagem, duration: 2500, position: 'bottom' });
+  private async mostrarToast(mensagem: string, position: 'top' | 'bottom' = 'bottom'): Promise<void> {
+    const toast = await this.toasts.create({ message: mensagem, duration: 2500, position });
     await toast.present();
   }
 }
