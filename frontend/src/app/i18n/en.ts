@@ -162,6 +162,8 @@ export const en: Textos = {
   },
   definicoes: {
     titulo: 'Settings',
+    interface: 'Interface',
+    conta: 'Account',
     tema: 'Theme',
     temas: { sistema: 'System', claro: 'Light', escuro: 'Dark' },
     idioma: 'Language',

@@ -1,6 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonItem, IonLabel, IonList, IonRouterLink, IonSelect, IonSelectOption } from '@ionic/angular';
+import {
+  IonContent,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonRouterLink,
+  IonSelect,
+  IonSelectOption,
+} from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookmark,
@@ -25,6 +34,11 @@ import { HeaderComponent } from '../shared/header.component';
     ng-icon[slot='start'] {
       margin-inline-end: var(--fmc-space-3);
       color: var(--fmc-text-muted);
+    }
+
+    /* Espaço entre a secção Interface e a Conta. */
+    ion-list + ion-list-header {
+      margin-top: var(--fmc-space-6);
     }
 
     /* Separado das definições e a vermelho, para não se tocar sem querer. */
@@ -52,6 +66,7 @@ import { HeaderComponent } from '../shared/header.component';
     IonItem,
     IonLabel,
     IonList,
+    IonListHeader,
     IonRouterLink,
     IonSelect,
     IonSelectOption,

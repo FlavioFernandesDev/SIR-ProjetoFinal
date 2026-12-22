@@ -28,6 +28,17 @@ describe('DefinicoesPage', () => {
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Definições');
   });
 
+  it('agrupa as definições em Interface e Conta', () => {
+    const grupos = [...fixture.nativeElement.querySelectorAll('ion-list-header')].map((titulo: HTMLElement) => [
+      titulo.textContent,
+      fixture.nativeElement.querySelectorAll(`ion-list[aria-labelledby="${titulo.id}"] ion-item`).length,
+    ]);
+    expect(grupos).toEqual([
+      ['Interface', 2],
+      ['Conta', 2],
+    ]);
+  });
+
   it('tem uma linha por definição', () => {
     const itens: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('ion-list ion-item')];
     expect(itens).toHaveLength(4);

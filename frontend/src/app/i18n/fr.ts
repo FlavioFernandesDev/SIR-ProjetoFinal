@@ -163,6 +163,8 @@ export const fr: Textos = {
   },
   definicoes: {
     titulo: 'Paramètres',
+    interface: 'Interface',
+    conta: 'Compte',
     tema: 'Thème',
     temas: { sistema: 'Système', claro: 'Clair', escuro: 'Sombre' },
     idioma: 'Langue',

@@ -6,7 +6,10 @@
       <h1>{{ 'definicoes.titulo' | translate }}</h1>
     </header>
 
-    <ion-list inset lines="full" [attr.aria-label]="'definicoes.titulo' | translate">
+    <ion-list-header id="definicoes-interface" role="heading" aria-level="2"
+      >{{ 'definicoes.interface' | translate }}</ion-list-header
+    >
+    <ion-list inset lines="full" aria-labelledby="definicoes-interface">
       <ion-item>
         <ng-icon slot="start" name="lucidePalette" size="20" aria-hidden="true" />
         <ion-select
@@ -21,7 +24,7 @@
           <ion-select-option value="escuro">{{ 'definicoes.temas.escuro' | translate }}</ion-select-option>
         </ion-select>
       </ion-item>
-      <ion-item>
+      <ion-item lines="none">
         <ng-icon slot="start" name="lucideLanguages" size="20" aria-hidden="true" />
         <ion-select
           [label]="'definicoes.idioma' | translate"
@@ -34,6 +37,12 @@
           }
         </ion-select>
       </ion-item>
+    </ion-list>
+
+    <ion-list-header id="definicoes-conta" role="heading" aria-level="2"
+      >{{ 'definicoes.conta' | translate }}</ion-list-header
+    >
+    <ion-list inset lines="full" aria-labelledby="definicoes-conta">
       @if (auth.autenticado()) {
       <ion-item button [detail]="true" routerLink="/definicoes/palavra-passe">
         <ng-icon slot="start" name="lucideKeyRound" size="20" aria-hidden="true" />

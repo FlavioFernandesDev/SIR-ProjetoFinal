@@ -161,6 +161,8 @@ export const pt = {
   },
   definicoes: {
     titulo: 'Definições',
+    interface: 'Interface',
+    conta: 'Conta',
     tema: 'Tema',
     temas: { sistema: 'Sistema', claro: 'Claro', escuro: 'Escuro' },
     idioma: 'Idioma',
