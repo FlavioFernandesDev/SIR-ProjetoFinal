@@ -8,22 +8,22 @@
   <div class="fmc-page pagina">
     <!-- Só para leitores de ecrã: o título da página e quantas avarias há (é anunciado
          quando se pesquisa ou se muda de categoria). No ecrã a pesquisa fica logo no topo. -->
-    <h1 class="fmc-sr-only">Avarias no campus</h1>
+    <h1 class="fmc-sr-only">{{ 'avarias.titulo' | translate }}</h1>
     <p class="fmc-sr-only" aria-live="polite">
-      @if (primeiraCarga()) { A carregar… } @else if (!erro()) { {{ resumo() }} }
+      @if (primeiraCarga()) { {{ 'avarias.aCarregar' | translate }} } @else if (!erro()) { {{ resumo() }} }
     </p>
 
     <!-- Pesquisa e categorias -->
     <div class="filtros">
       <ion-searchbar
-        placeholder="Procurar avarias ou salas"
+        [placeholder]="'avarias.procurarDica' | translate"
         [value]="pesquisa()"
         [debounce]="250"
         (ionInput)="pesquisar($event)"
-        aria-label="Procurar avarias"
+        [attr.aria-label]="'avarias.procurar' | translate"
       />
 
-      <div class="categorias" role="group" aria-label="Filtrar por categoria">
+      <div class="categorias" role="group" [attr.aria-label]="'avarias.filtrar' | translate">
         <ion-chip
           role="button"
           tabindex="0"
@@ -33,7 +33,7 @@
           (keydown.space)="$event.preventDefault(); escolherCategoria(null)"
         >
           <ng-icon name="lucideLayoutGrid" size="16" aria-hidden="true" />
-          Todas
+          {{ 'avarias.todas' | translate }}
         </ion-chip>
         @for (c of categorias; track c) {
         <ion-chip
@@ -45,7 +45,7 @@
           (keydown.space)="$event.preventDefault(); escolherCategoria(c)"
         >
           <ng-icon [name]="iconeCategoria[c]" size="16" aria-hidden="true" />
-          {{ c }}
+          {{ 'categorias.' + c | translate }}
         </ion-chip>
         }
       </div>
@@ -55,12 +55,12 @@
     @if (erro()) {
     <div class="fmc-empty" role="alert">
       <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
-      <h2>Não foi possível carregar as avarias</h2>
-      <p>Verifica a ligação à internet e tenta outra vez.</p>
-      <ion-button fill="outline" (click)="lista.reload()">Tentar outra vez</ion-button>
+      <h2>{{ 'avarias.erro' | translate }}</h2>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="lista.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
     </div>
     } @else if (primeiraCarga()) {
-    <div class="grelha" aria-busy="true" aria-label="A carregar avarias">
+    <div class="grelha" aria-busy="true" [attr.aria-label]="'avarias.aCarregarLista' | translate">
       @for (i of esqueletos; track i) {
       <div class="fmc-surface esqueleto">
         <ion-skeleton-text [animated]="true" class="esqueleto-foto" />
@@ -77,12 +77,12 @@
     <div class="fmc-empty">
       <ng-icon name="lucideSearchX" size="32" aria-hidden="true" />
       @if (temFiltros()) {
-      <h2>Nenhuma avaria encontrada</h2>
-      <p>Experimenta outra pesquisa ou outra categoria.</p>
-      <ion-button fill="outline" (click)="limparFiltros()">Limpar filtros</ion-button>
+      <h2>{{ 'avarias.nenhuma' | translate }}</h2>
+      <p>{{ 'avarias.nenhumaDica' | translate }}</p>
+      <ion-button fill="outline" (click)="limparFiltros()">{{ 'avarias.limparFiltros' | translate }}</ion-button>
       } @else {
-      <h2>Ainda não há avarias reportadas</h2>
-      <p>Quando alguém reportar uma avaria, aparece aqui.</p>
+      <h2>{{ 'avarias.vazio' | translate }}</h2>
+      <p>{{ 'avarias.vazioDica' | translate }}</p>
       }
     </div>
     } @else {

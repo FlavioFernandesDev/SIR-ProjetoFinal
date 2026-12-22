@@ -28,10 +28,12 @@ import {
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCamera, lucideCircleCheck, lucideRefreshCw, lucideTrash2 } from '@ng-icons/lucide';
+import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 import { ReporteCardComponent } from '../avarias/reporte-card.component';
 import { AuthService } from '../core/auth.service';
+import { IdiomaService } from '../core/idioma.service';
 import {
   BLOCOS,
   CATEGORIAS,
@@ -77,6 +79,7 @@ function tamanhoTexto(min: number, max: number): ValidatorFn {
     IonLabel,
     IonNote,
     NgIcon,
+    TranslatePipe,
     HeaderComponent,
     ReporteCardComponent,
   ],
@@ -86,6 +89,7 @@ function tamanhoTexto(min: number, max: number): ValidatorFn {
 })
 export class ReportarPage {
   protected readonly auth = inject(AuthService);
+  protected readonly idioma = inject(IdiomaService);
   private readonly reportes = inject(ReportesService);
   private readonly toasts = inject(ToastController);
   private readonly router = inject(Router);
@@ -114,9 +118,15 @@ export class ReportarPage {
     sala: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(LIMITES.sala.max)] }),
   });
 
+  protected textoPiso(piso: number | null): string | null {
+    if (piso === null) return null;
+    return piso === 0 ? this.idioma.t('local.rc') : this.idioma.t('local.piso', { piso });
+  }
+
   /** Foto escolhida (já reduzida) e o URL para a pré-visualização. */
   protected readonly foto = signal<File | null>(null);
   protected readonly fotoUrl = signal<string | null>(null);
+  /** Chave da mensagem (ver src/app/i18n). */
   protected readonly erroFoto = signal<string | null>(null);
 
   /** Reportes abertos no mesmo local e categoria: sugere-se votar em vez de duplicar. */
@@ -134,17 +144,10 @@ export class ReportarPage {
   protected readonly emFalta = computed(() => {
     this.valoresForm(); // recalcula a cada alteração do formulário
     const c = this.form.controls;
-    const nomes: [AbstractControl, string][] = [
-      [c.categoria, 'categoria'],
-      [c.titulo, 'título'],
-      [c.descricao, 'descrição'],
-      [c.bloco, 'bloco'],
-      [c.piso, 'piso'],
-      [c.sala, 'sala (demasiado longa)'],
-    ];
-    const falta = nomes.filter(([controlo]) => controlo.invalid).map(([, nome]) => nome);
-    if (falta.length <= 1) return falta.join('');
-    return `${falta.slice(0, -1).join(', ')} e ${falta[falta.length - 1]}`;
+    const campos = ['categoria', 'titulo', 'descricao', 'bloco', 'piso', 'sala'] as const;
+    return this.idioma.lista(
+      campos.filter((nome) => c[nome].invalid).map((nome) => this.idioma.t(`reportar.campos.${nome}`)),
+    );
   });
   protected readonly enviado = signal<Reporte | null>(null);
 
@@ -203,11 +206,9 @@ export class ReportarPage {
     try {
       const { totalVotos, jaVotei } = await this.reportes.votar(reporte.id);
       this.semelhantes.update((lista) => lista.map((r) => (r.id === reporte.id ? { ...r, totalVotos, jaVotei } : r)));
-      await this.mostrarToast(
-        jaVotei ? 'Obrigado! O teu voto ajuda a dar prioridade a esta avaria.' : 'Voto retirado.',
-      );
+      await this.mostrarToast(this.idioma.t(jaVotei ? 'reportar.votoObrigado' : 'reportar.votoRetirado'));
     } catch (erro) {
-      await this.mostrarToast(mensagemDeErro(erro));
+      await this.mostrarToast(mensagemDeErro(erro, this.idioma.t));
     } finally {
       this.aVotar.set(null);
     }
@@ -232,10 +233,10 @@ export class ReportarPage {
     try {
       this.enviado.set(await this.reportes.criar(dados, this.foto()));
       this.limpar();
-      void this.mostrarToast('Reporte criado com sucesso.', 'top');
+      void this.mostrarToast(this.idioma.t('reportar.criado'), 'top');
       await this.conteudo().scrollToTop(300);
     } catch (erro) {
-      this.erro.set(mensagemDeErro(erro));
+      this.erro.set(mensagemDeErro(erro, this.idioma.t));
       // Sessão expirada (o interceptor já a terminou): entrar outra vez e voltar ao formulário,
       // que continua preenchido.
       if (erro instanceof HttpErrorResponse && erro.status === 401) {

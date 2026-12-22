@@ -13,6 +13,7 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { authInterceptor } from './app/core/auth.interceptor';
+import { provideIdiomas } from './app/core/idioma.service';
 import { TemaService } from './app/core/tema.service';
 
 bootstrapApplication(AppComponent, {
@@ -22,6 +23,7 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideIdiomas(),
     // Cria o TemaService logo no arranque para seguir o modo do sistema.
     provideAppInitializer(() => {
       inject(TemaService);

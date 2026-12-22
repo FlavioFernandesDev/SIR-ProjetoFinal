@@ -106,6 +106,7 @@
             "buildTarget": "::development",
             "runnerConfig": "vitest.config.mts",
             "setupFiles": ["src/test-setup.ts"],
+            "providersFile": "src/test-providers.ts",
             "tsConfig": "tsconfig.spec.json"
           }
         },

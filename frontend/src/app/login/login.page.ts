@@ -19,9 +19,11 @@ import {
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft } from '@ng-icons/lucide';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { destinoSeguro } from '../core/auth.guard';
 import { AuthService } from '../core/auth.service';
+import { IdiomaService } from '../core/idioma.service';
 import { mensagemDeErro } from '../shared/erros';
 import { MarcaComponent } from '../shared/marca.component';
 
@@ -103,6 +105,7 @@ const igualAPassword: ValidatorFn = (controlo) =>
     IonToolbar,
     IonButtons,
     NgIcon,
+    TranslatePipe,
     MarcaComponent,
   ],
   viewProviders: [provideIcons({ lucideArrowLeft })],
@@ -110,6 +113,7 @@ const igualAPassword: ValidatorFn = (controlo) =>
 export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly nav = inject(NavController);
+  private readonly idioma = inject(IdiomaService);
   private readonly parametros = inject(ActivatedRoute).snapshot.queryParamMap;
   /** Para onde ir depois de entrar. */
   private readonly destino = destinoSeguro(this.parametros.get('voltar'));
@@ -175,7 +179,7 @@ export class LoginPage {
       // replaceUrl: o login sai do histórico, senão o "voltar" da página seguinte abria-o outra vez.
       await this.nav.navigateBack(this.destino, { replaceUrl: true });
     } catch (erro) {
-      this.erro.set(mensagemDeErro(erro));
+      this.erro.set(mensagemDeErro(erro, this.idioma.t));
     } finally {
       this.aEnviar.set(false);
     }

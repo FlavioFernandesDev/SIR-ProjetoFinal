@@ -12,7 +12,9 @@ import {
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideBellOff } from '@ng-icons/lucide';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { IdiomaService } from '../core/idioma.service';
 import { NotificacoesService } from '../core/notificacoes.service';
 
 import { haQuantoTempo } from './formatos';
@@ -25,11 +27,24 @@ import { haQuantoTempo } from './formatos';
   selector: 'app-notificacoes',
   templateUrl: 'notificacoes.component.html',
   styleUrls: ['notificacoes.component.scss'],
-  imports: [IonButton, IonBadge, IonPopover, IonContent, IonList, IonListHeader, IonItem, IonLabel, IonNote, NgIcon],
+  imports: [
+    IonButton,
+    IonBadge,
+    IonPopover,
+    IonContent,
+    IonList,
+    IonListHeader,
+    IonItem,
+    IonLabel,
+    IonNote,
+    NgIcon,
+    TranslatePipe,
+  ],
   viewProviders: [provideIcons({ lucideBell, lucideBellOff })],
 })
 export class NotificacoesComponent {
   protected readonly notificacoes = inject(NotificacoesService);
+  protected readonly idioma = inject(IdiomaService);
 
   protected readonly aberto = signal(false);
   /** O clique que abriu o painel: o popover aparece junto ao botão. */
@@ -42,8 +57,7 @@ export class NotificacoesComponent {
 
   protected readonly rotulo = computed(() => {
     const n = this.notificacoes.naoLidas();
-    if (n === 0) return 'Notificações';
-    return n === 1 ? 'Notificações, 1 por ler' : `Notificações, ${n} por ler`;
+    return n === 0 ? this.idioma.t('notificacoes.titulo') : this.idioma.t('notificacoes.porLer', { n });
   });
 
   protected readonly haQuantoTempo = haQuantoTempo;

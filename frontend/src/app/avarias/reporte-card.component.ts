@@ -1,8 +1,10 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { IonCard } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClock, lucideImageOff, lucideMapPin, lucideUsers } from '@ng-icons/lucide';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { IdiomaService } from '../core/idioma.service';
 import type { Reporte } from '../core/modelos';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { fotoParaCartao, haQuantoTempo, textoLocal } from '../shared/formatos';
@@ -12,10 +14,11 @@ import { fotoParaCartao, haQuantoTempo, textoLocal } from '../shared/formatos';
   selector: 'app-reporte-card',
   templateUrl: 'reporte-card.component.html',
   styleUrls: ['reporte-card.component.scss'],
-  imports: [IonCard, NgIcon],
+  imports: [IonCard, NgIcon, TranslatePipe],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideClock, lucideImageOff, lucideMapPin, lucideUsers })],
 })
 export class ReporteCardComponent {
+  private readonly idioma = inject(IdiomaService);
   readonly reporte = input.required<Reporte>();
 
   /** Se a foto não carregar, mostra-se o mesmo marcador de quando não há foto. */
@@ -26,10 +29,7 @@ export class ReporteCardComponent {
     return url && !this.fotoFalhou() ? fotoParaCartao(url) : null;
   });
   protected readonly iconeCategoria = computed(() => ICONE_CATEGORIA[this.reporte().categoria]);
-  protected readonly local = computed(() => textoLocal(this.reporte().local));
-  protected readonly quando = computed(() => haQuantoTempo(this.reporte().createdAt));
-  protected readonly afetados = computed(() => {
-    const n = this.reporte().totalVotos;
-    return n === 1 ? '1 pessoa afetada' : `${n} pessoas afetadas`;
-  });
+  protected readonly local = computed(() => textoLocal(this.reporte().local, this.idioma.t));
+  protected readonly quando = computed(() => haQuantoTempo(this.reporte().createdAt, this.idioma.locale()));
+  protected readonly afetados = computed(() => this.idioma.plural('afetados', this.reporte().totalVotos));
 }

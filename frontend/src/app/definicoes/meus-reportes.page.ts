@@ -11,6 +11,7 @@ import {
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClipboardList, lucideTriangleAlert } from '@ng-icons/lucide';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { ReporteCardComponent } from '../avarias/reporte-card.component';
 import { AuthService } from '../core/auth.service';
@@ -37,6 +38,7 @@ import { ReportesService } from '../core/reportes.service';
     IonTitle,
     IonToolbar,
     NgIcon,
+    TranslatePipe,
     ReporteCardComponent,
   ],
   viewProviders: [provideIcons({ lucideClipboardList, lucideTriangleAlert })],

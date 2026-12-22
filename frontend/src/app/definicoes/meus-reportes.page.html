@@ -1,9 +1,9 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/definicoes" text="" aria-label="Voltar" />
+      <ion-back-button defaultHref="/tabs/definicoes" text="" [attr.aria-label]="'comum.voltar' | translate" />
     </ion-buttons>
-    <ion-title>Meus reportes</ion-title>
+    <ion-title>{{ 'definicoes.meusReportes' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -13,19 +13,19 @@
     <!-- Só acontece se a sessão acabar com a página aberta (a rota já exige sessão). -->
     <div class="fmc-empty">
       <ng-icon name="lucideClipboardList" size="32" aria-hidden="true" />
-      <h3>A tua sessão terminou</h3>
-      <p>Entra outra vez para veres os teus reportes.</p>
+      <h3>{{ 'meusReportes.sessaoTerminou' | translate }}</h3>
+      <p>{{ 'meusReportes.sessaoTerminouTexto' | translate }}</p>
     </div>
     } @else if (lista.error() && !lista.isLoading()) {
     <div class="fmc-empty" role="alert">
       <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
-      <h3>Não foi possível carregar os teus reportes</h3>
-      <p>Verifica a ligação à internet e tenta outra vez.</p>
-      <ion-button fill="outline" (click)="lista.reload()">Tentar outra vez</ion-button>
+      <h3>{{ 'meusReportes.erro' | translate }}</h3>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="lista.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
     </div>
     } @else if (!lista.hasValue()) {
     <div class="fmc-empty" aria-busy="true">
-      <ion-spinner aria-label="A carregar os teus reportes" />
+      <ion-spinner [attr.aria-label]="'meusReportes.aCarregar' | translate" />
     </div>
     } @else {
     <div class="grelha">
@@ -34,8 +34,8 @@
       } @empty {
       <div class="fmc-empty">
         <ng-icon name="lucideClipboardList" size="32" aria-hidden="true" />
-        <h3>Ainda não reportaste avarias</h3>
-        <p>Quando criares um reporte, podes acompanhá-lo aqui.</p>
+        <h3>{{ 'meusReportes.vazio' | translate }}</h3>
+        <p>{{ 'meusReportes.vazioTexto' | translate }}</p>
       </div>
       }
     </div>

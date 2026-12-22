@@ -3,7 +3,7 @@
     @if (foto(); as url) {
       <img
         [src]="url"
-        [alt]="'Foto: ' + reporte().titulo"
+        [alt]="'cartao.foto' | translate: { titulo: reporte().titulo }"
         loading="lazy"
         decoding="async"
         (error)="fotoFalhou.set(true)"
@@ -11,16 +11,18 @@
     } @else {
       <div class="sem-foto" aria-hidden="true">
         <ng-icon [name]="iconeCategoria()" size="36" />
-        <span><ng-icon name="lucideImageOff" size="14" /> Sem foto</span>
+        <span><ng-icon name="lucideImageOff" size="14" /> {{ 'cartao.semFoto' | translate }}</span>
       </div>
     }
-    <span class="fmc-badge estado" [attr.data-estado]="reporte().estado">{{ reporte().estado }}</span>
+    <span class="fmc-badge estado" [attr.data-estado]="reporte().estado">{{
+      'estados.' + reporte().estado | translate
+    }}</span>
   </div>
 
   <div class="corpo">
     <span class="fmc-tag categoria">
       <ng-icon [name]="iconeCategoria()" size="14" aria-hidden="true" />
-      {{ reporte().categoria }}
+      {{ 'categorias.' + reporte().categoria | translate }}
     </span>
 
     <h2 class="titulo">{{ reporte().titulo }}</h2>
@@ -28,11 +30,11 @@
 
     <dl class="detalhes">
       <div>
-        <dt><ng-icon name="lucideMapPin" size="16" aria-label="Local" /></dt>
+        <dt><ng-icon name="lucideMapPin" size="16" [attr.aria-label]="'cartao.local' | translate" /></dt>
         <dd>{{ local() }}</dd>
       </div>
       <div>
-        <dt><ng-icon name="lucideClock" size="16" aria-label="Reportado" /></dt>
+        <dt><ng-icon name="lucideClock" size="16" [attr.aria-label]="'cartao.reportado' | translate" /></dt>
         <dd>
           <time [attr.datetime]="reporte().createdAt">{{ quando() }}</time>
         </dd>
@@ -46,7 +48,7 @@
       {{ afetados() }}
     </span>
     @if (reporte().jaVotei) {
-      <span class="fmc-muted voto">Também te afeta</span>
+      <span class="fmc-muted voto">{{ 'cartao.tambemTeAfeta' | translate }}</span>
     }
   </footer>
 </ion-card>

@@ -10,7 +10,9 @@ import {
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { IdiomaService } from '../core/idioma.service';
 import { CATEGORIAS, type Categoria, type Reporte } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
@@ -32,12 +34,15 @@ import { ReporteCardComponent } from './reporte-card.component';
     IonSkeletonText,
     IonButton,
     NgIcon,
+    TranslatePipe,
     ReporteCardComponent,
     HeaderComponent,
   ],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideLayoutGrid, lucideSearchX, lucideTriangleAlert })],
 })
 export class AvariasPage {
+  private readonly idioma = inject(IdiomaService);
+
   protected readonly categorias = CATEGORIAS;
   protected readonly iconeCategoria = ICONE_CATEGORIA;
   protected readonly esqueletos = [1, 2, 3, 4, 5, 6];
@@ -64,9 +69,15 @@ export class AvariasPage {
     const termo = normalizar(this.pesquisa());
     if (!termo) return todos;
     return todos.filter((r) =>
-      normalizar([r.titulo, r.descricao, r.categoria, r.local.sala ?? '', `bloco ${r.local.bloco}`].join(' ')).includes(
-        termo,
-      ),
+      normalizar(
+        [
+          r.titulo,
+          r.descricao,
+          this.idioma.t(`categorias.${r.categoria}`),
+          r.local.sala ?? '',
+          this.idioma.t('local.bloco', { bloco: r.local.bloco }),
+        ].join(' '),
+      ).includes(termo),
     );
   });
 
@@ -74,8 +85,7 @@ export class AvariasPage {
 
   protected readonly resumo = computed(() => {
     const n = this.reportes().length;
-    if (this.temFiltros()) return n === 1 ? '1 avaria encontrada' : `${n} avarias encontradas`;
-    return `${n === 1 ? '1 avaria' : `${n} avarias`}, primeiro as que afetam mais pessoas`;
+    return this.idioma.plural(this.temFiltros() ? 'avarias.encontradas' : 'avarias.resumo', n);
   });
 
   /** O "puxar para atualizar" fecha-se quando o pedido acaba. */

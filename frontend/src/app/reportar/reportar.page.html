@@ -6,29 +6,38 @@
     <!-- Confirmação depois de enviar -->
     <section class="enviado" aria-live="polite">
       <ng-icon name="lucideCircleCheck" size="44" class="visto" aria-hidden="true" />
-      <h1>Reporte enviado!</h1>
-      <p class="fmc-muted">Obrigado por ajudares a melhorar o campus. Já aparece nas avarias e conta com o teu voto.</p>
+      <h1>{{ 'reportar.enviado' | translate }}</h1>
+      <p class="fmc-muted">{{ 'reportar.enviadoTexto' | translate }}</p>
       <div class="resumo">
         <app-reporte-card [reporte]="reporte" />
       </div>
       <div class="fmc-stack acoes">
-        <ion-button expand="block" size="large" (click)="verAvarias()">Ver nas avarias</ion-button>
-        <ion-button expand="block" fill="outline" (click)="novoReporte()">Reportar outra avaria</ion-button>
+        <ion-button expand="block" size="large" (click)="verAvarias()"
+          >{{ 'reportar.verNasAvarias' | translate }}</ion-button
+        >
+        <ion-button expand="block" fill="outline" (click)="novoReporte()"
+          >{{ 'reportar.reportarOutra' | translate }}</ion-button
+        >
       </div>
     </section>
     } @else {
     <header class="fmc-page-header">
-      <h1>Reportar avaria</h1>
-      <p class="fmc-muted">Demora menos de 30 segundos. O teu nome não aparece no reporte.</p>
-      <p class="fmc-muted legenda">Os campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
+      <h1>{{ 'reportar.titulo' | translate }}</h1>
+      <p class="fmc-muted">{{ 'reportar.intro' | translate }}</p>
+      <p class="fmc-muted legenda">
+        {{ 'reportar.legendaAntes' | translate }} <span class="obrigatorio">*</span> {{ 'reportar.legendaDepois' |
+        translate }}
+      </p>
     </header>
 
     <!-- Obrigatórios: o * está no rótulo; os aria-label evitam que os leitores de ecrã leiam "asterisco"
          (o ion-input e o ion-select copiam o texto do rótulo); o [required] faz anunciar "obrigatório". -->
     <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
       <!-- O quê? -->
-      <h2 class="secao">O quê?</h2>
-      <p class="rotulo" id="rotulo-categoria">Categoria <span class="obrigatorio" aria-hidden="true">*</span></p>
+      <h2 class="secao">{{ 'reportar.oQue' | translate }}</h2>
+      <p class="rotulo" id="rotulo-categoria">
+        {{ 'reportar.categoria' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+      </p>
       <div class="categorias" role="group" aria-labelledby="rotulo-categoria" aria-required="true">
         @for (c of categorias; track c) {
         <ion-chip
@@ -40,55 +49,59 @@
           (keydown.space)="$event.preventDefault(); escolherCategoria(c)"
         >
           <ng-icon [name]="iconeCategoria[c]" size="16" aria-hidden="true" />
-          {{ c }}
+          {{ 'categorias.' + c | translate }}
         </ion-chip>
         }
       </div>
       @if (form.controls.categoria.touched && form.controls.categoria.invalid) {
-      <p class="erro-campo">Escolhe uma categoria.</p>
+      <p class="erro-campo">{{ 'reportar.categoriaErro' | translate }}</p>
       }
 
       <ion-input
         formControlName="titulo"
         labelPlacement="stacked"
-        aria-label="Título"
+        [attr.aria-label]="'reportar.campoTitulo' | translate"
         [required]="true"
         fill="outline"
-        placeholder="Ex.: Projetor sem cabo HDMI"
+        [placeholder]="'reportar.campoTituloDica' | translate"
         [counter]="true"
         [maxlength]="limites.titulo.max"
-        errorText="Escreve um título com pelo menos 3 caracteres."
+        [errorText]="'reportar.campoTituloErro' | translate"
       >
-        <div slot="label">Título <span class="obrigatorio" aria-hidden="true">*</span></div>
+        <div slot="label">
+          {{ 'reportar.campoTitulo' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+        </div>
       </ion-input>
       <ion-textarea
         formControlName="descricao"
         labelPlacement="stacked"
         [required]="true"
         fill="outline"
-        placeholder="O que se passa? Desde quando?"
+        [placeholder]="'reportar.descricaoDica' | translate"
         [autoGrow]="true"
         [rows]="3"
         [counter]="true"
         [maxlength]="limites.descricao.max"
-        errorText="Descreve a avaria em pelo menos 5 caracteres."
+        [errorText]="'reportar.descricaoErro' | translate"
       >
-        <div slot="label">Descrição <span class="obrigatorio" aria-hidden="true">*</span></div>
+        <div slot="label">
+          {{ 'reportar.descricao' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+        </div>
       </ion-textarea>
 
       <!-- Foto (opcional) -->
       <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />
       @if (fotoUrl(); as url) {
       <div class="foto">
-        <img [src]="url" alt="Foto da avaria escolhida" />
+        <img [src]="url" [alt]="'reportar.fotoEscolhida' | translate" />
         <div class="foto-acoes">
           <ion-button size="small" color="light" (click)="ficheiro.click()">
             <ng-icon name="lucideRefreshCw" size="16" aria-hidden="true" />
-            Trocar
+            {{ 'reportar.trocar' | translate }}
           </ion-button>
           <ion-button size="small" color="light" (click)="removerFoto()">
             <ng-icon name="lucideTrash2" size="16" aria-hidden="true" />
-            Remover
+            {{ 'reportar.remover' | translate }}
           </ion-button>
         </div>
       </div>
@@ -96,74 +109,79 @@
       <ion-button class="escolher-foto" fill="outline" expand="block" (click)="ficheiro.click()">
         <span class="escolher-foto-conteudo">
           <ng-icon name="lucideCamera" size="28" aria-hidden="true" />
-          <span>Tirar ou escolher foto</span>
-          <small class="fmc-muted">Opcional, ajuda a perceber a avaria</small>
+          <span>{{ 'reportar.escolherFoto' | translate }}</span>
+          <small class="fmc-muted">{{ 'reportar.escolherFotoDica' | translate }}</small>
         </span>
       </ion-button>
-      } @if (erroFoto(); as mensagem) {
-      <p class="fmc-erro" role="alert">{{ mensagem }}</p>
+      } @if (erroFoto(); as chave) {
+      <p class="fmc-erro" role="alert">{{ chave | translate }}</p>
       }
 
       <!-- Onde? -->
-      <h2 class="secao">Onde?</h2>
+      <h2 class="secao">{{ 'reportar.onde' | translate }}</h2>
+      <!-- O ion-select só lê o aria-label ao ser criado: recria-se quando o idioma muda (os valores ficam no form). -->
+      @for (codigo of [idioma.idioma()]; track codigo) {
       <div class="onde">
         <ion-select
           formControlName="bloco"
           labelPlacement="stacked"
-          aria-label="Bloco"
+          [attr.aria-label]="'reportar.bloco' | translate"
+          [selectedText]="form.controls.bloco.value ? ('local.bloco' | translate: { bloco: form.controls.bloco.value }) : null"
           [required]="true"
           fill="outline"
           interface="popover"
-          placeholder="Escolher"
+          [placeholder]="'reportar.escolher' | translate"
         >
-          <div slot="label">Bloco <span class="obrigatorio" aria-hidden="true">*</span></div>
+          <div slot="label">
+            {{ 'reportar.bloco' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+          </div>
           @for (b of blocos; track b) {
-          <ion-select-option [value]="b">Bloco {{ b }}</ion-select-option>
+          <ion-select-option [value]="b">{{ 'local.bloco' | translate: { bloco: b } }}</ion-select-option>
           }
         </ion-select>
         <ion-select
           formControlName="piso"
           labelPlacement="stacked"
-          aria-label="Piso"
+          [attr.aria-label]="'reportar.piso' | translate"
+          [selectedText]="textoPiso(form.controls.piso.value)"
           [required]="true"
           fill="outline"
           interface="popover"
-          placeholder="Escolher"
+          [placeholder]="'reportar.escolher' | translate"
         >
-          <div slot="label">Piso <span class="obrigatorio" aria-hidden="true">*</span></div>
+          <div slot="label">
+            {{ 'reportar.piso' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+          </div>
           @for (p of pisos; track p) {
-          <ion-select-option [value]="p">{{ p === 0 ? 'R/C' : 'Piso ' + p }}</ion-select-option>
+          <ion-select-option [value]="p">{{ textoPiso(p) }}</ion-select-option>
           }
         </ion-select>
       </div>
-      @if ((form.controls.bloco.touched && form.controls.bloco.invalid) || (form.controls.piso.touched &&
+      } @if ((form.controls.bloco.touched && form.controls.bloco.invalid) || (form.controls.piso.touched &&
       form.controls.piso.invalid)) {
-      <p class="erro-campo">Escolhe o bloco e o piso.</p>
+      <p class="erro-campo">{{ 'reportar.blocoPisoErro' | translate }}</p>
       }
       <ion-input
         formControlName="sala"
-        label="Sala (opcional)"
+        [label]="'reportar.sala' | translate"
         labelPlacement="stacked"
         fill="outline"
-        placeholder="Ex.: A.2.5, Biblioteca, WC do piso 1"
+        [placeholder]="'reportar.salaDica' | translate"
         [maxlength]="limites.sala.max"
-        errorText="A sala não pode ter mais de 30 caracteres."
+        [errorText]="'reportar.salaErro' | translate"
       />
 
       <!-- Avarias parecidas no mesmo sítio: votar em vez de duplicar -->
       @if (semelhantes().length > 0) {
       <section class="semelhantes" aria-live="polite">
-        <h2>Já existe um reporte parecido aqui</h2>
-        <p class="fmc-muted">Se for a mesma avaria, vota nela em vez de criar outra. Assim sobe na lista.</p>
+        <h2>{{ 'reportar.semelhantes' | translate }}</h2>
+        <p class="fmc-muted">{{ 'reportar.semelhantesTexto' | translate }}</p>
         <ion-list lines="full">
           @for (r of semelhantes(); track r.id) {
           <ion-item>
             <ion-label class="ion-text-wrap">
               <h3>{{ r.titulo }}</h3>
-              <ion-note
-                >{{ textoLocal(r.local) }}, {{ r.totalVotos }} {{ r.totalVotos === 1 ? 'pessoa afetada' : 'pessoas
-                afetadas' }}</ion-note
-              >
+              <ion-note>{{ textoLocal(r.local, idioma.t) }}, {{ idioma.plural('afetados', r.totalVotos) }}</ion-note>
             </ion-label>
             <ion-button
               slot="end"
@@ -172,7 +190,7 @@
               [disabled]="aVotar() === r.id"
               (click)="votar(r)"
             >
-              {{ r.jaVotei ? 'Votaste' : 'Também me afeta' }}
+              {{ (r.jaVotei ? 'reportar.votaste' : 'reportar.tambemMeAfeta') | translate }}
             </ion-button>
           </ion-item>
           }
@@ -189,14 +207,14 @@
         [disabled]="aEnviar() || !formValido()"
         aria-describedby="em-falta"
       >
-        {{ aEnviar() ? 'A criar…' : 'Criar' }}
+        {{ (aEnviar() ? 'reportar.aCriar' : 'reportar.criar') | translate }}
       </ion-button>
       @if (!formValido()) {
-      <p id="em-falta" class="em-falta fmc-muted">Para criar, falta: {{ emFalta() }}.</p>
+      <p id="em-falta" class="em-falta fmc-muted">{{ 'reportar.falta' | translate: { campos: emFalta() } }}</p>
       } @if (auth.utilizador(); as utilizador) {
       <p class="sessao fmc-muted">
-        Sessão iniciada como {{ utilizador.nome }}.
-        <ion-button fill="clear" size="small" (click)="sair()">Sair</ion-button>
+        {{ 'reportar.sessao' | translate: { nome: utilizador.nome } }}
+        <ion-button fill="clear" size="small" (click)="sair()">{{ 'reportar.sair' | translate }}</ion-button>
       </p>
       }
     </form>

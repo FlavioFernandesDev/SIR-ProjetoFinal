@@ -1,6 +1,5 @@
+import type { Traduzir } from '../core/idioma.service';
 import type { Local } from '../core/modelos';
-
-const tempoRelativo = new Intl.RelativeTimeFormat('pt-PT', { numeric: 'auto' });
 
 const UNIDADES: [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 365 * 24 * 3600],
@@ -11,21 +10,22 @@ const UNIDADES: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ];
 
-/** "há 2 dias", "há 3 horas", "agora". */
-export function haQuantoTempo(data: string | Date, agora: Date = new Date()): string {
+/** "há 2 dias", "há 3 horas", "agora", no idioma indicado (ex.: 'pt-PT'). */
+export function haQuantoTempo(data: string | Date, locale: string, agora: Date = new Date()): string {
+  const tempoRelativo = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const segundos = Math.round((new Date(data).getTime() - agora.getTime()) / 1000);
   for (const [unidade, duracao] of UNIDADES) {
     if (Math.abs(segundos) >= duracao) {
       return tempoRelativo.format(Math.round(segundos / duracao), unidade);
     }
   }
-  return 'agora';
+  return tempoRelativo.format(0, 'second');
 }
 
 /** "Bloco A, Piso 2, A.2.1" (o piso 0 é o "R/C"). */
-export function textoLocal(local: Local): string {
-  const piso = local.piso === 0 ? 'R/C' : `Piso ${local.piso}`;
-  return [`Bloco ${local.bloco}`, piso, local.sala].filter(Boolean).join(', ');
+export function textoLocal(local: Local, t: Traduzir): string {
+  const piso = local.piso === 0 ? t('local.rc') : t('local.piso', { piso: local.piso });
+  return [t('local.bloco', { bloco: local.bloco }), piso, local.sala].filter(Boolean).join(', ');
 }
 
 /**

@@ -17,12 +17,12 @@
 >
   <ng-template>
     <ion-content>
-      <ion-list lines="full" aria-label="Notificações">
+      <ion-list lines="full" [attr.aria-label]="'notificacoes.titulo' | translate">
         <ion-list-header>
-          <ion-label>Notificações</ion-label>
+          <ion-label>{{ 'notificacoes.titulo' | translate }}</ion-label>
           @if (notificacoes.naoLidas() > 0) {
             <ion-button fill="clear" size="small" (click)="notificacoes.marcarTodasLidas()">
-              Marcar como lidas
+              {{ 'notificacoes.marcarLidas' | translate }}
             </ion-button>
           }
         </ion-list-header>
@@ -39,18 +39,18 @@
               <h3>{{ n.titulo }}</h3>
               <p>{{ n.texto }}</p>
               <ion-note>
-                <time [attr.datetime]="n.data">{{ haQuantoTempo(n.data) }}</time>
+                <time [attr.datetime]="n.data">{{ haQuantoTempo(n.data, idioma.locale()) }}</time>
               </ion-note>
             </ion-label>
             @if (!n.lida) {
-              <ion-badge slot="end" color="tertiary">Nova</ion-badge>
+              <ion-badge slot="end" color="tertiary">{{ 'notificacoes.nova' | translate }}</ion-badge>
             }
           </ion-item>
         } @empty {
           <div class="fmc-empty vazio">
             <ng-icon name="lucideBellOff" size="28" aria-hidden="true" />
-            <p class="vazio-titulo">Sem notificações</p>
-            <p>Quando uma avaria que reportaste ou em que votaste mudar de estado, avisamos-te aqui.</p>
+            <p class="vazio-titulo">{{ 'notificacoes.vazio' | translate }}</p>
+            <p>{{ 'notificacoes.vazioTexto' | translate }}</p>
           </div>
         }
       </ion-list>

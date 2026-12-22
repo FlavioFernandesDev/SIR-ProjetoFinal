@@ -2,7 +2,13 @@
 <ion-header class="sem-barra">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button class="voltar" fill="clear" shape="round" aria-label="Voltar" (click)="voltar()">
+      <ion-button
+        class="voltar"
+        fill="clear"
+        shape="round"
+        [attr.aria-label]="'comum.voltar' | translate"
+        (click)="voltar()"
+      >
         <ng-icon name="lucideArrowLeft" size="24" aria-hidden="true" />
       </ion-button>
     </ion-buttons>
@@ -14,19 +20,19 @@
     <header class="topo">
       <app-marca />
       <!-- Título só para leitores de ecrã; no ecrã o switch já diz se é entrar ou criar conta. -->
-      <h1 class="fmc-sr-only">{{ modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}</h1>
+      <h1 class="fmc-sr-only">{{ (modo() === 'entrar' ? 'comum.entrar' : 'comum.criarConta') | translate }}</h1>
     </header>
 
     <ion-segment [value]="modo()" (ionChange)="mudarModo($event.detail.value)">
       <ion-segment-button value="entrar" contentId="login-entrar">
-        <ion-label>Entrar</ion-label>
+        <ion-label>{{ 'comum.entrar' | translate }}</ion-label>
       </ion-segment-button>
       <ion-segment-button value="registo" contentId="login-registo">
-        <ion-label>Criar conta</ion-label>
+        <ion-label>{{ 'comum.criarConta' | translate }}</ion-label>
       </ion-segment-button>
     </ion-segment>
 
-    <p class="fmc-muted explicacao">Para criar um reporte ou votar precisas de uma conta.</p>
+    <p class="fmc-muted explicacao">{{ 'login.explicacao' | translate }}</p>
 
     <!-- Um formulário por opção, lado a lado: o Ionic desliza de um para o outro (toque no switch ou arrastar).
          Os dois usam os mesmos dados; o que está fora do ecrã fica inert (sem foco nem leitor de ecrã). -->
@@ -37,35 +43,33 @@
           @if (m === 'registo') {
           <ion-input
             formControlName="nome"
-            label="Nome"
+            [label]="'login.nome' | translate"
             labelPlacement="stacked"
             fill="outline"
             autocomplete="name"
-            errorText="Escreve o teu nome (pelo menos 2 letras)."
+            [errorText]="'login.nomeErro' | translate"
           />
           }
           <ion-input
             formControlName="email"
             type="email"
-            label="Email"
+            [label]="'login.email' | translate"
             labelPlacement="stacked"
             fill="outline"
             autocomplete="email"
             inputmode="email"
-            errorText="Escreve um email válido."
+            [errorText]="'login.emailErro' | translate"
           />
           <ion-input
             formControlName="password"
             type="password"
-            label="Palavra-passe"
+            [label]="'login.password' | translate"
             labelPlacement="stacked"
             fill="outline"
             [autocomplete]="m === 'registo' ? 'new-password' : 'current-password'"
-            [helperText]="m === 'registo' && tocouPassword() ? 'Pelo menos 8 caracteres.' : ''"
+            [helperText]="m === 'registo' && tocouPassword() ? ('login.passwordAjuda' | translate) : ''"
             (ionFocus)="tocouPassword.set(true)"
-            [errorText]="
-        m === 'registo' ? 'A palavra-passe tem de ter pelo menos 8 caracteres.' : 'Escreve a palavra-passe.'
-      "
+            [errorText]="(m === 'registo' ? 'login.passwordCurta' : 'login.passwordErro') | translate"
           >
             <ion-input-password-toggle slot="end" />
           </ion-input>
@@ -73,11 +77,11 @@
           <ion-input
             formControlName="confirmar"
             type="password"
-            label="Confirmar palavra-passe"
+            [label]="'login.confirmar' | translate"
             labelPlacement="stacked"
             fill="outline"
             autocomplete="new-password"
-            errorText="As palavras-passe não são iguais."
+            [errorText]="'login.confirmarErro' | translate"
           >
             <ion-input-password-toggle slot="end" />
           </ion-input>
@@ -86,7 +90,7 @@
           }
 
           <ion-button type="submit" expand="block" size="large" [disabled]="aEnviar()">
-            {{ aEnviar() ? 'Um momento…' : m === 'entrar' ? 'Entrar' : 'Criar conta' }}
+            {{ (aEnviar() ? 'login.umMomento' : m === 'entrar' ? 'comum.entrar' : 'comum.criarConta') | translate }}
           </ion-button>
         </form>
       </ion-segment-content>

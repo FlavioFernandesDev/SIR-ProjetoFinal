@@ -5,16 +5,14 @@ const LADO_MAXIMO = 1920;
 /** Fotos mais pequenas do que isto já vão como estão. */
 const BYTES_SEM_REDUZIR = 1.5 * 1024 * 1024;
 
-/** Valida o tipo da foto escolhida. Devolve a mensagem de erro, ou null se estiver bem. */
+/** Valida o tipo da foto escolhida. Devolve a chave da mensagem de erro (ver src/app/i18n), ou null se estiver bem. */
 export function erroTipoFoto(ficheiro: File): string | null {
-  return (LIMITES.fotoTipos as readonly string[]).includes(ficheiro.type)
-    ? null
-    : 'A foto tem de ser JPG, PNG ou WebP.';
+  return (LIMITES.fotoTipos as readonly string[]).includes(ficheiro.type) ? null : 'reportar.fotoTipo';
 }
 
-/** Valida o tamanho (depois de reduzida). Devolve a mensagem de erro, ou null. */
+/** Valida o tamanho (depois de reduzida). Devolve a chave da mensagem de erro, ou null. */
 export function erroTamanhoFoto(ficheiro: File): string | null {
-  return ficheiro.size > LIMITES.fotoBytes ? 'A foto não pode ter mais de 5 MB.' : null;
+  return ficheiro.size > LIMITES.fotoBytes ? 'reportar.fotoTamanho' : null;
 }
 
 /**

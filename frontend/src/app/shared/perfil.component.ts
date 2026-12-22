@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonAvatar, IonButton, IonIcon, NavController } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { personAddOutline } from 'ionicons/icons';
 
@@ -44,7 +45,7 @@ import { AuthService } from '../core/auth.service';
       height: 32px;
     }
   `,
-  imports: [IonAvatar, IonButton, IonIcon],
+  imports: [IonAvatar, IonButton, IonIcon, TranslatePipe],
 })
 export class PerfilComponent {
   protected readonly auth = inject(AuthService);

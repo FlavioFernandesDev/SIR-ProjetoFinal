@@ -1,12 +1,34 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
+import type { Traduzir } from '../core/idioma.service';
+
+/** A API responde sempre em português: mensagens que o utilizador pode ver e a sua tradução. */
+const MENSAGENS_API: Record<string, string> = {
+  'Email ou palavra-passe incorretos': 'erros.credenciais',
+  'Já existe uma conta com este email': 'erros.emailUsado',
+  'Sessão inválida ou expirada': 'erros.sessao',
+  'Tem de iniciar sessão': 'erros.sessao',
+  'O autor já conta como afetado e não pode votar no próprio reporte': 'erros.votoProprio',
+  'Não é possível votar num reporte resolvido': 'erros.votoResolvido',
+  'Reporte não encontrado': 'erros.reporteNaoEncontrado',
+  'A foto tem de ser JPG, PNG ou WebP': 'reportar.fotoTipo',
+  'A foto não pode ter mais de 5 MB': 'reportar.fotoTamanho',
+  'O ficheiro enviado não é uma imagem JPG, PNG ou WebP válida': 'erros.fotoInvalida',
+  'Não foi possível guardar a foto. Tente novamente': 'erros.fotoFalhou',
+  'O envio de fotos não está configurado no servidor': 'erros.fotoIndisponivel',
+  'Erro interno do servidor': 'erros.generico',
+};
+
 /** Mensagem para mostrar ao utilizador a partir de um erro da API ({ "erro": "..." }). */
-export function mensagemDeErro(erro: unknown): string {
+export function mensagemDeErro(erro: unknown, t: Traduzir): string {
   if (erro instanceof HttpErrorResponse) {
-    if (erro.status === 0) return 'Sem ligação ao servidor. Verifica a internet e tenta outra vez.';
+    if (erro.status === 0) return t('erros.semLigacao');
     const mensagem = (erro.error as { erro?: unknown } | null)?.erro;
-    if (typeof mensagem === 'string' && mensagem) return mensagem;
-    if (erro.status === 401) return 'A sessão terminou. Entra outra vez.';
+    if (typeof mensagem === 'string' && mensagem) {
+      const chave = MENSAGENS_API[mensagem];
+      return chave ? t(chave) : mensagem;
+    }
+    if (erro.status === 401) return t('erros.sessao');
   }
-  return 'Algo correu mal. Tenta outra vez.';
+  return t('erros.generico');
 }
