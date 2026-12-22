@@ -20,6 +20,7 @@ describe('PalavraPassePage', () => {
   let fixture: ComponentFixture<PalavraPassePage>;
   let pagina: Privados;
   let http: HttpTestingController;
+  const toast = vi.fn();
   let voltar: ReturnType<typeof vi.spyOn>;
 
   const pedido = () => http.expectOne((p) => p.method === 'PATCH' && p.url.endsWith('/auth/me'));
@@ -31,7 +32,10 @@ describe('PalavraPassePage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: ToastController, useValue: { create: () => ({ present: () => undefined }) } },
+        {
+          provide: ToastController,
+          useValue: { create: (o: { message: string }) => ({ present: () => toast(o.message) }) },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -65,6 +69,7 @@ describe('PalavraPassePage', () => {
     req.flush({ utilizador });
     await envio;
     expect(voltar).toHaveBeenCalledWith('/tabs/definicoes');
+    expect(toast).toHaveBeenCalledWith('Palavra-passe alterada com sucesso.');
   });
 
   it('com a atual errada mostra o erro e fica na página', async () => {

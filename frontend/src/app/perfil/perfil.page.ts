@@ -198,6 +198,7 @@ export class PerfilPage {
     if (!passwordAtual) return;
 
     const { t } = this.idioma;
+    let mudou = false;
     const alerta = await this.alertas.create({
       header: t('perfil.mudarNome'),
       inputs: [
@@ -222,7 +223,7 @@ export class PerfilPage {
             if (nome === this.auth.utilizador()?.nome) return true;
             return this.tentar(alerta, async () => {
               await this.auth.atualizar({ nome, passwordAtual });
-              await this.mostrarToast(t('perfil.atualizado'));
+              mudou = true;
             });
           },
         },
@@ -230,6 +231,9 @@ export class PerfilPage {
     });
     await alerta.present();
     alerta.querySelector('input')?.focus();
+    // Só depois de o alerta fechar, para o aviso se ver bem.
+    await alerta.onDidDismiss();
+    if (mudou) await this.mostrarToast(t('perfil.nomeAlterado'));
   }
 
   protected async mudarFoto(): Promise<void> {
@@ -272,7 +276,7 @@ export class PerfilPage {
         return;
       }
       await this.auth.atualizar({ passwordAtual, foto });
-      await this.mostrarToast(t('perfil.atualizado'));
+      await this.mostrarToast(t('perfil.fotoAlterada'));
     } catch (erro) {
       await this.mostrarToast(mensagemDeErro(erro, t));
     } finally {

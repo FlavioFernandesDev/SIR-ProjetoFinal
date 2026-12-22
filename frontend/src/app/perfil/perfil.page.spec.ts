@@ -124,9 +124,21 @@ describe('PerfilPage', () => {
     });
     req.flush({ utilizador: { ...utilizador, nome: 'Ana Costa' } });
     await guardar;
+    await esperar();
     fixture.detectChanges();
     expect(el().querySelector('h1')?.textContent).toBe('Olá, Ana Costa');
-    expect(toast).toHaveBeenCalledWith('Perfil atualizado.');
+    expect(toast).toHaveBeenCalledWith('Nome alterado com sucesso.');
+  });
+
+  it('avisa quando a foto muda', async () => {
+    pedido();
+    const envio = pagina().fotoEscolhida({
+      target: { files: [new File(['x'], 'a', { type: 'image/png' })], value: '' },
+    });
+    await esperar();
+    http.expectOne((p) => p.method === 'PATCH').flush({ utilizador });
+    await envio;
+    expect(toast).toHaveBeenCalledWith('Foto alterada com sucesso.');
   });
 
   it('recusa um ficheiro que não é foto', async () => {

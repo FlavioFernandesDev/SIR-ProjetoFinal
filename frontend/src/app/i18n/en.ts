@@ -22,7 +22,8 @@ export const en: Textos = {
     confirmarTexto: 'Enter your password to continue.',
     confirmada: 'Password confirmed',
     escolherFoto: 'Choose photo',
-    atualizado: 'Profile updated.',
+    nomeAlterado: 'Name changed successfully.',
+    fotoAlterada: 'Photo changed successfully.',
     ola: 'Hello, {{nome}}',
     reportadas: 'Issues reported',
     votadas: 'Issues voted for',
@@ -35,7 +36,7 @@ export const en: Textos = {
     atualErro: 'Enter your current password.',
     nova: 'New password',
     confirmar: 'Confirm new password',
-    alterada: 'Password changed.',
+    alterada: 'Password changed successfully.',
   },
   categorias: {
     'Wi-Fi': 'Wi-Fi',

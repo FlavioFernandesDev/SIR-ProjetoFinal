@@ -22,7 +22,8 @@ export const fr: Textos = {
     confirmarTexto: 'Écris ton mot de passe pour continuer.',
     confirmada: 'Mot de passe confirmé',
     escolherFoto: 'Choisir une photo',
-    atualizado: 'Profil mis à jour.',
+    nomeAlterado: 'Nom modifié avec succès.',
+    fotoAlterada: 'Photo modifiée avec succès.',
     ola: 'Bonjour, {{nome}}',
     reportadas: 'Pannes signalées',
     votadas: 'Pannes votées',
@@ -35,7 +36,7 @@ export const fr: Textos = {
     atualErro: 'Écris ton mot de passe actuel.',
     nova: 'Nouveau mot de passe',
     confirmar: 'Confirmer le nouveau mot de passe',
-    alterada: 'Mot de passe modifié.',
+    alterada: 'Mot de passe modifié avec succès.',
   },
   categorias: {
     'Wi-Fi': 'Wi-Fi',

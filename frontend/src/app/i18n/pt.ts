@@ -21,7 +21,8 @@ export const pt = {
     confirmarTexto: 'Escreve a tua palavra-passe para continuar.',
     confirmada: 'Palavra-passe confirmada',
     escolherFoto: 'Escolher foto',
-    atualizado: 'Perfil atualizado.',
+    nomeAlterado: 'Nome alterado com sucesso.',
+    fotoAlterada: 'Foto alterada com sucesso.',
     ola: 'Olá, {{nome}}',
     reportadas: 'Avarias reportadas',
     votadas: 'Avarias votadas',
@@ -34,7 +35,7 @@ export const pt = {
     atualErro: 'Escreve a tua palavra-passe atual.',
     nova: 'Palavra-passe nova',
     confirmar: 'Confirmar palavra-passe nova',
-    alterada: 'Palavra-passe alterada.',
+    alterada: 'Palavra-passe alterada com sucesso.',
   },
   categorias: {
     'Wi-Fi': 'Wi-Fi',
