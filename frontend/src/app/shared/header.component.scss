@@ -2,3 +2,8 @@
 :host {
   display: contents;
 }
+
+/* Espaço para o contador das notificações não tocar no perfil. */
+ion-buttons {
+  gap: var(--fmc-space-2);
+}

@@ -43,22 +43,24 @@
 .popover-notificacoes {
   --width: 340px;
   --max-height: 440px;
+  --margem-direita: 60px; /* 12px da margem + 40px do perfil + 8px de espaço */
 }
 
 /* No telemóvel o painel ocupa a largura toda menos 12px de cada lado: fica centrado e
- * com o canto superior direito logo abaixo do sino (que também está a 12px da margem). */
+ * logo abaixo do cabeçalho. */
 @media (max-width: 599px) {
   .popover-notificacoes {
     --width: calc(100vw - 24px);
+    --margem-direita: 12px;
   }
 }
 
 /* Canto superior direito do painel por baixo do sino: alinhado à direita com o botão
- * (12px da margem) e 4px abaixo dele (o botão acaba a 48px). O Ionic põe o left/top em
+ * (ver --margem-direita) e 4px abaixo dele (o botão acaba a 48px). O Ionic põe o left/top em
  * estilo inline, por isso é preciso !important. */
 .popover-notificacoes::part(content) {
   left: auto !important;
-  right: calc(12px + var(--ion-safe-area-right, 0px));
+  right: calc(var(--margem-direita) + var(--ion-safe-area-right, 0px));
   top: calc(52px + var(--ion-safe-area-top, 0px)) !important;
   transform-origin: right top !important; /* a animação de entrada cresce a partir do sino */
   border-radius: 16px;
