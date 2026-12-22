@@ -148,6 +148,10 @@ module.exports = {
             type: "boolean",
             description: "Só vem com sessão iniciada: se o utilizador já votou (o autor conta sempre como votado)",
           },
+          guardado: {
+            type: "boolean",
+            description: "Só vem com sessão iniciada: se o utilizador tem o reporte nos guardados",
+          },
           historico: {
             type: "array",
             description: "Só vem no detalhe (`GET /api/reportes/{id}`)",
@@ -448,6 +452,16 @@ module.exports = {
         responses: { ...respostaLista, 401: semSessao },
       },
     },
+    "/api/reportes/guardados": {
+      get: {
+        tags: ["Reportes"],
+        summary: "Os reportes que o utilizador guardou",
+        description: "A mesma lista e os mesmos filtros, mas só com os reportes guardados pelo próprio utilizador.",
+        security: seguranca,
+        parameters: parametrosLista,
+        responses: { ...respostaLista, 401: semSessao },
+      },
+    },
     "/api/reportes/{id}": {
       get: {
         tags: ["Reportes"],
@@ -532,6 +546,46 @@ module.exports = {
           403: erro("O autor não pode votar no próprio reporte"),
           404: naoEncontrado,
           409: erro("O reporte está resolvido"),
+        },
+      },
+    },
+    "/api/reportes/{id}/guardar": {
+      put: {
+        tags: ["Reportes"],
+        summary: "Guarda um reporte nos guardados do utilizador",
+        description: "Cada utilizador tem os seus guardados e só ele os vê. Guardar outra vez não muda nada.",
+        security: seguranca,
+        parameters: [parametroId("Id do reporte")],
+        responses: {
+          200: {
+            description: "Reporte guardado",
+            content: {
+              "application/json": {
+                schema: { type: "object", properties: { guardado: { type: "boolean", example: true } } },
+              },
+            },
+          },
+          400: erro("Identificador inválido"),
+          401: semSessao,
+          404: naoEncontrado,
+        },
+      },
+      delete: {
+        tags: ["Reportes"],
+        summary: "Retira um reporte dos guardados do utilizador",
+        security: seguranca,
+        parameters: [parametroId("Id do reporte")],
+        responses: {
+          200: {
+            description: "Reporte retirado dos guardados",
+            content: {
+              "application/json": {
+                schema: { type: "object", properties: { guardado: { type: "boolean", example: false } } },
+              },
+            },
+          },
+          400: erro("Identificador inválido"),
+          401: semSessao,
         },
       },
     },

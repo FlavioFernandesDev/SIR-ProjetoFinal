@@ -1,33 +1,48 @@
-import { Component } from '@angular/core';
-import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { Component, computed, inject } from '@angular/core';
+import { IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBookmark } from '@ng-icons/lucide';
+import { lucideBookmark, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
-/** Definições > Guardados. Por agora só o estado vazio: a API ainda não permite guardar avarias. */
+import { ReporteCardComponent } from '../avarias/reporte-card.component';
+import { ReporteEsqueletoComponent } from '../avarias/reporte-esqueleto.component';
+import { AuthService } from '../core/auth.service';
+import { ReportesService } from '../core/reportes.service';
+
+/** Definições > Guardados: as avarias que quem tem sessão iniciada guardou. */
 @Component({
   selector: 'app-guardados',
-  template: `
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button defaultHref="/tabs/definicoes" text="" [attr.aria-label]="'comum.voltar' | translate" />
-        </ion-buttons>
-        <ion-title>{{ 'definicoes.guardados' | translate }}</ion-title>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content>
-      <div class="fmc-page">
-        <div class="fmc-empty">
-          <ng-icon name="lucideBookmark" size="32" aria-hidden="true" />
-          <h3>{{ 'guardados.vazio' | translate }}</h3>
-          <p>{{ 'guardados.vazioTexto' | translate }}</p>
-        </div>
-      </div>
-    </ion-content>
+  templateUrl: 'guardados.page.html',
+  styles: `
+    .grelha {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: var(--fmc-space-4);
+    }
   `,
-  imports: [IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar, NgIcon, TranslatePipe],
-  viewProviders: [provideIcons({ lucideBookmark })],
+  imports: [
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonTitle,
+    IonToolbar,
+    NgIcon,
+    TranslatePipe,
+    ReporteCardComponent,
+    ReporteEsqueletoComponent,
+  ],
+  viewProviders: [provideIcons({ lucideBookmark, lucideTriangleAlert })],
 })
-export class GuardadosPage {}
+export class GuardadosPage {
+  private readonly servico = inject(ReportesService);
+  protected readonly auth = inject(AuthService);
+  protected readonly lista = this.servico.guardados();
+  /** Ao retirar um dos guardados o cartão sai logo da lista. */
+  protected readonly reportes = computed(() =>
+    this.lista.hasValue() ? this.lista.value().reportes.filter((r) => this.servico.estaGuardado(r)) : [],
+  );
+  /** Cartões a cinzento na primeira carga. */
+  protected readonly esqueletos = [1, 2, 3];
+}

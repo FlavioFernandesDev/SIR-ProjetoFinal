@@ -17,16 +17,18 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideClock, lucideMapPin, lucideTriangleAlert, lucideUsers } from '@ng-icons/lucide';
+import { lucideClock, lucideMapPin, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte, ReporteDetalhe } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
+import { AfetadosComponent } from '../shared/afetados.component';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { mensagemDeErro } from '../shared/erros';
 import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
+import { GuardarComponent } from '../shared/guardar.component';
 
 /** Tudo sobre uma avaria e o botão para votar. Qualquer pessoa a pode ver; para votar é preciso sessão. */
 @Component({
@@ -47,6 +49,8 @@ import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
     IonToolbar,
     NgIcon,
     TranslatePipe,
+    AfetadosComponent,
+    GuardarComponent,
   ],
   viewProviders: [
     provideIcons({
@@ -54,7 +58,6 @@ import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
       lucideClock,
       lucideMapPin,
       lucideTriangleAlert,
-      lucideUsers,
     }),
   ],
 })

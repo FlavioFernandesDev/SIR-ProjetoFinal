@@ -2,21 +2,23 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonCard, IonRouterLink } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideClock, lucideImageOff, lucideMapPin, lucideUsers } from '@ng-icons/lucide';
+import { lucideClock, lucideImageOff, lucideMapPin } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte } from '../core/modelos';
+import { AfetadosComponent } from '../shared/afetados.component';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { fotoParaCartao, haQuantoTempo, textoLocal } from '../shared/formatos';
+import { GuardarComponent } from '../shared/guardar.component';
 
 /** Cartão de uma avaria: foto em cima e os detalhes por baixo. Ao tocar abre a página da avaria. */
 @Component({
   selector: 'app-reporte-card',
   templateUrl: 'reporte-card.component.html',
   styleUrls: ['reporte-card.component.scss'],
-  imports: [RouterLink, IonCard, IonRouterLink, NgIcon, TranslatePipe],
-  viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideClock, lucideImageOff, lucideMapPin, lucideUsers })],
+  imports: [RouterLink, IonCard, IonRouterLink, NgIcon, TranslatePipe, AfetadosComponent, GuardarComponent],
+  viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideClock, lucideImageOff, lucideMapPin })],
 })
 export class ReporteCardComponent {
   private readonly idioma = inject(IdiomaService);
@@ -32,5 +34,4 @@ export class ReporteCardComponent {
   protected readonly iconeCategoria = computed(() => ICONE_CATEGORIA[this.reporte().categoria]);
   protected readonly local = computed(() => textoLocal(this.reporte().local, this.idioma.t));
   protected readonly quando = computed(() => haQuantoTempo(this.reporte().createdAt, this.idioma.locale()));
-  protected readonly afetados = computed(() => this.idioma.plural('afetados', this.reporte().totalVotos));
 }

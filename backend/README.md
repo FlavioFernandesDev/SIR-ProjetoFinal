@@ -54,10 +54,12 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 |---|---|---|---|
 | GET | `/api/reportes` | Público | Lista reportes ordenados por votos (empate: o mais recente primeiro) |
 | GET | `/api/reportes/meus` | Autenticado | Os reportes do utilizador com sessão iniciada (aceita os mesmos filtros) |
+| GET | `/api/reportes/guardados` | Autenticado | Os reportes que o utilizador guardou (aceita os mesmos filtros) |
 | GET | `/api/reportes/semelhantes` | Público | Reportes abertos no mesmo local e categoria (para sugerir votar em vez de duplicar) |
 | GET | `/api/reportes/:id` | Público | Detalhe, com o histórico de estados |
 | POST | `/api/reportes` | Autenticado | Cria um reporte. O autor é o utilizador autenticado, o estado inicial é `Pendente` e começa com 1 voto (o do autor) |
 | POST | `/api/reportes/:id/votos` | Autenticado | "Também me afeta": vota ou, se já votou, retira o voto |
+| PUT / DELETE | `/api/reportes/:id/guardar` | Autenticado | Guarda ou retira o reporte dos guardados do utilizador. Responde `{ guardado }` |
 | PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota opcional. Fica registado no histórico |
 
 Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Pendente|Em Análise|Resolvido`,
@@ -85,6 +87,10 @@ Corpo do `POST` (JSON, sem foto):
 - Quem cria o reporte já conta como afetado: o reporte começa com 1 voto e o autor não pode votar nem retirar esse voto (403).
 - Não se vota em reportes `Resolvido` (409). Se o reporte for reaberto, volta a aceitar votos.
 - A lista de quem votou nunca sai da API. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem `jaVotei: true|false` em cada reporte, para o frontend mostrar o botão no estado certo. Sem sessão (ou com um token expirado) o campo não vem.
+
+### Guardados
+
+Cada utilizador tem a sua lista de guardados e só ele a vê. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem também `guardado: true|false` em cada reporte.
 
 ### Estados (só técnicos)
 

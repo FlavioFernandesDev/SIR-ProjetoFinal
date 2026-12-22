@@ -1,5 +1,5 @@
 import { HttpClient, httpResource, type HttpResourceRef } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, linkedSignal, signal } from '@angular/core';
 import { firstValueFrom, map, type Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
@@ -18,6 +18,12 @@ export class ReportesService {
 
   /** Sobe sempre que se cria um reporte ou se vota: as listas voltam a pedir os dados. */
   private readonly versao = signal(0);
+
+  /** O que se guardou ou retirou desde que se abriu a app: todos os cartões mudam logo, sem voltar a pedir as listas. */
+  private readonly guardadosAgora = linkedSignal<string | undefined, ReadonlyMap<string, boolean>>({
+    source: () => this.auth.utilizador()?.id, // outra conta tem outros guardados
+    computation: () => new Map(),
+  });
 
   /**
    * Lista de reportes que se volta a pedir sozinha quando a categoria muda
@@ -40,6 +46,30 @@ export class ReportesService {
       this.versao();
       return this.auth.utilizador() ? { url: `${this.url}/meus`, params: { limite: LIMITE_LISTA } } : undefined;
     });
+  }
+
+  /** Reportes que quem tem sessão iniciada guardou (sem sessão não faz o pedido). */
+  guardados(): HttpResourceRef<ListaReportes | undefined> {
+    return httpResource<ListaReportes>(() =>
+      this.auth.utilizador() ? { url: `${this.url}/guardados`, params: { limite: LIMITE_LISTA } } : undefined,
+    );
+  }
+
+  estaGuardado(reporte: Reporte): boolean {
+    return this.auth.autenticado() && (this.guardadosAgora().get(reporte.id) ?? reporte.guardado ?? false);
+  }
+
+  /** Guarda ou retira dos guardados. Muda logo no ecrã e, se a API falhar, volta ao que estava. */
+  async guardar(reporte: Reporte, guardado: boolean): Promise<void> {
+    const marcar = (valor: boolean) => this.guardadosAgora.update((mapa) => new Map(mapa).set(reporte.id, valor));
+    const url = `${this.url}/${reporte.id}/guardar`;
+    marcar(guardado);
+    try {
+      await firstValueFrom(guardado ? this.http.put(url, {}) : this.http.delete(url));
+    } catch (erro) {
+      marcar(!guardado);
+      throw erro;
+    }
   }
 
   /** Um reporte com o histórico (volta a pedir ao entrar/sair, por causa do "já votei"). */

@@ -17,6 +17,7 @@
     <span class="fmc-badge estado" [attr.data-estado]="reporte().estado">{{
       'estados.' + reporte().estado | translate
     }}</span>
+    <app-afetados class="afetados" [reporte]="reporte()" />
   </div>
 
   <div class="corpo">
@@ -41,14 +42,6 @@
       </div>
     </dl>
   </div>
-
-  <footer class="rodape">
-    <span class="afetados" [class.ja-votei]="reporte().jaVotei">
-      <ng-icon name="lucideUsers" size="16" aria-hidden="true" />
-      {{ afetados() }}
-    </span>
-    @if (reporte().jaVotei) {
-      <span class="fmc-muted voto">{{ 'cartao.tambemTeAfeta' | translate }}</span>
-    }
-  </footer>
 </ion-card>
+<!-- Fora do cartão, que é um link: um botão lá dentro abria a página da avaria. -->
+<app-guardar class="guardar" [reporte]="reporte()" />

@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   display: block;
   height: 100%;
 }
@@ -58,6 +59,23 @@
   background: linear-gradient(var(--fmc-badge-bg), var(--fmc-badge-bg)), var(--fmc-surface);
 }
 
+.media .afetados {
+  position: absolute;
+  bottom: var(--fmc-space-3);
+  left: var(--fmc-space-3);
+}
+
+/* No canto da foto, sobre a superfície opaca para se ver em qualquer imagem. */
+.guardar {
+  position: absolute;
+  top: var(--fmc-space-2);
+  right: var(--fmc-space-2);
+  z-index: 1;
+  border: 1px solid var(--fmc-border);
+  border-radius: 50%;
+  background: var(--fmc-surface);
+}
+
 /* Detalhes */
 .corpo {
   display: flex;
@@ -113,28 +131,5 @@
     margin: 0;
     color: var(--fmc-gray-600);
     font-size: var(--fmc-text-xs);
-  }
-}
-
-/* Rodapé */
-.rodape {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--fmc-space-2);
-  padding: var(--fmc-space-3) var(--fmc-space-4);
-  border-top: 1px solid var(--fmc-border);
-  font-size: var(--fmc-text-xs);
-}
-
-.afetados {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  color: var(--fmc-text);
-
-  &.ja-votei {
-    color: var(--fmc-analise-fg);
   }
 }

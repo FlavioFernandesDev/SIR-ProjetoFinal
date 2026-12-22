@@ -183,7 +183,11 @@ export const fr: Textos = {
   },
   guardados: {
     vazio: 'Aucune panne enregistrée',
-    vazioTexto: 'Bientôt, tu pourras enregistrer des pannes et les retrouver ici.',
+    vazioTexto: 'Touche le marque-page d’une panne pour l’enregistrer ici.',
+    guardar: 'Enregistrer la panne',
+    erro: 'Impossible de charger tes pannes enregistrées',
+    aCarregar: 'Chargement de tes pannes enregistrées',
+    sessaoTerminouTexto: 'Reconnecte-toi pour voir tes pannes enregistrées.',
   },
   erros: {
     semLigacao: 'Impossible de joindre le serveur. Vérifie ta connexion Internet et réessaie.',

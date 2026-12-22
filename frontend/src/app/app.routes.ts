@@ -30,6 +30,7 @@ export const routes: Routes = [
   },
   {
     path: 'definicoes/guardados',
+    canActivate: [exigirSessao],
     loadComponent: () => import('./definicoes/guardados.page').then((m) => m.GuardadosPage),
   },
   {

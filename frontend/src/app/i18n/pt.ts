@@ -181,7 +181,11 @@ export const pt = {
   },
   guardados: {
     vazio: 'Sem avarias guardadas',
-    vazioTexto: 'Em breve vais poder guardar avarias e encontrá-las aqui.',
+    vazioTexto: 'Toca no marcador de uma avaria para a guardares aqui.',
+    guardar: 'Guardar avaria',
+    erro: 'Não foi possível carregar os teus guardados',
+    aCarregar: 'A carregar os teus guardados',
+    sessaoTerminouTexto: 'Entra outra vez para veres os teus guardados.',
   },
   erros: {
     semLigacao: 'Sem ligação ao servidor. Verifica a internet e tenta outra vez.',

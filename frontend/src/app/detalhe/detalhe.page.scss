@@ -3,6 +3,16 @@ article {
   margin: 0 auto;
 }
 
+.media {
+  position: relative;
+}
+
+.afetados {
+  position: absolute;
+  bottom: var(--fmc-space-3);
+  left: var(--fmc-space-3);
+}
+
 /* Foto inteira, sem cortes (no cartão é cortada a 16:9). */
 .foto {
   display: block;

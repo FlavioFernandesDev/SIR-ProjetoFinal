@@ -34,6 +34,8 @@ const userSchema = new mongoose.Schema(
     // URL da foto de perfil no Cloudinary e o id público dela (para a apagar quando é trocada).
     foto: { type: String, trim: true, maxlength: 500 },
     fotoId: { type: String, trim: true, maxlength: 300 },
+    // Reportes que guardou para ver mais tarde. É privado: só sai como "guardado" nos reportes do próprio.
+    guardados: [{ type: mongoose.Schema.Types.ObjectId, ref: "Reporte" }],
   },
   {
     timestamps: true,
@@ -44,6 +46,7 @@ const userSchema = new mongoose.Schema(
         delete ret.__v;
         delete ret.password;
         delete ret.fotoId;
+        delete ret.guardados;
         return ret;
       },
     },

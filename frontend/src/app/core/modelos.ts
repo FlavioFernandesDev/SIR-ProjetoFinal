@@ -34,6 +34,8 @@ export interface Reporte {
   totalVotos: number;
   /** Só vem quando há sessão iniciada. */
   jaVotei?: boolean;
+  /** Se está nos guardados do utilizador. Só vem quando há sessão iniciada. */
+  guardado?: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -1,4 +1,5 @@
 const Reporte = require("../models/Reporte");
+const User = require("../models/User");
 const ErroApi = require("../utils/ErroApi");
 const cloudinary = require("../config/cloudinary");
 
@@ -30,15 +31,17 @@ function textoOpcional(valor, nome) {
   return valor;
 }
 
-// Com sessão iniciada, cada reporte diz se o utilizador já votou (para o botão "Também me afeta").
+// Com sessão iniciada, cada reporte diz se o utilizador já votou (para o botão "Também me afeta")
+// e se o tem nos guardados.
 // A lista de quem votou nunca sai da API; só se consulta aqui, para o próprio utilizador.
-async function comJaVotei(reportes, utilizador) {
+async function comDadosDoUtilizador(reportes, utilizador) {
   if (!utilizador) return reportes;
   const votados = await Reporte.find({ _id: { $in: reportes.map((r) => r._id) }, votos: utilizador._id }).distinct(
     "_id"
   );
   const ids = new Set(votados.map(String));
-  return reportes.map((r) => ({ ...r.toJSON(), jaVotei: ids.has(r.id) }));
+  const guardados = new Set(utilizador.guardados.map(String));
+  return reportes.map((r) => ({ ...r.toJSON(), jaVotei: ids.has(r.id), guardado: guardados.has(r.id) }));
 }
 
 // A lista pública e "os meus" são iguais; só muda o filtro extra.
@@ -72,7 +75,7 @@ async function listarReportes(req, res, filtroExtra = {}) {
       .limit(limite),
   ]);
 
-  res.json({ total, pagina, limite, reportes: await comJaVotei(reportes, req.utilizador) });
+  res.json({ total, pagina, limite, reportes: await comDadosDoUtilizador(reportes, req.utilizador) });
 }
 
 async function listar(req, res) {
@@ -82,6 +85,25 @@ async function listar(req, res) {
 // Os reportes de quem tem sessão iniciada (ecrã "Os meus").
 async function meus(req, res) {
   return listarReportes(req, res, { autor: req.utilizador.id });
+}
+
+// Os reportes que quem tem sessão iniciada guardou (ecrã "Guardados").
+async function guardados(req, res) {
+  return listarReportes(req, res, { _id: { $in: req.utilizador.guardados } });
+}
+
+// Guardar e retirar podem repetir-se sem efeito: o resultado é sempre o pedido (e nunca há repetidos).
+async function guardar(req, res) {
+  if (!(await Reporte.exists({ _id: req.params.id }))) {
+    throw new ErroApi(404, "Reporte não encontrado");
+  }
+  await User.updateOne({ _id: req.utilizador._id }, { $addToSet: { guardados: req.params.id } });
+  res.json({ guardado: true });
+}
+
+async function retirarGuardado(req, res) {
+  await User.updateOne({ _id: req.utilizador._id }, { $pull: { guardados: req.params.id } });
+  res.json({ guardado: false });
 }
 
 // Detalhe de um reporte: anónimo (sem autor) e, no histórico, só com o nome dos técnicos.
@@ -95,6 +117,7 @@ async function respostaDetalhe(reporte, utilizador) {
   }));
   if (utilizador) {
     dados.jaVotei = reporte.votos.some((id) => id.equals(utilizador._id));
+    dados.guardado = utilizador.guardados.some((id) => id.equals(reporte._id));
   }
   return dados;
 }
@@ -281,7 +304,7 @@ async function semelhantes(req, res) {
     .sort({ totalVotos: -1, createdAt: -1, _id: -1 })
     .limit(MAXIMO_SEMELHANTES);
 
-  res.json({ total: reportes.length, reportes: await comJaVotei(reportes, req.utilizador) });
+  res.json({ total: reportes.length, reportes: await comDadosDoUtilizador(reportes, req.utilizador) });
 }
 
-module.exports = { listar, meus, obter, criar, votar, mudarEstado, semelhantes };
+module.exports = { listar, meus, guardados, guardar, retirarGuardado, obter, criar, votar, mudarEstado, semelhantes };

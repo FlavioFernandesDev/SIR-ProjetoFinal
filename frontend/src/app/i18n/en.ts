@@ -182,7 +182,11 @@ export const en: Textos = {
   },
   guardados: {
     vazio: 'No saved issues',
-    vazioTexto: 'Soon you will be able to save issues and find them here.',
+    vazioTexto: 'Tap the bookmark on an issue to save it here.',
+    guardar: 'Save issue',
+    erro: 'Could not load your saved issues',
+    aCarregar: 'Loading your saved issues',
+    sessaoTerminouTexto: 'Log in again to see your saved issues.',
   },
   erros: {
     semLigacao: 'Cannot reach the server. Check your internet connection and try again.',
