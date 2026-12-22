@@ -17,6 +17,21 @@ export const routes: Routes = [
     canActivate: [exigirSessao],
     loadComponent: () => import('./perfil/perfil.page').then((m) => m.PerfilPage),
   },
+  // As páginas abertas a partir das Definições também ocupam o ecrã todo, sem a barra das tabs.
+  {
+    path: 'definicoes/meus-reportes',
+    canActivate: [exigirSessao],
+    loadComponent: () => import('./definicoes/meus-reportes.page').then((m) => m.MeusReportesPage),
+  },
+  {
+    path: 'definicoes/palavra-passe',
+    canActivate: [exigirSessao],
+    loadComponent: () => import('./definicoes/palavra-passe.page').then((m) => m.PalavraPassePage),
+  },
+  {
+    path: 'definicoes/guardados',
+    loadComponent: () => import('./definicoes/guardados.page').then((m) => m.GuardadosPage),
+  },
   {
     path: '',
     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),

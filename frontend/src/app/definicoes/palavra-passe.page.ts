@@ -93,7 +93,7 @@ export class PalavraPassePage {
       this.erro.set(mensagemDeErro(erro, this.idioma.t));
       // Sessão expirada (o interceptor já a terminou): entrar outra vez e voltar aqui.
       if (erro instanceof HttpErrorResponse && erro.status === 401) {
-        void this.nav.navigateForward('/login', { queryParams: { voltar: '/tabs/definicoes/palavra-passe' } });
+        void this.nav.navigateForward('/login', { queryParams: { voltar: '/definicoes/palavra-passe' } });
       }
     } finally {
       this.aGuardar.set(false);

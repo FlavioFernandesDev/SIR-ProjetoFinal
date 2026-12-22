@@ -35,16 +35,16 @@
         </ion-select>
       </ion-item>
       @if (auth.autenticado()) {
-      <ion-item button [detail]="true" routerLink="/tabs/definicoes/palavra-passe">
+      <ion-item button [detail]="true" routerLink="/definicoes/palavra-passe">
         <ng-icon slot="start" name="lucideKeyRound" size="20" aria-hidden="true" />
         <ion-label>{{ 'definicoes.mudarPassword' | translate }}</ion-label>
       </ion-item>
       }
-      <ion-item button [detail]="true" routerLink="/tabs/definicoes/meus-reportes">
+      <ion-item button [detail]="true" routerLink="/definicoes/meus-reportes">
         <ng-icon slot="start" name="lucideClipboardList" size="20" aria-hidden="true" />
         <ion-label>{{ 'definicoes.meusReportes' | translate }}</ion-label>
       </ion-item>
-      <ion-item button [detail]="true" lines="none" routerLink="/tabs/definicoes/guardados">
+      <ion-item button [detail]="true" lines="none" routerLink="/definicoes/guardados">
         <ng-icon slot="start" name="lucideBookmark" size="20" aria-hidden="true" />
         <ion-label>{{ 'definicoes.guardados' | translate }}</ion-label>
       </ion-item>
