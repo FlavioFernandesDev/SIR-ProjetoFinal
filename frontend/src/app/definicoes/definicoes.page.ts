@@ -17,8 +17,9 @@ import { HeaderComponent } from '../shared/header.component';
       color: var(--fmc-text-muted);
     }
 
-    /* Mesmo tamanho de letra das outras linhas. */
+    /* Sem fundo próprio, que tapava a onda ao tocar na linha (via-se uma caixa escura), e com o tamanho de letra das outras linhas. */
     ion-select {
+      --background: transparent;
       font-size: var(--fmc-text-sm);
     }
   `,
