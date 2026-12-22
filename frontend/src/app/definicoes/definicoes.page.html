@@ -34,6 +34,12 @@
           }
         </ion-select>
       </ion-item>
+      @if (auth.autenticado()) {
+      <ion-item button [detail]="true" routerLink="/tabs/definicoes/palavra-passe">
+        <ng-icon slot="start" name="lucideKeyRound" size="20" aria-hidden="true" />
+        <ion-label>{{ 'definicoes.mudarPassword' | translate }}</ion-label>
+      </ion-item>
+      }
       <ion-item button [detail]="true" routerLink="/tabs/definicoes/meus-reportes">
         <ng-icon slot="start" name="lucideClipboardList" size="20" aria-hidden="true" />
         <ion-label>{{ 'definicoes.meusReportes' | translate }}</ion-label>

@@ -30,8 +30,8 @@ export interface DadosPerfil {
 export interface AlteracoesPerfil {
   nome?: string;
   password?: string;
-  /** Obrigatória para mudar a palavra-passe. */
-  passwordAtual?: string;
+  /** Obrigatória em todas as alterações. */
+  passwordAtual: string;
   foto?: File;
 }
 
@@ -67,6 +67,11 @@ export class AuthService {
   /** Dados para a página de perfil (sem sessão não faz o pedido). Tem de ser criado num campo de um componente. */
   dadosPerfil(): HttpResourceRef<DadosPerfil | undefined> {
     return httpResource<DadosPerfil>(() => (this.autenticado() ? `${this.url}/me` : undefined));
+  }
+
+  /** Falha (400) se não for a palavra-passe de quem tem sessão iniciada. */
+  async confirmarPassword(password: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${this.url}/me/confirmar`, { password }));
   }
 
   /** Muda o perfil (multipart, por causa da foto) e a sessão guardada, para o cabeçalho mostrar logo o novo. */

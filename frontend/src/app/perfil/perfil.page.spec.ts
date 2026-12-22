@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AlertController, ToastController, type AlertButton, type AlertOptions } from '@ionic/angular';
 
 import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
 
@@ -13,6 +14,33 @@ describe('PerfilPage', () => {
   let fixture: ComponentFixture<PerfilPage>;
   let http: HttpTestingController;
 
+  /** Alertas abertos: `tocar` faz o mesmo que carregar no último botão com estes valores. */
+  let alertas: { opcoes: AlertOptions; message?: unknown; tocar(valores: object): Promise<unknown> }[];
+  const toast = vi.fn();
+
+  function criarAlerta(opcoes: AlertOptions) {
+    let fechar!: () => void;
+    const fechado = new Promise<void>((ok) => (fechar = ok));
+    const alerta = {
+      opcoes,
+      message: opcoes.message as unknown,
+      present: async () => undefined,
+      querySelector: () => null,
+      onDidDismiss: () => fechado,
+      async tocar(valores: object) {
+        const resposta = await (opcoes.buttons!.at(-1) as AlertButton).handler!(valores);
+        if (resposta !== false) fechar();
+        return resposta;
+      },
+    };
+    alertas.push(alerta);
+    return Promise.resolve(alerta);
+  }
+
+  const esperar = () => new Promise((ok) => setTimeout(ok));
+  const pagina = () =>
+    fixture.componentInstance as unknown as { mudarNome(): Promise<void>; fotoEscolhida(e: unknown): Promise<void> };
+
   const el = (): HTMLElement => fixture.nativeElement;
 
   function pedido() {
@@ -21,9 +49,20 @@ describe('PerfilPage', () => {
   }
 
   beforeEach(() => {
+    alertas = [];
+    toast.mockClear();
     localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: AlertController, useValue: { create: criarAlerta } },
+        {
+          provide: ToastController,
+          useValue: { create: (o: { message: string }) => ({ present: () => toast(o.message) }) },
+        },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PerfilPage);
@@ -56,6 +95,44 @@ describe('PerfilPage', () => {
     fixture.detectChanges();
     expect(el().textContent).toContain('Não foi possível carregar o teu perfil');
     expect(el().querySelector('h1')?.textContent).toBe('Olá, Ana');
+  });
+
+  it('mudar o nome pede primeiro a palavra-passe e só avança se estiver certa', async () => {
+    pedido();
+    void pagina().mudarNome();
+    await esperar();
+    const confirmar = () => http.expectOne((p) => p.url.endsWith('/auth/me/confirmar'));
+
+    const errada = alertas[0].tocar({ password: 'errada123' });
+    confirmar().flush({ erro: 'A palavra-passe atual está incorreta' }, { status: 400, statusText: 'x' });
+    expect(await errada).toBe(false);
+    expect(alertas[0].message).toBe('A palavra-passe atual está incorreta.');
+    expect(alertas).toHaveLength(1);
+
+    const certa = alertas[0].tocar({ password: 'certa1234' });
+    confirmar().flush(null, { status: 204, statusText: 'x' });
+    expect(await certa).toBe(true);
+    await esperar();
+    expect(alertas[1].opcoes.header).toBe('Mudar nome');
+    expect(await alertas[1].tocar({ nome: ' A ' })).toBe(false);
+
+    const guardar = alertas[1].tocar({ nome: ' Ana Costa ' });
+    const req = http.expectOne((p) => p.method === 'PATCH');
+    expect(Object.fromEntries((req.request.body as FormData).entries())).toEqual({
+      nome: 'Ana Costa',
+      passwordAtual: 'certa1234',
+    });
+    req.flush({ utilizador: { ...utilizador, nome: 'Ana Costa' } });
+    await guardar;
+    fixture.detectChanges();
+    expect(el().querySelector('h1')?.textContent).toBe('Olá, Ana Costa');
+    expect(toast).toHaveBeenCalledWith('Perfil atualizado.');
+  });
+
+  it('recusa um ficheiro que não é foto', async () => {
+    pedido();
+    await pagina().fotoEscolhida({ target: { files: [new File(['x'], 'a', { type: 'text/plain' })], value: '' } });
+    expect(toast).toHaveBeenCalledWith('A foto tem de ser JPG, PNG ou WebP.');
   });
 
   it('se a sessão acabar esconde os dados', () => {

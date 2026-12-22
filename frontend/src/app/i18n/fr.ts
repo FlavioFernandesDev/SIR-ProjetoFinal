@@ -2,6 +2,10 @@ import type { Textos } from './pt';
 
 export const fr: Textos = {
   comum: {
+    cancelar: 'Annuler',
+    continuar: 'Continuer',
+    guardar: 'Enregistrer',
+    aGuardar: 'Enregistrement…',
     voltar: 'Retour',
     entrar: 'Se connecter',
     criarConta: 'Créer un compte',
@@ -12,7 +16,13 @@ export const fr: Textos = {
   perfil: {
     de: 'Profil de {{nome}}',
     titulo: 'Profil',
-    editar: 'Modifier le profil',
+    mudarNome: 'Changer le nom',
+    mudarFoto: 'Changer la photo',
+    confirmar: 'Confirme ton identité',
+    confirmarTexto: 'Écris ton mot de passe pour continuer.',
+    confirmada: 'Mot de passe confirmé',
+    escolherFoto: 'Choisir une photo',
+    atualizado: 'Profil mis à jour.',
     ola: 'Bonjour, {{nome}}',
     reportadas: 'Pannes signalées',
     votadas: 'Pannes votées',
@@ -20,18 +30,12 @@ export const fr: Textos = {
     erro: 'Impossible de charger ton profil',
     sessaoTerminouTexto: 'Reconnecte-toi pour voir ton profil.',
   },
-  editarPerfil: {
-    fotoAtual: 'Photo de profil',
-    mudarFoto: 'Changer la photo',
-    mudarPassword: 'Changer le mot de passe',
-    passwordOpcional: 'Laisse vide pour garder l’actuel.',
-    passwordAtual: 'Mot de passe actuel',
-    passwordAtualErro: 'Écris ton mot de passe actuel.',
-    passwordNova: 'Nouveau mot de passe',
-    passwordConfirmar: 'Confirmer le nouveau mot de passe',
-    guardar: 'Enregistrer',
-    aGuardar: 'Enregistrement…',
-    guardado: 'Profil mis à jour.',
+  palavraPasse: {
+    atual: 'Mot de passe actuel',
+    atualErro: 'Écris ton mot de passe actuel.',
+    nova: 'Nouveau mot de passe',
+    confirmar: 'Confirmer le nouveau mot de passe',
+    alterada: 'Mot de passe modifié.',
   },
   categorias: {
     'Wi-Fi': 'Wi-Fi',
@@ -160,6 +164,7 @@ export const fr: Textos = {
     tema: 'Thème',
     temas: { sistema: 'Système', claro: 'Clair', escuro: 'Sombre' },
     idioma: 'Langue',
+    mudarPassword: 'Changer le mot de passe',
     meusReportes: 'Mes signalements',
     guardados: 'Enregistrés',
     terminarSessao: 'Se déconnecter',

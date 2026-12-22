@@ -1,6 +1,10 @@
 /** Textos em português. É a referência: o en.ts e o fr.ts têm de ter exatamente as mesmas chaves. */
 export const pt = {
   comum: {
+    cancelar: 'Cancelar',
+    continuar: 'Continuar',
+    guardar: 'Guardar',
+    aGuardar: 'A guardar…',
     voltar: 'Voltar',
     entrar: 'Entrar',
     criarConta: 'Criar conta',
@@ -11,7 +15,13 @@ export const pt = {
   perfil: {
     de: 'Perfil de {{nome}}',
     titulo: 'Perfil',
-    editar: 'Editar perfil',
+    mudarNome: 'Mudar nome',
+    mudarFoto: 'Mudar foto',
+    confirmar: 'Confirma que és tu',
+    confirmarTexto: 'Escreve a tua palavra-passe para continuar.',
+    confirmada: 'Palavra-passe confirmada',
+    escolherFoto: 'Escolher foto',
+    atualizado: 'Perfil atualizado.',
     ola: 'Olá, {{nome}}',
     reportadas: 'Avarias reportadas',
     votadas: 'Avarias votadas',
@@ -19,18 +29,12 @@ export const pt = {
     erro: 'Não foi possível carregar o teu perfil',
     sessaoTerminouTexto: 'Entra outra vez para veres o teu perfil.',
   },
-  editarPerfil: {
-    fotoAtual: 'Foto de perfil',
-    mudarFoto: 'Mudar foto',
-    mudarPassword: 'Mudar palavra-passe',
-    passwordOpcional: 'Deixa em branco para manteres a atual.',
-    passwordAtual: 'Palavra-passe atual',
-    passwordAtualErro: 'Escreve a tua palavra-passe atual.',
-    passwordNova: 'Palavra-passe nova',
-    passwordConfirmar: 'Confirmar palavra-passe nova',
-    guardar: 'Guardar',
-    aGuardar: 'A guardar…',
-    guardado: 'Perfil atualizado.',
+  palavraPasse: {
+    atual: 'Palavra-passe atual',
+    atualErro: 'Escreve a tua palavra-passe atual.',
+    nova: 'Palavra-passe nova',
+    confirmar: 'Confirmar palavra-passe nova',
+    alterada: 'Palavra-passe alterada.',
   },
   categorias: {
     'Wi-Fi': 'Wi-Fi',
@@ -158,6 +162,7 @@ export const pt = {
     tema: 'Tema',
     temas: { sistema: 'Sistema', claro: 'Claro', escuro: 'Escuro' },
     idioma: 'Idioma',
+    mudarPassword: 'Mudar palavra-passe',
     meusReportes: 'Meus reportes',
     guardados: 'Guardados',
     terminarSessao: 'Terminar sessão',

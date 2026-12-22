@@ -46,7 +46,21 @@ async function obterPerfil(req, res) {
   res.json({ utilizador: req.utilizador, estatisticas: { reportadas, votadas } });
 }
 
-// Nome, palavra-passe e foto (ficheiro, em multipart). Ou fica tudo guardado ou não fica nada.
+async function exigirPasswordAtual(utilizador, password) {
+  if (typeof password !== "string" || !(await utilizador.compararPassword(password))) {
+    // 400 e não 401: a sessão continua válida (o frontend termina-a quando recebe 401).
+    throw new ErroApi(400, "A palavra-passe atual está incorreta");
+  }
+}
+
+// Para o frontend confirmar quem é antes de abrir uma alteração do perfil.
+async function confirmarPassword(req, res) {
+  const utilizador = await User.findById(req.utilizador.id).select("+password");
+  await exigirPasswordAtual(utilizador, req.body?.password);
+  res.status(204).end();
+}
+
+// Exige sempre a palavra-passe atual. Nome, palavra-passe e foto (ficheiro, em multipart). Ou fica tudo guardado ou não fica nada.
 async function atualizarPerfil(req, res) {
   const { nome, password, passwordAtual } = req.body || {};
 
@@ -55,15 +69,13 @@ async function atualizarPerfil(req, res) {
   }
 
   const utilizador = await User.findById(req.utilizador.id).select("+password");
+  await exigirPasswordAtual(utilizador, passwordAtual);
 
   if (nome !== undefined) {
     utilizador.nome = lerTexto(nome);
   }
 
   if (password !== undefined) {
-    if (typeof passwordAtual !== "string" || !(await utilizador.compararPassword(passwordAtual))) {
-      throw new ErroApi(400, "A palavra-passe atual está incorreta");
-    }
     utilizador.password = typeof password === "string" ? password : undefined;
   }
 
@@ -98,4 +110,4 @@ async function atualizarPerfil(req, res) {
   res.json({ utilizador });
 }
 
-module.exports = { registo, login, obterPerfil, atualizarPerfil };
+module.exports = { registo, login, obterPerfil, confirmarPassword, atualizarPerfil };

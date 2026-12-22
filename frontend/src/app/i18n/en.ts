@@ -2,6 +2,10 @@ import type { Textos } from './pt';
 
 export const en: Textos = {
   comum: {
+    cancelar: 'Cancel',
+    continuar: 'Continue',
+    guardar: 'Save',
+    aGuardar: 'Saving…',
     voltar: 'Back',
     entrar: 'Log in',
     criarConta: 'Sign up',
@@ -12,7 +16,13 @@ export const en: Textos = {
   perfil: {
     de: "{{nome}}'s profile",
     titulo: 'Profile',
-    editar: 'Edit profile',
+    mudarNome: 'Change name',
+    mudarFoto: 'Change photo',
+    confirmar: 'Confirm it is you',
+    confirmarTexto: 'Enter your password to continue.',
+    confirmada: 'Password confirmed',
+    escolherFoto: 'Choose photo',
+    atualizado: 'Profile updated.',
     ola: 'Hello, {{nome}}',
     reportadas: 'Issues reported',
     votadas: 'Issues voted for',
@@ -20,18 +30,12 @@ export const en: Textos = {
     erro: 'Could not load your profile',
     sessaoTerminouTexto: 'Log in again to see your profile.',
   },
-  editarPerfil: {
-    fotoAtual: 'Profile photo',
-    mudarFoto: 'Change photo',
-    mudarPassword: 'Change password',
-    passwordOpcional: 'Leave blank to keep your current one.',
-    passwordAtual: 'Current password',
-    passwordAtualErro: 'Enter your current password.',
-    passwordNova: 'New password',
-    passwordConfirmar: 'Confirm new password',
-    guardar: 'Save',
-    aGuardar: 'Saving…',
-    guardado: 'Profile updated.',
+  palavraPasse: {
+    atual: 'Current password',
+    atualErro: 'Enter your current password.',
+    nova: 'New password',
+    confirmar: 'Confirm new password',
+    alterada: 'Password changed.',
   },
   categorias: {
     'Wi-Fi': 'Wi-Fi',
@@ -159,6 +163,7 @@ export const en: Textos = {
     tema: 'Theme',
     temas: { sistema: 'System', claro: 'Light', escuro: 'Dark' },
     idioma: 'Language',
+    mudarPassword: 'Change password',
     meusReportes: 'My reports',
     guardados: 'Saved',
     terminarSessao: 'Log out',

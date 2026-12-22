@@ -272,7 +272,7 @@ module.exports = {
       patch: {
         tags: ["Autenticação"],
         summary: "Altera o nome, a palavra-passe e/ou a foto",
-        description: "Para mudar a palavra-passe é obrigatório enviar `passwordAtual`. A foto só entra em multipart.",
+        description: "É sempre obrigatório enviar `passwordAtual`. A foto só entra em multipart.",
         security: seguranca,
         requestBody: {
           required: true,
@@ -309,6 +309,26 @@ module.exports = {
               },
             },
           },
+          400: dadosInvalidos,
+          401: semSessao,
+        },
+      },
+    },
+    "/api/auth/me/confirmar": {
+      post: {
+        tags: ["Autenticação"],
+        summary: "Confirma a palavra-passe do utilizador autenticado",
+        security: seguranca,
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { type: "object", required: ["password"], properties: { password: { type: "string" } } },
+            },
+          },
+        },
+        responses: {
+          204: { description: "Palavra-passe certa" },
           400: dadosInvalidos,
           401: semSessao,
         },

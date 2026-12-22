@@ -29,6 +29,11 @@ export const routes: Routes = [
         loadComponent: () => import('../definicoes/meus-reportes.page').then((m) => m.MeusReportesPage),
       },
       {
+        path: 'definicoes/palavra-passe',
+        canActivate: [exigirSessao],
+        loadComponent: () => import('../definicoes/palavra-passe.page').then((m) => m.PalavraPassePage),
+      },
+      {
         path: 'definicoes/guardados',
         loadComponent: () => import('../definicoes/guardados.page').then((m) => m.GuardadosPage),
       },

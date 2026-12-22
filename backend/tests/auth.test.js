@@ -151,6 +151,28 @@ describe("/api/auth/me", () => {
   });
 });
 
+describe("palavra-passe atual em /api/auth/me", () => {
+  it("sem ela não se muda o nome", async () => {
+    const { body } = await registar();
+    const auth = `Bearer ${body.token}`;
+    const res = await request(app).patch("/api/auth/me").set("Authorization", auth).send({ nome: "Outro" });
+    assert.equal(res.status, 400);
+    const eu = await request(app).get("/api/auth/me").set("Authorization", auth);
+    assert.equal(eu.body.utilizador.nome, body.utilizador.nome);
+  });
+
+  it("confirmar responde 204 se estiver certa, 400 se não, e exige sessão", async () => {
+    const { body } = await registar();
+    const confirmar = (corpo) =>
+      request(app).post("/api/auth/me/confirmar").set("Authorization", `Bearer ${body.token}`).send(corpo);
+    assert.equal((await confirmar({ password: "segura123" })).status, 204);
+    assert.equal((await confirmar({ password: "errada123" })).status, 400);
+    assert.equal((await confirmar({ password: { $ne: "" } })).status, 400);
+    assert.equal((await confirmar({})).status, 400);
+    assert.equal((await request(app).post("/api/auth/me/confirmar").send({ password: "segura123" })).status, 401);
+  });
+});
+
 describe("/api/utilizadores", () => {
   it("só é acessível a técnicos", async () => {
     const { body } = await registar();

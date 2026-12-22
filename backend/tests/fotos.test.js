@@ -260,7 +260,7 @@ describe("config do Cloudinary", () => {
 describe("PATCH /api/auth/me com foto de perfil", () => {
   const NOVA = { url: "https://res.cloudinary.com/teste/image/upload/v1/fixmycampus/perfis/b.png", publicId: "fixmycampus/perfis/b" };
   const mudar = () => request(app).patch("/api/auth/me").set("Authorization", `Bearer ${token}`);
-  const comFoto = (req) => req.attach("foto", PNG, { filename: "eu.png", contentType: "image/png" });
+  const comFoto = (req, atual = "segura123") => req.field("passwordAtual", atual).attach("foto", PNG, { filename: "eu.png", contentType: "image/png" });
 
   it("guarda o nome e a foto, na pasta dos perfis, e não mostra o id interno", async () => {
     const enviarFoto = mock.method(cloudinary, "enviarFoto", async () => FOTO_FALSA);
@@ -288,7 +288,8 @@ describe("PATCH /api/auth/me com foto de perfil", () => {
   it("com a palavra-passe atual errada ou um nome inválido não envia a foto nem muda nada", async () => {
     const enviarFoto = mock.method(cloudinary, "enviarFoto", async () => FOTO_FALSA);
     const errada = await comFoto(
-      mudar().field("nome", "Outro").field("password", "nova12345").field("passwordAtual", "errada123")
+      mudar().field("nome", "Outro"),
+      "errada123"
     );
     assert.equal(errada.status, 400);
     assert.equal((await comFoto(mudar().field("nome", "A"))).status, 400);
@@ -309,7 +310,7 @@ describe("PATCH /api/auth/me com foto de perfil", () => {
   });
 
   it("ignora um campo foto em JSON", async () => {
-    const res = await mudar().send({ nome: "Ana Nova", foto: "https://exemplo.pt/x.png" });
+    const res = await mudar().send({ nome: "Ana Nova", passwordAtual: "segura123", foto: "https://exemplo.pt/x.png" });
     assert.equal(res.status, 200);
     assert.equal(res.body.utilizador.foto, undefined);
   });

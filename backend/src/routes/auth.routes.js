@@ -8,6 +8,7 @@ const router = Router();
 router.post("/registo", auth.registo);
 router.post("/login", auth.login);
 router.get("/me", autenticar, auth.obterPerfil);
+router.post("/me/confirmar", autenticar, auth.confirmarPassword);
 router.patch("/me", autenticar, receberFoto, auth.atualizarPerfil);
 
 module.exports = router;

@@ -48,12 +48,14 @@ describe('DefinicoesPage', () => {
     fixture.detectChanges();
     const botao: HTMLElement = fixture.nativeElement.querySelector('ion-list.sessao ion-item');
     expect(botao.textContent).toContain('Terminar sessão');
+    expect(fixture.nativeElement.textContent).toContain('Mudar palavra-passe');
 
     botao.click();
     fixture.detectChanges();
     expect(TestBed.inject(AuthService).autenticado()).toBe(false);
     expect(localStorage.getItem(CHAVE_SESSAO)).toBeNull();
     expect(fixture.nativeElement.querySelector('.sessao')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Mudar palavra-passe');
   });
 
   it('escolher um idioma traduz logo a página', () => {

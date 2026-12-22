@@ -4,18 +4,6 @@
       <ion-back-button defaultHref="/tabs/avarias" text="" [attr.aria-label]="'comum.voltar' | translate" />
     </ion-buttons>
     <ion-title>{{ 'perfil.titulo' | translate }}</ion-title>
-    @if (auth.autenticado()) {
-    <ion-buttons slot="end">
-      <ion-button
-        class="editar"
-        routerLink="/perfil/editar"
-        shape="round"
-        [attr.aria-label]="'perfil.editar' | translate"
-      >
-        <ng-icon name="lucidePencil" size="20" aria-hidden="true" />
-      </ion-button>
-    </ion-buttons>
-    }
   </ion-toolbar>
 </ion-header>
 
@@ -23,8 +11,27 @@
   <div class="fmc-page">
     @if (auth.utilizador(); as utilizador) {
     <header class="identidade">
-      <app-avatar [foto]="utilizador.foto" [alt]="'perfil.de' | translate: { nome: utilizador.nome }" />
-      <h1>{{ 'perfil.ola' | translate: { nome: utilizador.nome } }}</h1>
+      <div class="foto">
+        <ion-button
+          fill="clear"
+          shape="round"
+          [disabled]="aEnviarFoto()"
+          [attr.aria-label]="'perfil.mudarFoto' | translate"
+          (click)="mudarFoto()"
+        >
+          <app-avatar [foto]="utilizador.foto" />
+        </ion-button>
+        <span class="camara" aria-hidden="true">
+          @if (aEnviarFoto()) { <ion-spinner /> } @else { <ng-icon name="lucideCamera" size="16" /> }
+        </span>
+      </div>
+      <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />
+      <div class="nome">
+        <h1>{{ 'perfil.ola' | translate: { nome: utilizador.nome } }}</h1>
+        <ion-button fill="clear" shape="round" [attr.aria-label]="'perfil.mudarNome' | translate" (click)="mudarNome()">
+          <ng-icon name="lucidePencil" size="16" aria-hidden="true" />
+        </ion-button>
+      </div>
       <p class="fmc-muted">{{ utilizador.email }}</p>
     </header>
 

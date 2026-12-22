@@ -2,7 +2,14 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonItem, IonLabel, IonList, IonRouterLink, IonSelect, IonSelectOption } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBookmark, lucideClipboardList, lucideLanguages, lucideLogOut, lucidePalette } from '@ng-icons/lucide';
+import {
+  lucideBookmark,
+  lucideClipboardList,
+  lucideKeyRound,
+  lucideLanguages,
+  lucideLogOut,
+  lucidePalette,
+} from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
@@ -52,7 +59,9 @@ import { HeaderComponent } from '../shared/header.component';
     TranslatePipe,
     HeaderComponent,
   ],
-  viewProviders: [provideIcons({ lucideBookmark, lucideClipboardList, lucideLanguages, lucideLogOut, lucidePalette })],
+  viewProviders: [
+    provideIcons({ lucideBookmark, lucideClipboardList, lucideKeyRound, lucideLanguages, lucideLogOut, lucidePalette }),
+  ],
 })
 export class DefinicoesPage {
   private readonly temaService = inject(TemaService);
