@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import {
   IonButton,
@@ -26,12 +26,9 @@ import { AuthService } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
 import { mensagemDeErro } from '../shared/erros';
 import { MarcaComponent } from '../shared/marca.component';
+import { igualAPassword } from '../shared/validadores';
 
 type Modo = 'entrar' | 'registo';
-
-/** O campo tem de ser igual ao campo "password" do mesmo formulário. */
-const igualAPassword: ValidatorFn = (controlo) =>
-  controlo.value === controlo.parent?.get('password')?.value ? null : { diferente: true };
 
 /**
  * Página /login: entrar ou criar conta. Chega-se aqui ao abrir uma página que exige sessão

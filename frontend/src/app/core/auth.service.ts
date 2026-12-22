@@ -9,6 +9,8 @@ export interface Utilizador {
   nome: string;
   email: string;
   perfil: 'membro' | 'tecnico';
+  /** URL da foto de perfil no Cloudinary (só vem se existir). */
+  foto?: string;
 }
 
 /** Resposta de POST /api/auth/login e /api/auth/registo. */
@@ -22,6 +24,15 @@ export interface DadosPerfil {
   utilizador: Utilizador & { createdAt: string };
   /** `votadas` não conta os reportes do próprio. */
   estatisticas: { reportadas: number; votadas: number };
+}
+
+/** O que se pode mudar no perfil; o que não vier fica como está. */
+export interface AlteracoesPerfil {
+  nome?: string;
+  password?: string;
+  /** Obrigatória para mudar a palavra-passe. */
+  passwordAtual?: string;
+  foto?: File;
 }
 
 export const CHAVE_SESSAO = 'fmc-sessao';
@@ -55,7 +66,18 @@ export class AuthService {
 
   /** Dados para a página de perfil (sem sessão não faz o pedido). Tem de ser criado num campo de um componente. */
   dadosPerfil(): HttpResourceRef<DadosPerfil | undefined> {
-    return httpResource<DadosPerfil>(() => (this.utilizador() ? `${this.url}/me` : undefined));
+    return httpResource<DadosPerfil>(() => (this.autenticado() ? `${this.url}/me` : undefined));
+  }
+
+  /** Muda o perfil (multipart, por causa da foto) e a sessão guardada, para o cabeçalho mostrar logo o novo. */
+  async atualizar(alteracoes: AlteracoesPerfil): Promise<void> {
+    const corpo = new FormData();
+    for (const [campo, valor] of Object.entries(alteracoes)) {
+      if (valor !== undefined) corpo.append(campo, valor);
+    }
+    const { utilizador } = await firstValueFrom(this.http.patch<{ utilizador: Utilizador }>(`${this.url}/me`, corpo));
+    const token = this.token();
+    if (token) this.guardar({ token, utilizador });
   }
 
   sair(): void {

@@ -97,6 +97,7 @@ module.exports = {
           nome: { type: "string", example: "Ana Costa" },
           email: { type: "string", example: "ana@ipvc.pt" },
           perfil: { type: "string", enum: PERFIS },
+          foto: { type: "string", format: "uri", description: "Foto de perfil (só vem se existir)" },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
         },
@@ -270,8 +271,8 @@ module.exports = {
       },
       patch: {
         tags: ["Autenticação"],
-        summary: "Altera o nome e/ou a palavra-passe",
-        description: "Para mudar a palavra-passe é obrigatório enviar `passwordAtual`.",
+        summary: "Altera o nome, a palavra-passe e/ou a foto",
+        description: "Para mudar a palavra-passe é obrigatório enviar `passwordAtual`. A foto só entra em multipart.",
         security: seguranca,
         requestBody: {
           required: true,
@@ -283,6 +284,17 @@ module.exports = {
                   nome: { type: "string" },
                   password: { type: "string", minLength: 8 },
                   passwordAtual: { type: "string" },
+                },
+              },
+            },
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                properties: {
+                  nome: { type: "string" },
+                  password: { type: "string", minLength: 8 },
+                  passwordAtual: { type: "string" },
+                  foto: { type: "string", format: "binary", description: "JPG, PNG ou WebP até 5 MB" },
                 },
               },
             },

@@ -6,8 +6,12 @@
     <ion-title>{{ 'perfil.titulo' | translate }}</ion-title>
     @if (auth.autenticado()) {
     <ion-buttons slot="end">
-      <!-- Ainda sem ação: falta definir o que se pode editar. -->
-      <ion-button class="editar" shape="round" [attr.aria-label]="'perfil.editar' | translate">
+      <ion-button
+        class="editar"
+        routerLink="/perfil/editar"
+        shape="round"
+        [attr.aria-label]="'perfil.editar' | translate"
+      >
         <ng-icon name="lucidePencil" size="20" aria-hidden="true" />
       </ion-button>
     </ion-buttons>
@@ -19,10 +23,7 @@
   <div class="fmc-page">
     @if (auth.utilizador(); as utilizador) {
     <header class="identidade">
-      <!-- Imagem provisória, igual à do cabeçalho, até haver fotos de perfil. -->
-      <ion-avatar>
-        <img src="assets/perfil/sem-foto.svg" [alt]="'perfil.de' | translate: { nome: utilizador.nome }" />
-      </ion-avatar>
+      <app-avatar [foto]="utilizador.foto" [alt]="'perfil.de' | translate: { nome: utilizador.nome }" />
       <h1>{{ 'perfil.ola' | translate: { nome: utilizador.nome } }}</h1>
       <p class="fmc-muted">{{ utilizador.email }}</p>
     </header>

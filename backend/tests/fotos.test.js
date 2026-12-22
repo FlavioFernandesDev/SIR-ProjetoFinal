@@ -256,3 +256,61 @@ describe("config do Cloudinary", () => {
     }
   });
 });
+
+describe("PATCH /api/auth/me com foto de perfil", () => {
+  const NOVA = { url: "https://res.cloudinary.com/teste/image/upload/v1/fixmycampus/perfis/b.png", publicId: "fixmycampus/perfis/b" };
+  const mudar = () => request(app).patch("/api/auth/me").set("Authorization", `Bearer ${token}`);
+  const comFoto = (req) => req.attach("foto", PNG, { filename: "eu.png", contentType: "image/png" });
+
+  it("guarda o nome e a foto, na pasta dos perfis, e não mostra o id interno", async () => {
+    const enviarFoto = mock.method(cloudinary, "enviarFoto", async () => FOTO_FALSA);
+    const res = await comFoto(mudar().field("nome", "Ana Nova"));
+    assert.equal(res.status, 200);
+    assert.equal(res.body.utilizador.nome, "Ana Nova");
+    assert.equal(res.body.utilizador.foto, FOTO_FALSA.url);
+    assert.equal(res.body.utilizador.fotoId, undefined);
+    assert.equal(enviarFoto.mock.calls[0].arguments[1], "fixmycampus/perfis");
+  });
+
+  it("ao trocar de foto apaga a anterior", async () => {
+    let foto = FOTO_FALSA;
+    mock.method(cloudinary, "enviarFoto", async () => foto);
+    const apagarFoto = mock.method(cloudinary, "apagarFoto", async () => {});
+    await comFoto(mudar());
+    assert.equal(apagarFoto.mock.callCount(), 0);
+
+    foto = NOVA;
+    const res = await comFoto(mudar());
+    assert.equal(res.body.utilizador.foto, NOVA.url);
+    assert.deepEqual(apagarFoto.mock.calls.map((c) => c.arguments[0]), [FOTO_FALSA.publicId]);
+  });
+
+  it("com a palavra-passe atual errada ou um nome inválido não envia a foto nem muda nada", async () => {
+    const enviarFoto = mock.method(cloudinary, "enviarFoto", async () => FOTO_FALSA);
+    const errada = await comFoto(
+      mudar().field("nome", "Outro").field("password", "nova12345").field("passwordAtual", "errada123")
+    );
+    assert.equal(errada.status, 400);
+    assert.equal((await comFoto(mudar().field("nome", "A"))).status, 400);
+
+    assert.equal(enviarFoto.mock.callCount(), 0);
+    const guardado = await User.findOne({ email: "ana@exemplo.pt" });
+    assert.equal(guardado.nome, "Ana Costa");
+    assert.equal(guardado.foto, undefined);
+  });
+
+  it("se o envio falhar o nome também não muda", async () => {
+    mock.method(console, "error", () => {});
+    mock.method(cloudinary, "enviarFoto", async () => {
+      throw new Error("sem rede");
+    });
+    assert.equal((await comFoto(mudar().field("nome", "Ana Nova"))).status, 502);
+    assert.equal((await User.findOne({ email: "ana@exemplo.pt" })).nome, "Ana Costa");
+  });
+
+  it("ignora um campo foto em JSON", async () => {
+    const res = await mudar().send({ nome: "Ana Nova", foto: "https://exemplo.pt/x.png" });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.utilizador.foto, undefined);
+  });
+});

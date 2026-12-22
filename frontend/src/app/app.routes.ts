@@ -12,6 +12,11 @@ export const routes: Routes = [
     loadComponent: () => import('./detalhe/detalhe.page').then((m) => m.DetalhePage),
   },
   {
+    path: 'perfil/editar',
+    canActivate: [exigirSessao],
+    loadComponent: () => import('./perfil/editar-perfil.page').then((m) => m.EditarPerfilPage),
+  },
+  {
     // Fora das tabs, como o login: abre por cima e a seta volta à tab onde se estava.
     path: 'perfil',
     canActivate: [exigirSessao],

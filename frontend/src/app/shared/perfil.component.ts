@@ -1,15 +1,17 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonAvatar, IonButton, IonIcon, NavController } from '@ionic/angular';
+import { IonButton, IonIcon, NavController } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { personAddOutline } from 'ionicons/icons';
 
 import { AuthService } from '../core/auth.service';
 
+import { AvatarComponent } from './avatar.component';
+
 /**
  * Canto superior direito do app-header: sem sessão é o botão para entrar;
- * com sessão é a foto de perfil (por agora uma imagem provisória), que abre o perfil.
+ * com sessão é a foto de perfil, que abre o perfil.
  */
 @Component({
   selector: 'app-perfil',
@@ -39,13 +41,8 @@ import { AuthService } from '../core/auth.service';
       --ionicon-stroke-width: 40px;
       font-size: 24px;
     }
-
-    ion-avatar {
-      width: 32px;
-      height: 32px;
-    }
   `,
-  imports: [IonAvatar, IonButton, IonIcon, TranslatePipe],
+  imports: [AvatarComponent, IonButton, IonIcon, TranslatePipe],
 })
 export class PerfilComponent {
   protected readonly auth = inject(AuthService);

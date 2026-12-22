@@ -5,6 +5,7 @@ import type { Traduzir } from '../core/idioma.service';
 /** A API responde sempre em português: mensagens que o utilizador pode ver e a sua tradução. */
 const MENSAGENS_API: Record<string, string> = {
   'Email ou palavra-passe incorretos': 'erros.credenciais',
+  'A palavra-passe atual está incorreta': 'erros.passwordAtual',
   'Já existe uma conta com este email': 'erros.emailUsado',
   'Sessão inválida ou expirada': 'erros.sessao',
   'Tem de iniciar sessão': 'erros.sessao',

@@ -1,6 +1,7 @@
 const Reporte = require("../models/Reporte");
 const User = require("../models/User");
 const ErroApi = require("../utils/ErroApi");
+const cloudinary = require("../config/cloudinary");
 const { gerarToken } = require("../utils/token");
 
 function lerTexto(valor) {
@@ -45,10 +46,11 @@ async function obterPerfil(req, res) {
   res.json({ utilizador: req.utilizador, estatisticas: { reportadas, votadas } });
 }
 
+// Nome, palavra-passe e foto (ficheiro, em multipart). Ou fica tudo guardado ou não fica nada.
 async function atualizarPerfil(req, res) {
   const { nome, password, passwordAtual } = req.body || {};
 
-  if (nome === undefined && password === undefined) {
+  if (nome === undefined && password === undefined && !req.file) {
     throw new ErroApi(400, "Não há nada para atualizar");
   }
 
@@ -65,7 +67,34 @@ async function atualizarPerfil(req, res) {
     utilizador.password = typeof password === "string" ? password : undefined;
   }
 
-  await utilizador.save();
+  if (!req.file) {
+    await utilizador.save();
+    return res.json({ utilizador });
+  }
+
+  // Valida antes de enviar a foto, para não deixar imagens sem dono.
+  await utilizador.validate();
+
+  let foto;
+  try {
+    foto = await cloudinary.enviarFoto(req.file.buffer, cloudinary.PASTA_PERFIS);
+  } catch (erro) {
+    if (erro instanceof ErroApi) throw erro;
+    console.error("Falha ao enviar a foto de perfil:", erro.message);
+    throw new ErroApi(502, "Não foi possível guardar a foto. Tente novamente");
+  }
+
+  const fotoAnterior = utilizador.fotoId;
+  utilizador.foto = foto.url;
+  utilizador.fotoId = foto.publicId;
+  try {
+    await utilizador.save();
+  } catch (erro) {
+    await cloudinary.apagarFoto(foto.publicId);
+    throw erro;
+  }
+  if (fotoAnterior) await cloudinary.apagarFoto(fotoAnterior);
+
   res.json({ utilizador });
 }
 

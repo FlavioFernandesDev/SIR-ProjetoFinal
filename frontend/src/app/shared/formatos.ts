@@ -41,6 +41,11 @@ export function fotoInteira(url: string, largura = 1200): string {
   return transformarFoto(url, `c_limit,w_${largura}`);
 }
 
+/** Foto de perfil: quadrada e centrada na cara, se houver. */
+export function fotoQuadrada(url: string, lado = 256): string {
+  return transformarFoto(url, `c_fill,g_face,w_${lado},h_${lado}`);
+}
+
 function transformarFoto(url: string, transformacao: string): string {
   const marcador = '/image/upload/';
   if (!url.includes('res.cloudinary.com') || !url.includes(marcador)) return url;

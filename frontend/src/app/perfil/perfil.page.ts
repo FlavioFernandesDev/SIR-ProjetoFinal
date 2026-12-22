@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
-  IonAvatar,
   IonBackButton,
   IonButton,
   IonButtons,
@@ -10,6 +10,7 @@ import {
   IonLabel,
   IonList,
   IonNote,
+  IonRouterLink,
   IonSkeletonText,
   IonTitle,
   IonToolbar,
@@ -27,6 +28,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
+import { AvatarComponent } from '../shared/avatar.component';
 
 interface Linha {
   /** Chave do texto em `perfil` (ver src/app/i18n). */
@@ -57,9 +59,8 @@ interface Linha {
       overflow-wrap: anywhere;
     }
 
-    ion-avatar {
-      width: 96px;
-      height: 96px;
+    app-avatar {
+      --tamanho: 96px;
       margin-bottom: var(--fmc-space-3);
     }
 
@@ -88,7 +89,9 @@ interface Linha {
     }
   `,
   imports: [
-    IonAvatar,
+    RouterLink,
+    IonRouterLink,
+    AvatarComponent,
     IonBackButton,
     IonButton,
     IonButtons,

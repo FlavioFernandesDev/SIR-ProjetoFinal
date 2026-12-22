@@ -25,7 +25,7 @@ npm run criar-tecnico -- "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 | `MONGODB_URI` | Ligação ao MongoDB Atlas |
 | `JWT_SECRET` | Chave usada para assinar os tokens |
 | `JWT_EXPIRES_IN` | Validade dos tokens (por omissão `7d`) |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Conta do Cloudinary para as fotos dos reportes (em alternativa, `CLOUDINARY_URL`). Opcionais: sem elas só falha o envio de fotos |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Conta do Cloudinary para as fotos dos reportes e de perfil (em alternativa, `CLOUDINARY_URL`). Opcionais: sem elas só falha o envio de fotos |
 
 ## Estado da API
 
@@ -43,7 +43,7 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 | POST | `/api/auth/registo` | Público | Cria uma conta de membro. Corpo: `nome`, `email`, `password` (mín. 8 caracteres) |
 | POST | `/api/auth/login` | Público | Devolve `{ token, utilizador }`. Corpo: `email`, `password` |
 | GET | `/api/auth/me` | Autenticado | Dados do utilizador autenticado e número de avarias `reportadas` e `votadas` |
-| PATCH | `/api/auth/me` | Autenticado | Altera `nome` e/ou `password` (exige `passwordAtual`) |
+| PATCH | `/api/auth/me` | Autenticado | Altera `nome`, `password` (exige `passwordAtual`) e/ou `foto` (ficheiro, em `multipart/form-data`) |
 | GET | `/api/utilizadores` | Técnico | Lista utilizadores (filtro opcional `?perfil=membro\|tecnico`) |
 | PATCH | `/api/utilizadores/:id/perfil` | Técnico | Altera o perfil de outro utilizador. Corpo: `perfil` |
 

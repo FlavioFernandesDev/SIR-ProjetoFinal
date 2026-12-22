@@ -31,6 +31,9 @@ const userSchema = new mongoose.Schema(
       enum: { values: PERFIS, message: "Perfil inválido" },
       default: "membro",
     },
+    // URL da foto de perfil no Cloudinary e o id público dela (para a apagar quando é trocada).
+    foto: { type: String, trim: true, maxlength: 500 },
+    fotoId: { type: String, trim: true, maxlength: 300 },
   },
   {
     timestamps: true,
@@ -40,6 +43,7 @@ const userSchema = new mongoose.Schema(
         delete ret._id;
         delete ret.__v;
         delete ret.password;
+        delete ret.fotoId;
         return ret;
       },
     },
