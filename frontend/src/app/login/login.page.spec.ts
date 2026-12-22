@@ -113,6 +113,21 @@ describe('LoginPage', () => {
     expect(pagina.form.valid).toBe(true);
   });
 
+  it('a ajuda da palavra-passe só aparece depois de tocar no campo', () => {
+    criar(null);
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    const pagina = fixture.componentInstance as unknown as ReturnType<typeof criar>;
+    const campo = (): HTMLElement & { helperText?: string } =>
+      fixture.nativeElement.querySelector('ion-input[formControlName="password"]');
+    pagina.mudarModo('registo');
+    fixture.detectChanges();
+    expect(campo().helperText).toBe('');
+    campo().dispatchEvent(new CustomEvent('ionFocus'));
+    fixture.detectChanges();
+    expect(campo().helperText).toBe('Pelo menos 8 caracteres.');
+  });
+
   it('a seta volta às avarias', () => {
     const pagina = criar('/tabs/reportar');
     pagina.voltar();

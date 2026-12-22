@@ -56,7 +56,8 @@
         labelPlacement="stacked"
         fill="outline"
         [autocomplete]="modo() === 'registo' ? 'new-password' : 'current-password'"
-        [helperText]="modo() === 'registo' ? 'Pelo menos 8 caracteres.' : ''"
+        [helperText]="modo() === 'registo' && tocouPassword() ? 'Pelo menos 8 caracteres.' : ''"
+        (ionFocus)="tocouPassword.set(true)"
         [errorText]="
         modo() === 'registo' ? 'A palavra-passe tem de ter pelo menos 8 caracteres.' : 'Escreve a palavra-passe.'
       "

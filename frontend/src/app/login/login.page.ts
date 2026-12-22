@@ -106,6 +106,8 @@ export class LoginPage {
   protected readonly modo = signal<Modo>('entrar');
   protected readonly aEnviar = signal(false);
   protected readonly erro = signal<string | null>(null);
+  /** A ajuda "Pelo menos 8 caracteres." só aparece depois de se tocar no campo. */
+  protected readonly tocouPassword = signal(false);
 
   protected readonly form = new FormGroup({
     nome: new FormControl('', { nonNullable: true }),
@@ -130,6 +132,7 @@ export class LoginPage {
     const modo: Modo = valor === 'registo' ? 'registo' : 'entrar';
     this.modo.set(modo);
     this.erro.set(null);
+    this.tocouPassword.set(false);
     // O nome, a confirmação e a palavra-passe com 8 caracteres só se pedem ao criar conta (regras do backend).
     const { nome, password, confirmar } = this.form.controls;
     nome.setValidators(
