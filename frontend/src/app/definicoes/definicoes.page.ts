@@ -1,19 +1,40 @@
 import { Component, inject } from '@angular/core';
-import { IonContent, IonLabel, IonSegment, IonSegmentButton } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
+import { IonContent, IonItem, IonLabel, IonList, IonRouterLink, IonSelect, IonSelectOption } from '@ionic/angular';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideBookmark, lucideClipboardList, lucidePalette } from '@ng-icons/lucide';
 
 import { TemaService } from '../core/tema.service';
 import { HeaderComponent } from '../shared/header.component';
 
-/** Página Definições: escolha do tema da app. */
+/** Página Definições: uma linha por definição (o tema muda-se aqui; as outras abrem uma página). */
 @Component({
   selector: 'app-definicoes',
   templateUrl: 'definicoes.page.html',
   styles: `
-    h2 {
-      font-size: var(--fmc-text-base);
+    ng-icon[slot='start'] {
+      margin-inline-end: var(--fmc-space-3);
+      color: var(--fmc-text-muted);
+    }
+
+    /* Mesmo tamanho de letra das outras linhas. */
+    ion-select {
+      font-size: var(--fmc-text-sm);
     }
   `,
-  imports: [IonContent, IonLabel, IonSegment, IonSegmentButton, HeaderComponent],
+  imports: [
+    RouterLink,
+    IonContent,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonRouterLink,
+    IonSelect,
+    IonSelectOption,
+    NgIcon,
+    HeaderComponent,
+  ],
+  viewProviders: [provideIcons({ lucideBookmark, lucideClipboardList, lucidePalette })],
 })
 export class DefinicoesPage {
   private readonly temaService = inject(TemaService);

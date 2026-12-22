@@ -24,6 +24,15 @@ export const routes: Routes = [
         loadComponent: () => import('../definicoes/definicoes.page').then((m) => m.DefinicoesPage),
       },
       {
+        path: 'definicoes/meus-reportes',
+        canActivate: [exigirSessao],
+        loadComponent: () => import('../definicoes/meus-reportes.page').then((m) => m.MeusReportesPage),
+      },
+      {
+        path: 'definicoes/guardados',
+        loadComponent: () => import('../definicoes/guardados.page').then((m) => m.GuardadosPage),
+      },
+      {
         path: '',
         redirectTo: '/tabs/avarias',
         pathMatch: 'full',

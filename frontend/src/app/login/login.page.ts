@@ -139,7 +139,7 @@ export class LoginPage {
 
   /** Desistir: volta à página de onde se veio (não à que pediu sessão, que não abre sem ela). */
   protected voltar(): void {
-    void this.nav.navigateBack(this.origem);
+    void this.nav.navigateBack(this.origem, { replaceUrl: true });
   }
 
   protected mudarModo(valor: unknown): void {
@@ -172,7 +172,8 @@ export class LoginPage {
     try {
       if (this.modo() === 'registo') await this.auth.registar(nome.trim(), email.trim(), password);
       else await this.auth.entrar(email.trim(), password);
-      await this.nav.navigateBack(this.destino);
+      // replaceUrl: o login sai do histórico, senão o "voltar" da página seguinte abria-o outra vez.
+      await this.nav.navigateBack(this.destino, { replaceUrl: true });
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
     } finally {

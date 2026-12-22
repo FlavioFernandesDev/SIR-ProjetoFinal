@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/definicoes" text="" aria-label="Voltar" />
+    </ion-buttons>
+    <ion-title>Meus reportes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="fmc-page">
+    @if (!auth.autenticado()) {
+    <!-- Só acontece se a sessão acabar com a página aberta (a rota já exige sessão). -->
+    <div class="fmc-empty">
+      <ng-icon name="lucideClipboardList" size="32" aria-hidden="true" />
+      <h3>A tua sessão terminou</h3>
+      <p>Entra outra vez para veres os teus reportes.</p>
+    </div>
+    } @else if (lista.error() && !lista.isLoading()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      <h3>Não foi possível carregar os teus reportes</h3>
+      <p>Verifica a ligação à internet e tenta outra vez.</p>
+      <ion-button fill="outline" (click)="lista.reload()">Tentar outra vez</ion-button>
+    </div>
+    } @else if (!lista.hasValue()) {
+    <div class="fmc-empty" aria-busy="true">
+      <ion-spinner aria-label="A carregar os teus reportes" />
+    </div>
+    } @else {
+    <div class="grelha">
+      @for (reporte of lista.value().reportes; track reporte.id) {
+      <app-reporte-card [reporte]="reporte" />
+      } @empty {
+      <div class="fmc-empty">
+        <ng-icon name="lucideClipboardList" size="32" aria-hidden="true" />
+        <h3>Ainda não reportaste avarias</h3>
+        <p>Quando criares um reporte, podes acompanhá-lo aqui.</p>
+      </div>
+      }
+    </div>
+    }
+  </div>
+</ion-content>

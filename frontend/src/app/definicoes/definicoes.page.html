@@ -6,19 +6,23 @@
       <h1>Definições</h1>
     </header>
 
-    <section class="fmc-stack">
-      <h2 id="titulo-tema">Tema</h2>
-      <ion-segment aria-labelledby="titulo-tema" [value]="tema()" (ionChange)="mudarTema($event.detail.value)">
-        <ion-segment-button value="sistema">
-          <ion-label>Sistema</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="claro">
-          <ion-label>Claro</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="escuro">
-          <ion-label>Escuro</ion-label>
-        </ion-segment-button>
-      </ion-segment>
-    </section>
+    <ion-list inset lines="full" aria-label="Definições">
+      <ion-item>
+        <ng-icon slot="start" name="lucidePalette" size="20" aria-hidden="true" />
+        <ion-select label="Tema" interface="popover" [value]="tema()" (ionChange)="mudarTema($event.detail.value)">
+          <ion-select-option value="sistema">Sistema</ion-select-option>
+          <ion-select-option value="claro">Claro</ion-select-option>
+          <ion-select-option value="escuro">Escuro</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item button [detail]="true" routerLink="/tabs/definicoes/meus-reportes">
+        <ng-icon slot="start" name="lucideClipboardList" size="20" aria-hidden="true" />
+        <ion-label>Meus reportes</ion-label>
+      </ion-item>
+      <ion-item button [detail]="true" lines="none" routerLink="/tabs/definicoes/guardados">
+        <ng-icon slot="start" name="lucideBookmark" size="20" aria-hidden="true" />
+        <ion-label>Guardados</ion-label>
+      </ion-item>
+    </ion-list>
   </div>
 </ion-content>

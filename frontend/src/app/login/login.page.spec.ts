@@ -74,7 +74,7 @@ describe('LoginPage', () => {
       utilizador: { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' },
     });
     await envio;
-    expect(navegar).toHaveBeenCalledWith('/tabs/reportar');
+    expect(navegar).toHaveBeenCalledWith('/tabs/reportar', { replaceUrl: true });
   });
 
   it('ao criar conta a confirmação tem de ser igual à palavra-passe', async () => {
@@ -135,12 +135,12 @@ describe('LoginPage', () => {
   it('a seta volta à página de onde se veio', () => {
     const pagina = criar('/tabs/reportar', '/tabs/definicoes');
     pagina.voltar();
-    expect(navegar).toHaveBeenCalledWith('/tabs/definicoes');
+    expect(navegar).toHaveBeenCalledWith('/tabs/definicoes', { replaceUrl: true });
   });
 
   it('sem página de origem a seta volta às avarias', () => {
     const pagina = criar('/tabs/reportar');
     pagina.voltar();
-    expect(navegar).toHaveBeenCalledWith('/tabs/avarias');
+    expect(navegar).toHaveBeenCalledWith('/tabs/avarias', { replaceUrl: true });
   });
 });

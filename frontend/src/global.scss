@@ -203,9 +203,10 @@ ion-list {
   padding: 0 !important;
   background: transparent;
 
-  // <ion-list inset> vira uma superfície com borda.
-  &.list-inset {
+  // <ion-list inset> vira uma superfície com borda. O .md é preciso para ganhar ao estilo do Ionic.
+  &.list-inset.md {
     margin: 0;
+    overflow: hidden;
     border: 1px solid var(--fmc-border);
     border-radius: var(--fmc-radius-lg);
   }

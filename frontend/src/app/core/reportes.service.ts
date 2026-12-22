@@ -34,6 +34,14 @@ export class ReportesService {
     });
   }
 
+  /** Reportes criados por quem tem sessão iniciada (sem sessão não faz o pedido). */
+  meus(): HttpResourceRef<ListaReportes | undefined> {
+    return httpResource<ListaReportes>(() => {
+      this.versao();
+      return this.auth.utilizador() ? { url: `${this.url}/meus`, params: { limite: LIMITE_LISTA } } : undefined;
+    });
+  }
+
   /**
    * Cria um reporte (precisa de sessão). Vai sempre como multipart/form-data, com ou sem foto;
    * os campos do local seguem o formato que a API espera: local[bloco], local[piso], local[sala].
