@@ -8,6 +8,10 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
   },
   {
+    path: 'avarias/:id',
+    loadComponent: () => import('./detalhe/detalhe.page').then((m) => m.DetalhePage),
+  },
+  {
     // Fora das tabs, como o login: abre por cima e a seta volta à tab onde se estava.
     path: 'perfil',
     canActivate: [exigirSessao],

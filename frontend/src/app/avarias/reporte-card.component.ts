@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { IonCard } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
+import { IonCard, IonRouterLink } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClock, lucideImageOff, lucideMapPin, lucideUsers } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -9,12 +10,12 @@ import type { Reporte } from '../core/modelos';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { fotoParaCartao, haQuantoTempo, textoLocal } from '../shared/formatos';
 
-/** Cartão de uma avaria: foto em cima e os detalhes por baixo. */
+/** Cartão de uma avaria: foto em cima e os detalhes por baixo. Ao tocar abre a página da avaria. */
 @Component({
   selector: 'app-reporte-card',
   templateUrl: 'reporte-card.component.html',
   styleUrls: ['reporte-card.component.scss'],
-  imports: [IonCard, NgIcon, TranslatePipe],
+  imports: [RouterLink, IonCard, IonRouterLink, NgIcon, TranslatePipe],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideClock, lucideImageOff, lucideMapPin, lucideUsers })],
 })
 export class ReporteCardComponent {

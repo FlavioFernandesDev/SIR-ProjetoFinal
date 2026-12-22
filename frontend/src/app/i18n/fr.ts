@@ -59,6 +59,14 @@ export const fr: Textos = {
       other: '{{n}} pannes, d’abord celles qui concernent le plus de monde',
     },
   },
+  detalhe: {
+    titulo: 'Détail de la panne',
+    historico: 'Historique',
+    criado: 'Signalement créé',
+    por: 'par {{nome}}',
+    resolvido: 'Cette panne est résolue, elle n’accepte plus de votes.',
+    erro: 'Impossible de charger la panne',
+  },
   login: {
     explicacao: 'Il te faut un compte pour créer un signalement ou voter.',
     nome: 'Nom',

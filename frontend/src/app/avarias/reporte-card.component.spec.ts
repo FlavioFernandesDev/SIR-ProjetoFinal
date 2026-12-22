@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
 import type { Reporte } from '../core/modelos';
@@ -6,6 +7,8 @@ import type { Reporte } from '../core/modelos';
 import { ReporteCardComponent } from './reporte-card.component';
 
 describe('ReporteCardComponent', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
   function mostrar(reporte: Reporte): HTMLElement {
     const fixture = TestBed.createComponent(ReporteCardComponent);
     fixture.componentRef.setInput('reporte', reporte);
@@ -44,6 +47,11 @@ describe('ReporteCardComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
     expect(fixture.nativeElement.querySelector('.sem-foto')).not.toBeNull();
+  });
+
+  it('abre a página da avaria', () => {
+    const el = mostrar(reporteFalso({ id: '42' }));
+    expect(el.querySelector<HTMLIonCardElement>('ion-card')?.href).toBe('/avarias/42');
   });
 
   it('escreve "1 pessoa afetada" no singular', () => {

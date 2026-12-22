@@ -58,6 +58,14 @@ export const pt = {
       other: '{{n}} avarias, primeiro as que afetam mais pessoas',
     },
   },
+  detalhe: {
+    titulo: 'Detalhe da avaria',
+    historico: 'Histórico',
+    criado: 'Reporte criado',
+    por: 'por {{nome}}',
+    resolvido: 'Esta avaria já foi resolvida, por isso não aceita votos.',
+    erro: 'Não foi possível carregar a avaria',
+  },
   login: {
     explicacao: 'Para criar um reporte ou votar precisas de uma conta.',
     nome: 'Nome',

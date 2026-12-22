@@ -5,7 +5,7 @@ import { firstValueFrom, map, type Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 import { AuthService } from './auth.service';
-import type { Categoria, ListaReportes, Local, NovoReporte, Reporte } from './modelos';
+import type { Categoria, ListaReportes, Local, NovoReporte, Reporte, ReporteDetalhe } from './modelos';
 
 /** A API devolve no máximo 100 por página. */
 export const LIMITE_LISTA = 100;
@@ -39,6 +39,14 @@ export class ReportesService {
     return httpResource<ListaReportes>(() => {
       this.versao();
       return this.auth.utilizador() ? { url: `${this.url}/meus`, params: { limite: LIMITE_LISTA } } : undefined;
+    });
+  }
+
+  /** Um reporte com o histórico (volta a pedir ao entrar/sair, por causa do "já votei"). */
+  detalhe(id: string): HttpResourceRef<{ reporte: ReporteDetalhe } | undefined> {
+    return httpResource<{ reporte: ReporteDetalhe }>(() => {
+      this.auth.utilizador();
+      return `${this.url}/${encodeURIComponent(id)}`;
     });
   }
 

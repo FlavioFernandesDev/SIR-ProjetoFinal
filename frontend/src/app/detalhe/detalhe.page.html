@@ -1,0 +1,118 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/avarias" text="" [attr.aria-label]="'comum.voltar' | translate" />
+    </ion-buttons>
+    <ion-title>{{ 'detalhe.titulo' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="fmc-page">
+    @if (reporte(); as r) {
+    <article>
+      @if (foto(); as url) {
+      <img
+        class="foto"
+        [src]="url"
+        [alt]="'cartao.foto' | translate: { titulo: r.titulo }"
+        (error)="fotoFalhou.set(true)"
+      />
+      } @else {
+      <div class="foto sem-foto" aria-hidden="true">
+        <ng-icon [name]="iconeCategoria[r.categoria]" size="36" />
+        <span>{{ 'cartao.semFoto' | translate }}</span>
+      </div>
+      }
+
+      <div class="etiquetas">
+        <span class="fmc-badge" [attr.data-estado]="r.estado">{{ 'estados.' + r.estado | translate }}</span>
+        <span class="fmc-tag">
+          <ng-icon [name]="iconeCategoria[r.categoria]" size="14" aria-hidden="true" />
+          {{ 'categorias.' + r.categoria | translate }}
+        </span>
+      </div>
+
+      <h1>{{ r.titulo }}</h1>
+      <p class="descricao">{{ r.descricao }}</p>
+
+      <ion-list inset lines="full">
+        <ion-item>
+          <ng-icon slot="start" name="lucideMapPin" size="20" aria-hidden="true" />
+          <ion-label class="ion-text-wrap">
+            <p>{{ 'cartao.local' | translate }}</p>
+            {{ local() }}
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ng-icon slot="start" name="lucideClock" size="20" aria-hidden="true" />
+          <ion-label class="ion-text-wrap">
+            <p>{{ 'cartao.reportado' | translate }}</p>
+            <time [attr.datetime]="r.createdAt">{{ data(r.createdAt) }} ({{ quando() }})</time>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none">
+          <ng-icon slot="start" name="lucideUsers" size="20" aria-hidden="true" />
+          <ion-label class="ion-text-wrap" aria-live="polite">{{ idioma.plural('afetados', r.totalVotos) }}</ion-label>
+        </ion-item>
+      </ion-list>
+
+      <h2>{{ 'detalhe.historico' | translate }}</h2>
+      <ion-list inset lines="full">
+        @for (h of r.historico; track $index) {
+        <ion-item [lines]="$last ? 'none' : 'full'">
+          <ion-label class="ion-text-wrap">
+            <span class="fmc-badge" [attr.data-estado]="h.estado">{{ 'estados.' + h.estado | translate }}</span>
+            @if (h.nota) {
+            <div class="nota">{{ h.nota === notaCriado ? ('detalhe.criado' | translate) : h.nota }}</div>
+            }
+            <p>
+              <time [attr.datetime]="h.data">{{ data(h.data) }}</time>
+              @if (h.por) { {{ 'detalhe.por' | translate: { nome: h.por } }} }
+            </p>
+          </ion-label>
+        </ion-item>
+        }
+      </ion-list>
+    </article>
+    } @else if (dados.error() && !dados.isLoading()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      @if (naoExiste()) {
+      <h2>{{ 'erros.reporteNaoEncontrado' | translate }}</h2>
+      } @else {
+      <h2>{{ 'detalhe.erro' | translate }}</h2>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="dados.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+      }
+    </div>
+    } @else {
+    <div class="fmc-empty" aria-busy="true">
+      <ion-spinner [attr.aria-label]="'avarias.aCarregar' | translate" />
+    </div>
+    }
+  </div>
+</ion-content>
+
+@if (reporte(); as r) {
+<ion-footer>
+  <ion-toolbar>
+    <div class="votar">
+      @if (r.estado === 'Resolvido') {
+      <p class="fmc-muted">{{ 'detalhe.resolvido' | translate }}</p>
+      } @else {
+      <ion-button
+        expand="block"
+        size="large"
+        [fill]="r.jaVotei ? 'outline' : 'solid'"
+        [disabled]="aVotar()"
+        (click)="votar()"
+      >
+        <ng-icon slot="start" [name]="r.jaVotei ? 'lucideCheck' : 'lucideUsers'" size="20" aria-hidden="true" />
+        {{ (r.jaVotei ? 'reportar.votaste' : 'reportar.tambemMeAfeta') | translate }}
+      </ion-button>
+      }
+    </div>
+  </ion-toolbar>
+</ion-footer>
+}

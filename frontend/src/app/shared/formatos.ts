@@ -33,10 +33,18 @@ export function textoLocal(local: Local, t: Traduzir): string {
  * (em vez da foto original, que pode ter vários MB). Outros URLs ficam iguais.
  */
 export function fotoParaCartao(url: string, largura = 800): string {
+  return transformarFoto(url, `c_fill,g_auto,w_${largura},h_${Math.round((largura * 9) / 16)}`);
+}
+
+/** Foto comprimida mas sem cortes, para a página da avaria. */
+export function fotoInteira(url: string, largura = 1200): string {
+  return transformarFoto(url, `c_limit,w_${largura}`);
+}
+
+function transformarFoto(url: string, transformacao: string): string {
   const marcador = '/image/upload/';
   if (!url.includes('res.cloudinary.com') || !url.includes(marcador)) return url;
-  const altura = Math.round((largura * 9) / 16);
-  return url.replace(marcador, `${marcador}c_fill,g_auto,w_${largura},h_${altura},q_auto,f_auto/`);
+  return url.replace(marcador, `${marcador}${transformacao},q_auto,f_auto/`);
 }
 
 /** Para pesquisar sem ligar a maiúsculas nem acentos ("análise" = "analise"). */

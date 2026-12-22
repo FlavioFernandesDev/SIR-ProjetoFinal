@@ -38,6 +38,20 @@ export interface Reporte {
   updatedAt: string;
 }
 
+/** Mudança de estado de um reporte. */
+export interface EntradaHistorico {
+  estado: Estado;
+  data: string;
+  nota?: string;
+  /** Nome do técnico (não vem se foi quem reportou, que é anónimo). */
+  por?: string;
+}
+
+/** Reporte de GET /api/reportes/:id. */
+export interface ReporteDetalhe extends Reporte {
+  historico: EntradaHistorico[];
+}
+
 /** Resposta de GET /api/reportes. */
 export interface ListaReportes {
   total: number;

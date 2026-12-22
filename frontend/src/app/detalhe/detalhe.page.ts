@@ -1,0 +1,137 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonFooter,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+  NavController,
+  ToastController,
+} from '@ionic/angular';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCheck, lucideClock, lucideMapPin, lucideTriangleAlert, lucideUsers } from '@ng-icons/lucide';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { AuthService } from '../core/auth.service';
+import { IdiomaService } from '../core/idioma.service';
+import type { ReporteDetalhe } from '../core/modelos';
+import { ReportesService } from '../core/reportes.service';
+import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
+import { mensagemDeErro } from '../shared/erros';
+import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
+
+/** Tudo sobre uma avaria e o botão para votar. Qualquer pessoa a pode ver; para votar é preciso sessão. */
+@Component({
+  selector: 'app-detalhe',
+  templateUrl: 'detalhe.page.html',
+  styleUrls: ['detalhe.page.scss'],
+  imports: [
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonFooter,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+    NgIcon,
+    TranslatePipe,
+  ],
+  viewProviders: [
+    provideIcons({
+      ...ICONES_CATEGORIAS,
+      lucideCheck,
+      lucideClock,
+      lucideMapPin,
+      lucideTriangleAlert,
+      lucideUsers,
+    }),
+  ],
+})
+export class DetalhePage {
+  private readonly auth = inject(AuthService);
+  private readonly nav = inject(NavController);
+  private readonly toasts = inject(ToastController);
+  private readonly reportes = inject(ReportesService);
+  protected readonly idioma = inject(IdiomaService);
+  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+
+  protected readonly iconeCategoria = ICONE_CATEGORIA;
+  /** Nota que a API escreve ao criar um reporte (as outras são escritas pelos técnicos e ficam como estão). */
+  protected readonly notaCriado = 'Reporte criado';
+
+  protected readonly dados = this.reportes.detalhe(this.id);
+  /** Mantém o que já se vê enquanto se volta a pedir (ex.: depois de entrar), para a página não piscar. */
+  protected readonly reporte = linkedSignal<ReporteDetalhe | undefined, ReporteDetalhe | undefined>({
+    source: () => (this.dados.hasValue() ? this.dados.value().reporte : undefined),
+    computation: (novo, anterior) => novo ?? anterior?.value,
+  });
+  /** 404, ou 400 quando o id do endereço não é válido. */
+  protected readonly naoExiste = computed(() => {
+    const erro = this.dados.error();
+    return erro instanceof HttpErrorResponse && (erro.status === 404 || erro.status === 400);
+  });
+
+  protected readonly fotoFalhou = signal(false);
+  protected readonly foto = computed(() => {
+    const url = this.reporte()?.foto;
+    return url && !this.fotoFalhou() ? fotoInteira(url) : null;
+  });
+  protected readonly local = computed(() => {
+    const reporte = this.reporte();
+    return reporte ? textoLocal(reporte.local, this.idioma.t) : '';
+  });
+  protected readonly quando = computed(() => {
+    const reporte = this.reporte();
+    return reporte ? haQuantoTempo(reporte.createdAt, this.idioma.locale()) : '';
+  });
+  private readonly formatoData = computed(
+    () => new Intl.DateTimeFormat(this.idioma.locale(), { dateStyle: 'long', timeStyle: 'short' }),
+  );
+
+  protected readonly aVotar = signal(false);
+
+  protected data(valor: string): string {
+    return this.formatoData().format(new Date(valor));
+  }
+
+  protected async votar(): Promise<void> {
+    if (!this.auth.autenticado()) return this.abrirLogin();
+    this.aVotar.set(true);
+    try {
+      const voto = await this.reportes.votar(this.id);
+      this.reporte.update((r) => r && { ...r, ...voto });
+      await this.mostrarToast(this.idioma.t(voto.jaVotei ? 'reportar.votoObrigado' : 'reportar.votoRetirado'));
+    } catch (erro) {
+      await this.mostrarToast(mensagemDeErro(erro, this.idioma.t));
+      // Sessão expirada (o interceptor já a terminou).
+      if (erro instanceof HttpErrorResponse && erro.status === 401) this.abrirLogin();
+    } finally {
+      this.aVotar.set(false);
+    }
+  }
+
+  /** Depois de entrar (ou de desistir) volta a esta avaria. */
+  private abrirLogin(): void {
+    const url = `/avarias/${this.id}`;
+    void this.nav.navigateForward('/login', { queryParams: { voltar: url, origem: url } });
+  }
+
+  private async mostrarToast(message: string): Promise<void> {
+    const toast = await this.toasts.create({ message, duration: 3000, position: 'top', swipeGesture: 'vertical' });
+    await toast.present();
+  }
+}

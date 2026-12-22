@@ -8,6 +8,13 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+
+  /* Como o cartão é um link, o Ionic põe o conteúdo dentro de um <a>: a coluna tem de continuar lá dentro. */
+  &::part(native) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
 }
 
 /* Foto (16:9) */

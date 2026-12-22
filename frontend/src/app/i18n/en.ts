@@ -59,6 +59,14 @@ export const en: Textos = {
       other: '{{n}} issues, those affecting the most people first',
     },
   },
+  detalhe: {
+    titulo: 'Issue details',
+    historico: 'History',
+    criado: 'Report created',
+    por: 'by {{nome}}',
+    resolvido: 'This issue has been resolved, so it no longer accepts votes.',
+    erro: 'Could not load the issue',
+  },
   login: {
     explicacao: 'You need an account to create a report or vote.',
     nome: 'Name',
