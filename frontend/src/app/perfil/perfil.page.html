@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/avarias" text="" [attr.aria-label]="'comum.voltar' | translate" />
+    </ion-buttons>
+    <ion-title>{{ 'perfil.titulo' | translate }}</ion-title>
+    @if (auth.autenticado()) {
+    <ion-buttons slot="end">
+      <!-- Ainda sem ação: falta definir o que se pode editar. -->
+      <ion-button class="editar" shape="round" [attr.aria-label]="'perfil.editar' | translate">
+        <ng-icon name="lucidePencil" size="20" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="fmc-page">
+    @if (auth.utilizador(); as utilizador) {
+    <header class="identidade">
+      <!-- Imagem provisória, igual à do cabeçalho, até haver fotos de perfil. -->
+      <ion-avatar>
+        <img src="assets/perfil/sem-foto.svg" [alt]="'perfil.de' | translate: { nome: utilizador.nome }" />
+      </ion-avatar>
+      <h1>{{ 'perfil.ola' | translate: { nome: utilizador.nome } }}</h1>
+      <p class="fmc-muted">{{ utilizador.email }}</p>
+    </header>
+
+    @if (dados.error() && !dados.isLoading()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      <h3>{{ 'perfil.erro' | translate }}</h3>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="dados.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+    </div>
+    } @else {
+    <ion-list inset lines="full" [attr.aria-label]="'perfil.titulo' | translate" [attr.aria-busy]="!linhas()">
+      @for (linha of linhas() ?? aCarregar; track linha.chave) {
+      <ion-item>
+        <ng-icon slot="start" [name]="linha.icone" size="20" aria-hidden="true" />
+        <ion-label>{{ 'perfil.' + linha.chave | translate }}</ion-label>
+        @if (linha.valor !== null) {
+        <ion-note slot="end">{{ linha.valor }}</ion-note>
+        } @else {
+        <ion-skeleton-text slot="end" animated />
+        }
+      </ion-item>
+      }
+    </ion-list>
+    } } @else {
+    <!-- Só acontece se a sessão acabar com a página aberta (a rota já exige sessão). -->
+    <div class="fmc-empty">
+      <ng-icon name="lucideUser" size="32" aria-hidden="true" />
+      <h3>{{ 'meusReportes.sessaoTerminou' | translate }}</h3>
+      <p>{{ 'perfil.sessaoTerminouTexto' | translate }}</p>
+    </div>
+    }
+  </div>
+</ion-content>

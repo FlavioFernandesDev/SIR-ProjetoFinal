@@ -9,7 +9,17 @@ export const en: Textos = {
     verificaLigacao: 'Check your internet connection and try again.',
   },
   tabs: { avarias: 'Issues', reportar: 'Report', definicoes: 'Settings' },
-  perfil: { de: "{{nome}}'s profile" },
+  perfil: {
+    de: "{{nome}}'s profile",
+    titulo: 'Profile',
+    editar: 'Edit profile',
+    ola: 'Hello, {{nome}}',
+    reportadas: 'Issues reported',
+    votadas: 'Issues voted for',
+    contaCriada: 'Account created on',
+    erro: 'Could not load your profile',
+    sessaoTerminouTexto: 'Log in again to see your profile.',
+  },
   categorias: {
     'Wi-Fi': 'Wi-Fi',
     Projetor: 'Projector',

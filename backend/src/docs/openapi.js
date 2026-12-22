@@ -249,7 +249,19 @@ module.exports = {
             description: "Utilizador autenticado",
             content: {
               "application/json": {
-                schema: { type: "object", properties: { utilizador: { $ref: "#/components/schemas/Utilizador" } } },
+                schema: {
+                  type: "object",
+                  properties: {
+                    utilizador: { $ref: "#/components/schemas/Utilizador" },
+                    estatisticas: {
+                      type: "object",
+                      properties: {
+                        reportadas: { type: "integer", description: "Reportes criados pelo utilizador" },
+                        votadas: { type: "integer", description: "Reportes de outras pessoas em que votou" },
+                      },
+                    },
+                  },
+                },
               },
             },
           },

@@ -1,3 +1,4 @@
+const Reporte = require("../models/Reporte");
 const User = require("../models/User");
 const ErroApi = require("../utils/ErroApi");
 const { gerarToken } = require("../utils/token");
@@ -35,7 +36,13 @@ async function login(req, res) {
 }
 
 async function obterPerfil(req, res) {
-  res.json({ utilizador: req.utilizador });
+  const id = req.utilizador._id;
+  const [reportadas, votadas] = await Promise.all([
+    Reporte.countDocuments({ autor: id }),
+    // Cada reporte começa com o voto do autor: os próprios não contam como votados.
+    Reporte.countDocuments({ votos: id, autor: { $ne: id } }),
+  ]);
+  res.json({ utilizador: req.utilizador, estatisticas: { reportadas, votadas } });
 }
 
 async function atualizarPerfil(req, res) {

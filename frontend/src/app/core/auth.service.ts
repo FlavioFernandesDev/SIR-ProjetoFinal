@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource, type HttpResourceRef } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -15,6 +15,13 @@ export interface Utilizador {
 export interface Sessao {
   token: string;
   utilizador: Utilizador;
+}
+
+/** Resposta de GET /api/auth/me. */
+export interface DadosPerfil {
+  utilizador: Utilizador & { createdAt: string };
+  /** `votadas` não conta os reportes do próprio. */
+  estatisticas: { reportadas: number; votadas: number };
 }
 
 export const CHAVE_SESSAO = 'fmc-sessao';
@@ -44,6 +51,11 @@ export class AuthService {
 
   async registar(nome: string, email: string, password: string): Promise<void> {
     this.guardar(await firstValueFrom(this.http.post<Sessao>(`${this.url}/registo`, { nome, email, password })));
+  }
+
+  /** Dados para a página de perfil (sem sessão não faz o pedido). Tem de ser criado num campo de um componente. */
+  dadosPerfil(): HttpResourceRef<DadosPerfil | undefined> {
+    return httpResource<DadosPerfil>(() => (this.utilizador() ? `${this.url}/me` : undefined));
   }
 
   sair(): void {

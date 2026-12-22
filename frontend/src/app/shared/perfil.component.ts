@@ -9,7 +9,7 @@ import { AuthService } from '../core/auth.service';
 
 /**
  * Canto superior direito do app-header: sem sessão é o botão para entrar;
- * com sessão é a foto de perfil (por agora uma imagem provisória).
+ * com sessão é a foto de perfil (por agora uma imagem provisória), que abre o perfil.
  */
 @Component({
   selector: 'app-perfil',
@@ -54,6 +54,10 @@ export class PerfilComponent {
 
   constructor() {
     addIcons({ personAddOutline });
+  }
+
+  protected abrirPerfil(): void {
+    void this.nav.navigateForward('/perfil');
   }
 
   /** Abre o login e, depois de entrar, volta à página atual. */

@@ -156,6 +156,23 @@ describe("POST /api/reportes/:id/votos", () => {
   });
 });
 
+describe("estatísticas em GET /api/auth/me", () => {
+  const estatisticas = async (token) =>
+    (await request(app).get("/api/auth/me").set("Authorization", token)).body.estatisticas;
+
+  it("conta os reportes criados e os votos nos dos outros, sem o voto automático do autor", async () => {
+    const reporte = await criarReporte();
+    await criarReporte({ titulo: "Outra avaria" });
+    await votar(reporte.id, tokens.membro);
+
+    assert.deepEqual(await estatisticas(tokens.autor), { reportadas: 2, votadas: 0 });
+    assert.deepEqual(await estatisticas(tokens.membro), { reportadas: 0, votadas: 1 });
+
+    await votar(reporte.id, tokens.membro);
+    assert.deepEqual(await estatisticas(tokens.membro), { reportadas: 0, votadas: 0 });
+  });
+});
+
 describe("jaVotei nas respostas", () => {
   it("só aparece com sessão iniciada, na lista e no detalhe", async () => {
     const reporte = await criarReporte();

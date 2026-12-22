@@ -8,7 +8,17 @@ export const pt = {
     verificaLigacao: 'Verifica a ligação à internet e tenta outra vez.',
   },
   tabs: { avarias: 'Avarias', reportar: 'Reportar', definicoes: 'Definições' },
-  perfil: { de: 'Perfil de {{nome}}' },
+  perfil: {
+    de: 'Perfil de {{nome}}',
+    titulo: 'Perfil',
+    editar: 'Editar perfil',
+    ola: 'Olá, {{nome}}',
+    reportadas: 'Avarias reportadas',
+    votadas: 'Avarias votadas',
+    contaCriada: 'Conta criada',
+    erro: 'Não foi possível carregar o teu perfil',
+    sessaoTerminouTexto: 'Entra outra vez para veres o teu perfil.',
+  },
   categorias: {
     'Wi-Fi': 'Wi-Fi',
     Projetor: 'Projetor',

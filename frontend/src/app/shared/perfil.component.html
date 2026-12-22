@@ -1,8 +1,15 @@
 @if (auth.utilizador(); as utilizador) {
   <!-- Por agora é sempre a imagem de "sem foto"; depois entra aqui a foto do utilizador. -->
-  <ion-avatar>
-    <img src="assets/perfil/sem-foto.svg" [alt]="'perfil.de' | translate: { nome: utilizador.nome }" />
-  </ion-avatar>
+  <ion-button
+    fill="clear"
+    shape="round"
+    [attr.aria-label]="'perfil.de' | translate: { nome: utilizador.nome }"
+    (click)="abrirPerfil()"
+  >
+    <ion-avatar>
+      <img src="assets/perfil/sem-foto.svg" alt="" />
+    </ion-avatar>
+  </ion-button>
 } @else {
   <ion-button fill="clear" shape="round" [attr.aria-label]="'comum.entrar' | translate" (click)="entrar()">
     <ion-icon name="person-add-outline" aria-hidden="true" />

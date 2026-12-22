@@ -9,7 +9,17 @@ export const fr: Textos = {
     verificaLigacao: 'Vérifie ta connexion Internet et réessaie.',
   },
   tabs: { avarias: 'Pannes', reportar: 'Signaler', definicoes: 'Paramètres' },
-  perfil: { de: 'Profil de {{nome}}' },
+  perfil: {
+    de: 'Profil de {{nome}}',
+    titulo: 'Profil',
+    editar: 'Modifier le profil',
+    ola: 'Bonjour, {{nome}}',
+    reportadas: 'Pannes signalées',
+    votadas: 'Pannes votées',
+    contaCriada: 'Compte créé le',
+    erro: 'Impossible de charger ton profil',
+    sessaoTerminouTexto: 'Reconnecte-toi pour voir ton profil.',
+  },
   categorias: {
     'Wi-Fi': 'Wi-Fi',
     Projetor: 'Projecteur',

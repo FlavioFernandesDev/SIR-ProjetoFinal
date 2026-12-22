@@ -23,11 +23,14 @@ describe('PerfilComponent', () => {
     expect(navegar).toHaveBeenCalledWith('/login', { queryParams: { voltar: '/', origem: '/' } });
   });
 
-  it('com sessão mostra a foto de perfil em vez do botão', () => {
+  it('com sessão mostra a foto, que abre o perfil', () => {
     const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' };
     localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
+    const navegar = vi.spyOn(TestBed.inject(NavController), 'navigateForward').mockResolvedValue(true);
     const el = criar();
-    expect(el.querySelector('ion-avatar img')?.getAttribute('alt')).toBe('Perfil de Ana');
-    expect(el.querySelector('ion-button')).toBeNull();
+    expect(el.querySelector('ion-button[aria-label="Entrar"]')).toBeNull();
+    expect(el.querySelector('ion-avatar img')).not.toBeNull();
+    el.querySelector<HTMLElement>('ion-button[aria-label="Perfil de Ana"]')!.click();
+    expect(navegar).toHaveBeenCalledWith('/perfil');
   });
 });

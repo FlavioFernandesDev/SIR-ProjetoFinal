@@ -1,9 +1,17 @@
 import type { Routes } from '@angular/router';
 
+import { exigirSessao } from './core/auth.guard';
+
 export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    // Fora das tabs, como o login: abre por cima e a seta volta à tab onde se estava.
+    path: 'perfil',
+    canActivate: [exigirSessao],
+    loadComponent: () => import('./perfil/perfil.page').then((m) => m.PerfilPage),
   },
   {
     path: '',

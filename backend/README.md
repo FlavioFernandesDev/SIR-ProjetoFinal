@@ -42,7 +42,7 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 |---|---|---|---|
 | POST | `/api/auth/registo` | Público | Cria uma conta de membro. Corpo: `nome`, `email`, `password` (mín. 8 caracteres) |
 | POST | `/api/auth/login` | Público | Devolve `{ token, utilizador }`. Corpo: `email`, `password` |
-| GET | `/api/auth/me` | Autenticado | Dados do utilizador autenticado |
+| GET | `/api/auth/me` | Autenticado | Dados do utilizador autenticado e número de avarias `reportadas` e `votadas` |
 | PATCH | `/api/auth/me` | Autenticado | Altera `nome` e/ou `password` (exige `passwordAtual`) |
 | GET | `/api/utilizadores` | Técnico | Lista utilizadores (filtro opcional `?perfil=membro\|tecnico`) |
 | PATCH | `/api/utilizadores/:id/perfil` | Técnico | Altera o perfil de outro utilizador. Corpo: `perfil` |
