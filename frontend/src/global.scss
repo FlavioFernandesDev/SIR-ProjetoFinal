@@ -384,6 +384,12 @@ ion-popover {
   --box-shadow: var(--fmc-shadow-float);
 }
 
+// Menu de um ion-select: ao abrir, o Ionic foca a opção atual e ela acendia logo a seguir, como se
+// tivesse sido tocada. Fica só o fundo suave que marca a escolha atual.
+ion-select-popover ion-item.item-radio-checked.md {
+  --background-focused-opacity: 0;
+}
+
 ion-toast {
   --background: var(--fmc-text);
   --color: var(--fmc-on-accent);
