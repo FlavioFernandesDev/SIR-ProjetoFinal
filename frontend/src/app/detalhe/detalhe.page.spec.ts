@@ -2,12 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { NavController, ToastController } from '@ionic/angular';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { CHAVE_SESSAO } from '../core/auth.service';
-import type { ReporteDetalhe } from '../core/modelos';
+import type { Reporte, ReporteDetalhe } from '../core/modelos';
 
 import { DetalhePage } from './detalhe.page';
 
@@ -19,7 +19,7 @@ describe('DetalhePage', () => {
   const el = (): HTMLElement => fixture.nativeElement;
   const botao = (): HTMLElement | null => el().querySelector('.votar ion-button');
 
-  function criar(comSessao: boolean): void {
+  function criar(comSessao: boolean, doCartao?: Reporte): void {
     if (comSessao) {
       const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' };
       localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
@@ -37,6 +37,10 @@ describe('DetalhePage', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    if (doCartao) {
+      const navegacao = { extras: { state: { reporte: doCartao } } };
+      vi.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue(navegacao as never);
+    }
     fixture = TestBed.createComponent(DetalhePage);
     fixture.detectChanges();
     TestBed.tick();
@@ -132,6 +136,15 @@ describe('DetalhePage', () => {
     await responder({ estado: 'Resolvido' });
     expect(botao()).toBeNull();
     expect(el().querySelector('.resolvido')?.textContent).toContain('já foi resolvida');
+  });
+
+  it('abre logo com os dados do cartão e o histórico chega depois', async () => {
+    criar(false, reporteFalso({ id: '7', titulo: 'Porta partida' }));
+    expect(el().querySelector('h1')?.textContent).toBe('Porta partida');
+    expect(botao()).not.toBeNull();
+    expect(el().textContent).not.toContain('Histórico');
+    await responder({ titulo: 'Porta partida' });
+    expect(el().textContent).toContain('Histórico');
   });
 
   it('se a avaria não existir diz isso', async () => {

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonBackButton,
   IonButton,
@@ -22,7 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
-import type { ReporteDetalhe } from '../core/modelos';
+import type { Reporte, ReporteDetalhe } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { mensagemDeErro } from '../shared/erros';
@@ -71,10 +71,15 @@ export class DetalhePage {
   protected readonly notaCriado = 'Reporte criado';
 
   protected readonly dados = this.reportes.detalhe(this.id);
+  /** O que o cartão já sabia: a página abre logo preenchida e só o histórico chega depois. */
+  private readonly doCartao = inject(Router).currentNavigation()?.extras.state?.['reporte'] as Reporte | undefined;
   /** Mantém o que já se vê enquanto se volta a pedir (ex.: depois de entrar), para a página não piscar. */
-  protected readonly reporte = linkedSignal<ReporteDetalhe | undefined, ReporteDetalhe | undefined>({
+  protected readonly reporte = linkedSignal<
+    ReporteDetalhe | undefined,
+    (Reporte & Partial<ReporteDetalhe>) | undefined
+  >({
     source: () => (this.dados.hasValue() ? this.dados.value().reporte : undefined),
-    computation: (novo, anterior) => novo ?? anterior?.value,
+    computation: (novo, anterior) => novo ?? anterior?.value ?? this.doCartao,
   });
   /** 404, ou 400 quando o id do endereço não é válido. */
   protected readonly naoExiste = computed(() => {

@@ -8,7 +8,7 @@
 </ion-header>
 
 <ion-content>
-  @if (reporte(); as r) { @if (r.estado !== 'Resolvido') {
+  @if (!naoExiste() && reporte(); as r) { @if (r.estado !== 'Resolvido') {
   <!-- Flutua por cima da página enquanto se faz scroll. -->
   <div slot="fixed" class="votar">
     <ion-button
@@ -24,7 +24,7 @@
   } }
 
   <div class="fmc-page">
-    @if (reporte(); as r) {
+    @if (!naoExiste() && reporte(); as r) {
     <article [class.com-votar]="r.estado !== 'Resolvido'">
       @if (foto(); as url) {
       <img
@@ -74,8 +74,7 @@
 
       @if (r.estado === 'Resolvido') {
       <p class="resolvido fmc-muted">{{ 'detalhe.resolvido' | translate }}</p>
-      }
-
+      } @if (r.historico) {
       <h2>{{ 'detalhe.historico' | translate }}</h2>
       <ion-list inset lines="full">
         @for (h of r.historico; track $index) {
@@ -93,6 +92,9 @@
         </ion-item>
         }
       </ion-list>
+      } @else if (dados.isLoading()) {
+      <div class="fmc-empty"><ion-spinner [attr.aria-label]="'avarias.aCarregar' | translate" /></div>
+      }
     </article>
     } @else if (dados.error() && !dados.isLoading()) {
     <div class="fmc-empty" role="alert">

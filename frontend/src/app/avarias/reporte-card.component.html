@@ -1,4 +1,4 @@
-<ion-card class="cartao" [routerLink]="['/avarias', reporte().id]">
+<ion-card class="cartao" [routerLink]="['/avarias', reporte().id]" [state]="{ reporte: reporte() }">
   <div class="media">
     @if (foto(); as url) {
       <img
