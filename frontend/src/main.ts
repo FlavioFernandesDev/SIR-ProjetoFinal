@@ -15,13 +15,12 @@ import { routes } from './app/app.routes';
 import { authInterceptor } from './app/core/auth.interceptor';
 import { provideIdiomas } from './app/core/idioma.service';
 import { TemaService } from './app/core/tema.service';
-import { transicaoPaginas } from './app/core/transicao';
 
 bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     // 'md' em todas as plataformas: o mesmo aspeto no iPhone, no Android e no desktop.
-    provideIonicAngular({ mode: 'md', navAnimation: transicaoPaginas }),
+    provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideIdiomas(),
