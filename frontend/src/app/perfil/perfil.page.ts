@@ -113,7 +113,6 @@ interface Linha {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: var(--fmc-space-1);
       max-width: 100%;
     }
 
@@ -122,6 +121,8 @@ interface Linha {
       flex-shrink: 0;
       width: 40px;
       height: 40px;
+      /* A área de toque tem folga à volta do ícone: puxa-se para o lápis ficar junto ao nome. */
+      margin-inline-start: calc(-1 * var(--fmc-space-1));
     }
 
     ng-icon[slot='start'] {
