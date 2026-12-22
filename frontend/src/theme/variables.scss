@@ -52,6 +52,8 @@
   --fmc-resolvido-bg: #ecfdf5;
   --fmc-resolvido-fg: #047857;
   --fmc-resolvido-dot: #10b981;
+  --fmc-guardado: #facc15; // marcador amarelo; o traço é mais escuro para se ver no fundo claro
+  --fmc-guardado-traco: #ca8a04;
 
   /* Forma */
   --fmc-radius-sm: 6px;
@@ -236,6 +238,7 @@
   --fmc-resolvido-bg: rgba(16, 185, 129, 0.14);
   --fmc-resolvido-fg: #6ee7b7;
   --fmc-resolvido-dot: #34d399;
+  --fmc-guardado-traco: #facc15;
 
   --fmc-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
   --fmc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);

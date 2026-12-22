@@ -77,11 +77,11 @@ describe('ReportarPage', () => {
     criar();
     const botao = () => el().querySelector('ion-button[type="submit"]') as HTMLElement & { disabled: boolean };
     expect(botao().disabled).toBe(true);
-    expect(el().textContent).toContain('Para criar, falta: categoria, título, descrição, bloco e piso.');
+    expect(el().textContent).toContain('Para criar, falta: categoria, título, bloco e piso.');
 
     pagina.form.patchValue({ categoria: 'Tomada', titulo: 'Tomadas sem corrente' });
     fixture.detectChanges();
-    expect(el().textContent).toContain('Para criar, falta: descrição, bloco e piso.');
+    expect(el().textContent).toContain('Para criar, falta: bloco e piso.');
 
     preencher();
     fixture.detectChanges();

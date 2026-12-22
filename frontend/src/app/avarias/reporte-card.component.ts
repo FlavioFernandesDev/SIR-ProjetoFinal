@@ -7,8 +7,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte } from '../core/modelos';
-import { AfetadosComponent } from '../shared/afetados.component';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
+import { ContadoresComponent } from '../shared/contadores.component';
 import { fotoParaCartao, haQuantoTempo, textoLocal } from '../shared/formatos';
 import { GuardarComponent } from '../shared/guardar.component';
 
@@ -17,7 +17,7 @@ import { GuardarComponent } from '../shared/guardar.component';
   selector: 'app-reporte-card',
   templateUrl: 'reporte-card.component.html',
   styleUrls: ['reporte-card.component.scss'],
-  imports: [RouterLink, IonCard, IonRouterLink, NgIcon, TranslatePipe, AfetadosComponent, GuardarComponent],
+  imports: [RouterLink, IonCard, IonRouterLink, NgIcon, TranslatePipe, ContadoresComponent, GuardarComponent],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideClock, lucideImageOff, lucideMapPin })],
 })
 export class ReporteCardComponent {

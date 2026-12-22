@@ -7,7 +7,7 @@ article {
   position: relative;
 }
 
-.afetados {
+.contadores {
   position: absolute;
   bottom: var(--fmc-space-3);
   left: var(--fmc-space-3);
@@ -46,6 +46,11 @@ h1 {
   margin: 0;
   font-size: var(--fmc-text-lg);
   overflow-wrap: anywhere;
+}
+
+/* Sem descrição, o espaço antes da lista fica no título. */
+h1:not(:has(+ .descricao)) {
+  margin-bottom: var(--fmc-space-6);
 }
 
 /* Mantém as mudanças de linha de quem escreveu. */

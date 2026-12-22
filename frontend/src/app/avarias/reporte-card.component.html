@@ -17,7 +17,7 @@
     <span class="fmc-badge estado" [attr.data-estado]="reporte().estado">{{
       'estados.' + reporte().estado | translate
     }}</span>
-    <app-afetados class="afetados" [reporte]="reporte()" />
+    <app-contadores class="contadores" [reporte]="reporte()" />
   </div>
 
   <div class="corpo">
@@ -27,7 +27,6 @@
     </span>
 
     <h2 class="titulo">{{ reporte().titulo }}</h2>
-    <p class="descricao">{{ reporte().descricao }}</p>
 
     <dl class="detalhes">
       <div>

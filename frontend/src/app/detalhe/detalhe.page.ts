@@ -24,8 +24,8 @@ import { AuthService } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte, ReporteDetalhe } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
-import { AfetadosComponent } from '../shared/afetados.component';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
+import { ContadoresComponent } from '../shared/contadores.component';
 import { mensagemDeErro } from '../shared/erros';
 import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
 import { GuardarComponent } from '../shared/guardar.component';
@@ -49,7 +49,7 @@ import { GuardarComponent } from '../shared/guardar.component';
     IonToolbar,
     NgIcon,
     TranslatePipe,
-    AfetadosComponent,
+    ContadoresComponent,
     GuardarComponent,
   ],
   viewProviders: [

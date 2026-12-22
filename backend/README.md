@@ -79,7 +79,7 @@ Corpo do `POST` (JSON, sem foto):
 }
 ```
 
-`local.sala` é opcional. `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados.
+`descricao` e `local.sala` são opcionais. `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados.
 
 ### Votos ("Também me afeta")
 
@@ -90,7 +90,7 @@ Corpo do `POST` (JSON, sem foto):
 
 ### Guardados
 
-Cada utilizador tem a sua lista de guardados e só ele a vê. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem também `guardado: true|false` em cada reporte.
+Cada utilizador tem a sua lista de guardados e só ele a vê; o que é público é o número de pessoas que guardaram cada reporte (`totalGuardados`). Com sessão iniciada, a lista, o detalhe e os semelhantes trazem também `guardado: true|false` em cada reporte.
 
 ### Estados (só técnicos)
 

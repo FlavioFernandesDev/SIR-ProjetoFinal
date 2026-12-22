@@ -74,8 +74,8 @@
       </ion-input>
       <ion-textarea
         formControlName="descricao"
+        [label]="'reportar.descricao' | translate"
         labelPlacement="stacked"
-        [required]="true"
         fill="outline"
         [placeholder]="'reportar.descricaoDica' | translate"
         [autoGrow]="true"
@@ -83,11 +83,7 @@
         [counter]="true"
         [maxlength]="limites.descricao.max"
         [errorText]="'reportar.descricaoErro' | translate"
-      >
-        <div slot="label">
-          {{ 'reportar.descricao' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
-        </div>
-      </ion-textarea>
+      />
 
       <!-- Foto (opcional) -->
       <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />

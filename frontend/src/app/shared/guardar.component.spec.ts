@@ -8,6 +8,7 @@ import { reporteFalso } from '../../testing/reportes-falsos';
 import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
 import type { Reporte } from '../core/modelos';
 
+import { ContadoresComponent } from './contadores.component';
 import { GuardarComponent } from './guardar.component';
 
 describe('GuardarComponent', () => {
@@ -52,6 +53,25 @@ describe('GuardarComponent', () => {
     lista.tocar();
     http.expectOne((p) => p.method === 'PUT' && p.url.endsWith('/reportes/7/guardar')).flush({ guardado: true });
     expect([lista.cheio(), detalhe.cheio(), outra.cheio()]).toEqual([true, true, false]);
+  });
+
+  it('o número de pessoas que guardaram muda logo ao guardar', async () => {
+    criar(true);
+    const reporte = reporteFalso({ id: '7', totalGuardados: 4, guardado: false });
+    const contadores = TestBed.createComponent(ContadoresComponent);
+    contadores.componentRef.setInput('reporte', reporte);
+    const total = () => {
+      contadores.detectChanges();
+      return contadores.nativeElement.querySelector('.guardados').textContent;
+    };
+    const marcador = botao(reporte);
+    expect(total()).toContain('Guardada por 4 pessoas');
+    marcador.tocar();
+    expect(total()).toContain('Guardada por 5 pessoas');
+    // Se a API falhar, volta ao que estava.
+    http.expectOne((p) => p.method === 'PUT').flush({}, { status: 500, statusText: 'x' });
+    await contadores.whenStable();
+    expect(total()).toContain('Guardada por 4 pessoas');
   });
 
   it('dois toques seguidos só fazem um pedido', () => {

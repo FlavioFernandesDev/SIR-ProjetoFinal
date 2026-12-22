@@ -576,6 +576,7 @@ ion-router-outlet ion-content::part(scroll) {
 }
 
 /* Marcador cheio quando a avaria está guardada (o svg vem do ng-icon, por isso a regra é global). */
-app-guardar .guardado svg {
-  fill: currentColor;
+app-guardar .guardado svg,
+app-contadores .guardado svg {
+  fill: var(--fmc-guardado);
 }

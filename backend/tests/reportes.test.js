@@ -53,6 +53,17 @@ function criarNaBd(extra = {}) {
 const votantes = (n) => Array.from({ length: n }, () => new mongoose.Types.ObjectId());
 
 describe("POST /api/reportes", () => {
+  it("a descrição é opcional", async () => {
+    for (const descricao of [undefined, "", "   "]) {
+      const res = await request(app)
+        .post("/api/reportes")
+        .set("Authorization", `Bearer ${token}`)
+        .send(novo({ descricao }));
+      assert.equal(res.status, 201);
+      assert.equal("descricao" in res.body.reporte, false);
+    }
+  });
+
   it("exige sessão iniciada", async () => {
     const res = await request(app).post("/api/reportes").send(novo());
     assert.equal(res.status, 401);
@@ -95,7 +106,6 @@ describe("POST /api/reportes", () => {
     const casos = [
       [novo({ titulo: "" }), /título/],
       [novo({ titulo: "ab" }), /título/],
-      [novo({ descricao: undefined }), /descrição/],
       [novo({ categoria: "Elevador" }), /categoria/],
       [novo({ categoria: undefined }), /categoria/],
       [novo({ local: { bloco: "Z", piso: 1 } }), /bloco/],

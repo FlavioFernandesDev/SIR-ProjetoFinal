@@ -148,6 +148,7 @@ module.exports = {
             type: "boolean",
             description: "Só vem com sessão iniciada: se o utilizador já votou (o autor conta sempre como votado)",
           },
+          totalGuardados: { type: "integer", example: 4, description: "Quantas pessoas guardaram o reporte" },
           guardado: {
             type: "boolean",
             description: "Só vem com sessão iniciada: se o utilizador tem o reporte nos guardados",
@@ -163,21 +164,21 @@ module.exports = {
       },
       NovoReporte: {
         type: "object",
-        required: ["titulo", "descricao", "categoria", "local"],
+        required: ["titulo", "categoria", "local"],
         properties: {
           titulo: { type: "string", minLength: 3, maxLength: 100, example: "Projetor sem HDMI" },
-          descricao: { type: "string", minLength: 5, maxLength: 1000, example: "O cabo HDMI da sala não funciona." },
+          descricao: { type: "string", maxLength: 1000, example: "O cabo HDMI da sala não funciona." },
           categoria: { type: "string", enum: Reporte.CATEGORIAS },
           local: { $ref: "#/components/schemas/Local" },
         },
       },
       NovoReporteComFoto: {
         type: "object",
-        required: ["titulo", "descricao", "categoria", "local[bloco]", "local[piso]"],
+        required: ["titulo", "categoria", "local[bloco]", "local[piso]"],
         description: "Os campos de `local` enviam-se como `local[bloco]`, `local[piso]` e `local[sala]`.",
         properties: {
           titulo: { type: "string", minLength: 3, maxLength: 100 },
-          descricao: { type: "string", minLength: 5, maxLength: 1000 },
+          descricao: { type: "string", maxLength: 1000 },
           categoria: { type: "string", enum: Reporte.CATEGORIAS },
           "local[bloco]": { type: "string", enum: Reporte.BLOCOS },
           "local[piso]": { type: "integer", minimum: Reporte.PISO_MIN, maximum: Reporte.PISO_MAX },

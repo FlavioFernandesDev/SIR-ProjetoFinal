@@ -31,17 +31,30 @@ function textoOpcional(valor, nome) {
   return valor;
 }
 
-// Com sessão iniciada, cada reporte diz se o utilizador já votou (para o botão "Também me afeta")
+// Quantas pessoas guardaram cada reporte: Map de id para número (quem não está no mapa tem 0).
+async function contarGuardados(ids) {
+  const contagens = await User.aggregate([
+    { $match: { guardados: { $in: ids } } },
+    { $unwind: "$guardados" },
+    { $match: { guardados: { $in: ids } } },
+    { $group: { _id: "$guardados", total: { $sum: 1 } } },
+  ]);
+  return new Map(contagens.map((c) => [String(c._id), c.total]));
+}
+
+// Junta a cada reporte quantas pessoas o guardaram. Com sessão iniciada, cada reporte diz também se o utilizador já votou (para o botão "Também me afeta")
 // e se o tem nos guardados.
 // A lista de quem votou nunca sai da API; só se consulta aqui, para o próprio utilizador.
-async function comDadosDoUtilizador(reportes, utilizador) {
-  if (!utilizador) return reportes;
+async function comContagens(reportes, utilizador) {
+  const contagens = await contarGuardados(reportes.map((r) => r._id));
+  const dados = reportes.map((r) => ({ ...r.toJSON(), totalGuardados: contagens.get(r.id) ?? 0 }));
+  if (!utilizador) return dados;
   const votados = await Reporte.find({ _id: { $in: reportes.map((r) => r._id) }, votos: utilizador._id }).distinct(
     "_id"
   );
   const ids = new Set(votados.map(String));
   const guardados = new Set(utilizador.guardados.map(String));
-  return reportes.map((r) => ({ ...r.toJSON(), jaVotei: ids.has(r.id), guardado: guardados.has(r.id) }));
+  return dados.map((r) => ({ ...r, jaVotei: ids.has(r.id), guardado: guardados.has(r.id) }));
 }
 
 // A lista pública e "os meus" são iguais; só muda o filtro extra.
@@ -75,7 +88,7 @@ async function listarReportes(req, res, filtroExtra = {}) {
       .limit(limite),
   ]);
 
-  res.json({ total, pagina, limite, reportes: await comDadosDoUtilizador(reportes, req.utilizador) });
+  res.json({ total, pagina, limite, reportes: await comContagens(reportes, req.utilizador) });
 }
 
 async function listar(req, res) {
@@ -111,6 +124,7 @@ async function respostaDetalhe(reporte, utilizador) {
   await reporte.populate("historico.por", "nome perfil");
   const dados = reporte.toJSON();
   delete dados.autor;
+  dados.totalGuardados = (await contarGuardados([reporte._id])).get(reporte.id) ?? 0;
   dados.historico = dados.historico.map((entrada) => ({
     ...entrada,
     por: entrada.por?.perfil === "tecnico" ? entrada.por.nome : undefined,
@@ -138,7 +152,7 @@ async function criar(req, res) {
   // (a foto só entra como ficheiro, no campo "foto" de um pedido multipart).
   const reporte = new Reporte({
     titulo: textoOpcional(corpo.titulo, "O título"),
-    descricao: textoOpcional(corpo.descricao, "A descrição"),
+    descricao: textoOpcional(corpo.descricao, "A descrição")?.trim() || undefined,
     categoria: textoOpcional(corpo.categoria, "A categoria"),
     local: {
       bloco: textoOpcional(local.bloco, "O bloco"),
@@ -304,7 +318,7 @@ async function semelhantes(req, res) {
     .sort({ totalVotos: -1, createdAt: -1, _id: -1 })
     .limit(MAXIMO_SEMELHANTES);
 
-  res.json({ total: reportes.length, reportes: await comDadosDoUtilizador(reportes, req.utilizador) });
+  res.json({ total: reportes.length, reportes: await comContagens(reportes, req.utilizador) });
 }
 
 module.exports = { listar, meus, guardados, guardar, retirarGuardado, obter, criar, votar, mudarEstado, semelhantes };

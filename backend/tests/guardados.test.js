@@ -102,6 +102,24 @@ describe("guardados", () => {
     assert.equal("guardado" in (await pedir("get", "")).body.reportes[0], false);
   });
 
+  it("mostra a todos quantas pessoas guardaram cada reporte", async () => {
+    await pedir("put", `/${reporte.id}/guardar`, ana);
+    await pedir("put", `/${reporte.id}/guardar`, rui);
+    await pedir("put", `/${outro.id}/guardar`, rui);
+    for (const token of [undefined, ana]) {
+      const lista = (await pedir("get", "", token)).body.reportes;
+      assert.deepEqual(Object.fromEntries(lista.map((r) => [r.id, r.totalGuardados])), {
+        [reporte.id]: 2,
+        [outro.id]: 1,
+      });
+      assert.equal((await pedir("get", `/${reporte.id}`, token)).body.reporte.totalGuardados, 2);
+    }
+    await pedir("delete", `/${reporte.id}/guardar`, rui);
+    await pedir("delete", `/${outro.id}/guardar`, rui);
+    assert.equal((await pedir("get", `/${reporte.id}`)).body.reporte.totalGuardados, 1);
+    assert.equal((await pedir("get", `/${outro.id}`)).body.reporte.totalGuardados, 0);
+  });
+
   it("funciona em contas criadas antes de haver guardados", async () => {
     await User.collection.updateMany({}, { $unset: { guardados: "" } });
     assert.equal((await pedir("get", "/guardados", ana)).body.total, 0);

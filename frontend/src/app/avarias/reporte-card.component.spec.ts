@@ -26,7 +26,7 @@ describe('ReporteCardComponent', () => {
     );
     expect(el.querySelector('img')?.getAttribute('src')).toContain('/upload/c_fill,');
     expect(el.querySelector('.titulo')?.textContent).toContain('Projetor sem cabo HDMI');
-    expect(el.querySelector('.descricao')?.textContent).toContain('O cabo HDMI');
+    expect(el.textContent).not.toContain('O cabo HDMI da sala');
     expect(el.querySelector('.categoria')?.textContent).toContain('Projetor');
     expect(el.textContent).toContain('Bloco B, Piso 1, B.1.4');
     expect(el.textContent).toContain('12 pessoas afetadas');

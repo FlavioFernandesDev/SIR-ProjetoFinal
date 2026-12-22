@@ -45,7 +45,7 @@
           <span>{{ 'cartao.semFoto' | translate }}</span>
         </div>
         }
-        <app-afetados class="afetados" aria-live="polite" [reporte]="r" />
+        <app-contadores class="contadores" aria-live="polite" [reporte]="r" />
       </div>
 
       <div class="etiquetas">
@@ -57,7 +57,9 @@
       </div>
 
       <h1>{{ r.titulo }}</h1>
+      @if (r.descricao) {
       <p class="descricao">{{ r.descricao }}</p>
+      }
 
       <ion-list inset lines="full">
         <ion-item>

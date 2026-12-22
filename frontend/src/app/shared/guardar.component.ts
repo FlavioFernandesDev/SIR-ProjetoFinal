@@ -36,12 +36,20 @@ import { mensagemDeErro } from './erros';
     ion-button {
       --color: var(--fmc-text);
       --border-radius: 50%;
+      --background-hover: transparent;
       --padding-start: 0;
       --padding-end: 0;
       width: 40px;
       height: 40px;
       min-height: 40px;
       margin: 0;
+      /* Sem fundo: o contorno na cor da superfície deixa ver o ícone por cima de qualquer foto. */
+      filter: drop-shadow(0 0 0.5px var(--fmc-surface)) drop-shadow(0 0 0.5px var(--fmc-surface))
+        drop-shadow(0 0 1px var(--fmc-surface));
+    }
+
+    .guardado {
+      --color: var(--fmc-guardado-traco);
     }
   `,
   imports: [IonButton, NgIcon, TranslatePipe],

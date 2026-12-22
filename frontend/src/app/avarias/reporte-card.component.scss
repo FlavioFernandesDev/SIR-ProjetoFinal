@@ -59,21 +59,17 @@
   background: linear-gradient(var(--fmc-badge-bg), var(--fmc-badge-bg)), var(--fmc-surface);
 }
 
-.media .afetados {
+.media .contadores {
   position: absolute;
   bottom: var(--fmc-space-3);
   left: var(--fmc-space-3);
 }
 
-/* No canto da foto, sobre a superfície opaca para se ver em qualquer imagem. */
 .guardar {
   position: absolute;
   top: var(--fmc-space-2);
   right: var(--fmc-space-2);
   z-index: 1;
-  border: 1px solid var(--fmc-border);
-  border-radius: 50%;
-  background: var(--fmc-surface);
 }
 
 /* Detalhes */
@@ -94,16 +90,6 @@
   font-size: var(--fmc-text-base);
   line-height: 1.3;
   letter-spacing: -0.01em;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.descricao {
-  color: var(--fmc-text-muted);
-  font-size: var(--fmc-text-sm);
-  line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

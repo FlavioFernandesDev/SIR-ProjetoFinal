@@ -108,7 +108,7 @@ export class ReportarPage {
     }),
     descricao: new FormControl('', {
       nonNullable: true,
-      validators: [tamanhoTexto(LIMITES.descricao.min, LIMITES.descricao.max)],
+      validators: [tamanhoTexto(0, LIMITES.descricao.max)],
     }),
     categoria: new FormControl<Categoria | null>(null, Validators.required),
     bloco: new FormControl<Bloco | null>(null, Validators.required),
@@ -222,7 +222,7 @@ export class ReportarPage {
     const v = this.form.getRawValue();
     const dados: NovoReporte = {
       titulo: v.titulo.trim(),
-      descricao: v.descricao.trim(),
+      descricao: v.descricao.trim() || undefined,
       categoria: v.categoria as Categoria,
       local: { bloco: v.bloco as Bloco, piso: v.piso as number, sala: v.sala.trim() || undefined },
     };

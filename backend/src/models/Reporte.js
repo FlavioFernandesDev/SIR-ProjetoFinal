@@ -26,11 +26,10 @@ const reporteSchema = new mongoose.Schema(
       minlength: [3, "O título tem de ter pelo menos 3 caracteres"],
       maxlength: [100, "O título não pode ter mais de 100 caracteres"],
     },
+    // Opcional.
     descricao: {
       type: String,
-      required: [true, "A descrição é obrigatória"],
       trim: true,
-      minlength: [5, "A descrição tem de ter pelo menos 5 caracteres"],
       maxlength: [1000, "A descrição não pode ter mais de 1000 caracteres"],
     },
     // URL da foto no Cloudinary e o id público dela (para a poder apagar).
