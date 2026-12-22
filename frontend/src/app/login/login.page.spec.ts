@@ -28,7 +28,7 @@ describe('LoginPage', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    navegar = vi.spyOn(TestBed.inject(NavController), 'navigateRoot').mockResolvedValue(true);
+    navegar = vi.spyOn(TestBed.inject(NavController), 'navigateBack').mockResolvedValue(true);
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     return fixture.componentInstance as unknown as {
@@ -74,7 +74,7 @@ describe('LoginPage', () => {
       utilizador: { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' },
     });
     await envio;
-    expect(navegar).toHaveBeenCalledWith('/tabs/reportar', { animated: true, animationDirection: 'back' });
+    expect(navegar).toHaveBeenCalledWith('/tabs/reportar');
   });
 
   it('ao criar conta a confirmação tem de ser igual à palavra-passe', async () => {
@@ -135,12 +135,12 @@ describe('LoginPage', () => {
   it('a seta volta à página de onde se veio', () => {
     const pagina = criar('/tabs/reportar', '/tabs/definicoes');
     pagina.voltar();
-    expect(navegar).toHaveBeenCalledWith('/tabs/definicoes', { animated: true, animationDirection: 'back' });
+    expect(navegar).toHaveBeenCalledWith('/tabs/definicoes');
   });
 
   it('sem página de origem a seta volta às avarias', () => {
     const pagina = criar('/tabs/reportar');
     pagina.voltar();
-    expect(navegar).toHaveBeenCalledWith('/tabs/avarias', { animated: true, animationDirection: 'back' });
+    expect(navegar).toHaveBeenCalledWith('/tabs/avarias');
   });
 });

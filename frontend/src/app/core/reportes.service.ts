@@ -4,6 +4,7 @@ import { firstValueFrom, map, type Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
+import { AuthService } from './auth.service';
 import type { Categoria, ListaReportes, Local, NovoReporte, Reporte } from './modelos';
 
 /** A API devolve no máximo 100 por página. */
@@ -12,6 +13,7 @@ export const LIMITE_LISTA = 100;
 @Injectable({ providedIn: 'root' })
 export class ReportesService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
   readonly url = `${environment.apiUrl}/reportes`;
 
   /** Sobe sempre que se cria um reporte ou se vota: as listas voltam a pedir os dados. */
@@ -19,11 +21,12 @@ export class ReportesService {
 
   /**
    * Lista de reportes que se volta a pedir sozinha quando a categoria muda
-   * (ou depois de criar/votar). Tem de ser criada num campo de um componente.
+   * (ou depois de criar/votar, ou de entrar/sair: o "já votei" depende da sessão). Tem de ser criada num campo de um componente.
    */
   lista(categoria: () => Categoria | null): HttpResourceRef<ListaReportes | undefined> {
     return httpResource<ListaReportes>(() => {
       this.versao();
+      this.auth.utilizador();
       const params: Record<string, string | number> = { limite: LIMITE_LISTA };
       const escolhida = categoria();
       if (escolhida) params['categoria'] = escolhida;

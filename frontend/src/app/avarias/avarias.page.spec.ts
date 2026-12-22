@@ -4,6 +4,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
+import { AuthService } from '../core/auth.service';
 import type { Reporte } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 
@@ -53,6 +54,22 @@ describe('AvariasPage', () => {
   });
 
   afterEach(() => http.verify());
+
+  it('ao entrar volta a pedir a lista (o "já votei" depende da sessão) sem esconder a atual', async () => {
+    localStorage.clear();
+    await responder(reportes);
+    const entrar = TestBed.inject(AuthService).entrar('ana@ipvc.pt', 'segredo123');
+    http
+      .expectOne((p) => p.url.endsWith('/auth/login'))
+      .flush({ token: 't', utilizador: { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' } });
+    await entrar;
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(titulos()).toHaveLength(3);
+    await responder([reportes[0]]);
+    expect(titulos()).toHaveLength(1);
+    localStorage.clear();
+  });
 
   it('mostra um cartão por avaria, pela ordem da API', async () => {
     const pedido = await responder(reportes);

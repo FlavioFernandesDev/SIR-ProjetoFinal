@@ -139,7 +139,7 @@ export class LoginPage {
 
   /** Desistir: volta à página de onde se veio (não à que pediu sessão, que não abre sem ela). */
   protected voltar(): void {
-    void this.nav.navigateRoot(this.origem, { animated: true, animationDirection: 'back' });
+    void this.nav.navigateBack(this.origem);
   }
 
   protected mudarModo(valor: unknown): void {
@@ -172,7 +172,7 @@ export class LoginPage {
     try {
       if (this.modo() === 'registo') await this.auth.registar(nome.trim(), email.trim(), password);
       else await this.auth.entrar(email.trim(), password);
-      await this.nav.navigateRoot(this.destino, { animated: true, animationDirection: 'back' });
+      await this.nav.navigateBack(this.destino);
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
     } finally {

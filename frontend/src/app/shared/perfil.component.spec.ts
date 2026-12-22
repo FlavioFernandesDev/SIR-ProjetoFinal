@@ -16,11 +16,11 @@ describe('PerfilComponent', () => {
   }
 
   it('sem sessão mostra o botão de entrar, que abre o login', () => {
-    const navegar = vi.spyOn(TestBed.inject(NavController), 'navigateRoot').mockResolvedValue(true);
+    const navegar = vi.spyOn(TestBed.inject(NavController), 'navigateForward').mockResolvedValue(true);
     const el = criar();
     expect(el.querySelector('ion-avatar')).toBeNull();
     el.querySelector<HTMLElement>('ion-button[aria-label="Entrar"]')!.click();
-    expect(navegar).toHaveBeenCalledWith('/login', { animated: true, queryParams: { voltar: '/', origem: '/' } });
+    expect(navegar).toHaveBeenCalledWith('/login', { queryParams: { voltar: '/', origem: '/' } });
   });
 
   it('com sessão mostra a foto de perfil em vez do botão', () => {

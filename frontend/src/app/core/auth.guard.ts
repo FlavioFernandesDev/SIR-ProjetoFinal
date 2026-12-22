@@ -12,7 +12,8 @@ import { AuthService } from './auth.service';
 export const exigirSessao: CanActivateFn = (_rota, estado) => {
   if (inject(AuthService).autenticado()) return true;
 
-  // Abre o login com a transição do Ionic.
+  // Abre o login por cima das tabs ('forward'), que ficam vivas: com 'root' eram destruídas e, ao voltar,
+  // recarregavam a meio da transição.
   // Não chega chamar setDirection aqui: o redirecionamento cancela esta navegação e o NavController
   // repõe a direção ao cancelar. Por isso marca-se no início da navegação seguinte (a do /login).
   const nav = inject(NavController);
@@ -24,7 +25,7 @@ export const exigirSessao: CanActivateFn = (_rota, estado) => {
       filter((evento) => evento instanceof NavigationStart),
       take(1),
     )
-    .subscribe(() => nav.setDirection('root', true));
+    .subscribe(() => nav.setDirection('forward'));
 
   return router.createUrlTree(['/login'], { queryParams: { voltar: estado.url, origem } });
 };

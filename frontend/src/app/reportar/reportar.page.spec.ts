@@ -142,14 +142,14 @@ describe('ReportarPage', () => {
   it('se a sessão expirou (401) vai para o login e volta ao Reportar depois', async () => {
     comSessao();
     criar();
-    const navegar = vi.spyOn(TestBed.inject(NavController), 'navigateRoot').mockResolvedValue(true);
+    const navegar = vi.spyOn(TestBed.inject(NavController), 'navigateForward').mockResolvedValue(true);
     preencher();
     const envio = pagina.enviar();
     http
       .expectOne((p) => p.method === 'POST')
       .flush({ erro: 'Sessão inválida ou expirada' }, { status: 401, statusText: 'x' });
     await envio;
-    expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { voltar: '/tabs/reportar' }, animated: true });
+    expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { voltar: '/tabs/reportar' } });
   });
 
   it('Sair termina a sessão e volta às avarias', () => {
