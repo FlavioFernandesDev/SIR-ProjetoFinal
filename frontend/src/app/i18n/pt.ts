@@ -81,6 +81,7 @@ export const pt = {
     historico: 'Histórico',
     criado: 'Reporte criado',
     por: 'por {{nome}}',
+    retirarVoto: 'Retirar voto',
     resolvido: 'Esta avaria já foi resolvida, por isso não aceita votos.',
     erro: 'Não foi possível carregar a avaria',
   },

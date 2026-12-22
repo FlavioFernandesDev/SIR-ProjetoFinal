@@ -82,6 +82,7 @@ export const fr: Textos = {
     historico: 'Historique',
     criado: 'Signalement créé',
     por: 'par {{nome}}',
+    retirarVoto: 'Retirer mon vote',
     resolvido: 'Cette panne est résolue, elle n’accepte plus de votes.',
     erro: 'Impossible de charger la panne',
   },

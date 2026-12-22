@@ -59,11 +59,6 @@ ion-item ng-icon[slot='start'] {
   margin-inline-end: var(--fmc-space-3);
 }
 
-ion-button ng-icon[slot='start'] {
-  margin-inline-end: var(--fmc-space-2);
-  color: inherit;
-}
-
 ion-label p {
   color: var(--fmc-text-muted);
   font-size: var(--fmc-text-xs);
@@ -74,18 +69,31 @@ ion-label p {
   overflow-wrap: anywhere;
 }
 
+/* Espaço para o fim da página não ficar escondido atrás do botão. */
+.com-votar {
+  padding-bottom: 56px;
+}
+
 .votar {
-  max-width: 720px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: calc(720px + 2 * var(--fmc-space-4));
   margin: 0 auto;
-  padding: var(--fmc-space-2) var(--fmc-space-4);
+  padding: var(--fmc-space-4);
+  padding-bottom: calc(var(--fmc-space-4) + env(safe-area-inset-bottom));
+  pointer-events: none; /* à volta do botão continua a tocar-se na página */
 
   ion-button {
     margin: 0;
+    border-radius: var(--fmc-radius);
+    box-shadow: var(--fmc-shadow-float);
+    pointer-events: auto;
   }
+}
 
-  p {
-    margin: var(--fmc-space-2) 0;
-    font-size: var(--fmc-text-sm);
-    text-align: center;
-  }
+.resolvido {
+  margin: var(--fmc-space-4) 0 0;
+  font-size: var(--fmc-text-sm);
+  text-align: center;
 }

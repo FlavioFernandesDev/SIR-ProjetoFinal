@@ -8,9 +8,24 @@
 </ion-header>
 
 <ion-content>
+  @if (reporte(); as r) { @if (r.estado !== 'Resolvido') {
+  <!-- Flutua por cima da página enquanto se faz scroll. -->
+  <div slot="fixed" class="votar">
+    <ion-button
+      expand="block"
+      size="large"
+      [fill]="r.jaVotei ? 'outline' : 'solid'"
+      [disabled]="aVotar()"
+      (click)="votar()"
+    >
+      {{ (r.jaVotei ? 'detalhe.retirarVoto' : 'reportar.tambemMeAfeta') | translate }}
+    </ion-button>
+  </div>
+  } }
+
   <div class="fmc-page">
     @if (reporte(); as r) {
-    <article>
+    <article [class.com-votar]="r.estado !== 'Resolvido'">
       @if (foto(); as url) {
       <img
         class="foto"
@@ -57,6 +72,10 @@
         </ion-item>
       </ion-list>
 
+      @if (r.estado === 'Resolvido') {
+      <p class="resolvido fmc-muted">{{ 'detalhe.resolvido' | translate }}</p>
+      }
+
       <h2>{{ 'detalhe.historico' | translate }}</h2>
       <ion-list inset lines="full">
         @for (h of r.historico; track $index) {
@@ -93,26 +112,3 @@
     }
   </div>
 </ion-content>
-
-@if (reporte(); as r) {
-<ion-footer>
-  <ion-toolbar>
-    <div class="votar">
-      @if (r.estado === 'Resolvido') {
-      <p class="fmc-muted">{{ 'detalhe.resolvido' | translate }}</p>
-      } @else {
-      <ion-button
-        expand="block"
-        size="large"
-        [fill]="r.jaVotei ? 'outline' : 'solid'"
-        [disabled]="aVotar()"
-        (click)="votar()"
-      >
-        <ng-icon slot="start" [name]="r.jaVotei ? 'lucideCheck' : 'lucideUsers'" size="20" aria-hidden="true" />
-        {{ (r.jaVotei ? 'reportar.votaste' : 'reportar.tambemMeAfeta') | translate }}
-      </ion-button>
-      }
-    </div>
-  </ion-toolbar>
-</ion-footer>
-}

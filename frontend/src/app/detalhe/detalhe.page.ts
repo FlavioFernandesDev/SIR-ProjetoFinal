@@ -6,7 +6,6 @@ import {
   IonButton,
   IonButtons,
   IonContent,
-  IonFooter,
   IonHeader,
   IonItem,
   IonLabel,
@@ -18,7 +17,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck, lucideClock, lucideMapPin, lucideTriangleAlert, lucideUsers } from '@ng-icons/lucide';
+import { lucideClock, lucideMapPin, lucideTriangleAlert, lucideUsers } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
@@ -39,7 +38,6 @@ import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
     IonButton,
     IonButtons,
     IonContent,
-    IonFooter,
     IonHeader,
     IonItem,
     IonLabel,
@@ -53,7 +51,6 @@ import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
   viewProviders: [
     provideIcons({
       ...ICONES_CATEGORIAS,
-      lucideCheck,
       lucideClock,
       lucideMapPin,
       lucideTriangleAlert,

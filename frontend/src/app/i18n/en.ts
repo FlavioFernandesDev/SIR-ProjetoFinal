@@ -82,6 +82,7 @@ export const en: Textos = {
     historico: 'History',
     criado: 'Report created',
     por: 'by {{nome}}',
+    retirarVoto: 'Remove vote',
     resolvido: 'This issue has been resolved, so it no longer accepts votes.',
     erro: 'Could not load the issue',
   },

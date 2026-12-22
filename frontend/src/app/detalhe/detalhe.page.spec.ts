@@ -17,7 +17,7 @@ describe('DetalhePage', () => {
   const toast = vi.fn();
 
   const el = (): HTMLElement => fixture.nativeElement;
-  const botao = (): HTMLElement | null => el().querySelector('ion-footer ion-button');
+  const botao = (): HTMLElement | null => el().querySelector('.votar ion-button');
 
   function criar(comSessao: boolean): void {
     if (comSessao) {
@@ -95,7 +95,7 @@ describe('DetalhePage', () => {
     expect(navegar).toHaveBeenCalledWith('/login', { queryParams: { voltar: '/avarias/7', origem: '/avarias/7' } });
   });
 
-  it('com sessão vota e atualiza o número e o botão', async () => {
+  it('com sessão vota e, ao tocar outra vez, retira o voto', async () => {
     criar(true);
     await responder({ jaVotei: false });
     expect(botao()!.textContent).toContain('Também me afeta');
@@ -103,8 +103,14 @@ describe('DetalhePage', () => {
     http.expectOne((p) => p.url.endsWith('/reportes/7/votos')).flush({ totalVotos: 4, jaVotei: true });
     await estabilizar();
     expect(el().textContent).toContain('4 pessoas afetadas');
-    expect(botao()!.textContent).toContain('Votaste');
+    expect(botao()!.textContent).toContain('Retirar voto');
     expect(toast).toHaveBeenCalledTimes(1);
+
+    botao()!.click();
+    http.expectOne((p) => p.url.endsWith('/reportes/7/votos')).flush({ totalVotos: 3, jaVotei: false });
+    await estabilizar();
+    expect(el().textContent).toContain('3 pessoas afetadas');
+    expect(botao()!.textContent).toContain('Também me afeta');
   });
 
   it('no próprio reporte explica porque não pode votar', async () => {
@@ -125,7 +131,7 @@ describe('DetalhePage', () => {
     criar(true);
     await responder({ estado: 'Resolvido' });
     expect(botao()).toBeNull();
-    expect(el().querySelector('ion-footer')?.textContent).toContain('já foi resolvida');
+    expect(el().querySelector('.resolvido')?.textContent).toContain('já foi resolvida');
   });
 
   it('se a avaria não existir diz isso', async () => {
