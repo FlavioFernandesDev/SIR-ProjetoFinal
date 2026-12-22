@@ -122,8 +122,6 @@ export const fr: Textos = {
       piso: 'étage',
       sala: 'salle (trop long)',
     },
-    sessao: 'Session ouverte : {{nome}}.',
-    sair: 'Se déconnecter',
     criado: 'Signalement créé avec succès.',
     votoObrigado: 'Merci ! Ton vote aide à donner la priorité à cette panne.',
     votoRetirado: 'Vote retiré.',

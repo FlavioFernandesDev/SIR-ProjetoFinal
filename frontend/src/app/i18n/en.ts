@@ -121,8 +121,6 @@ export const en: Textos = {
       piso: 'floor',
       sala: 'room (too long)',
     },
-    sessao: 'Logged in as {{nome}}.',
-    sair: 'Log out',
     criado: 'Report created successfully.',
     votoObrigado: 'Thank you! Your vote helps to prioritise this issue.',
     votoRetirado: 'Vote removed.',

@@ -2,12 +2,12 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { NavController, ToastController } from '@ionic/angular';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { authInterceptor } from '../core/auth.interceptor';
-import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
+import { CHAVE_SESSAO } from '../core/auth.service';
 import { ReportesService } from '../core/reportes.service';
 
 import { ReportarPage } from './reportar.page';
@@ -152,13 +152,11 @@ describe('ReportarPage', () => {
     expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { voltar: '/tabs/reportar' } });
   });
 
-  it('Sair termina a sessão e volta às avarias', () => {
+  it('não mostra a sessão nem o Sair (terminar sessão está nas Definições)', () => {
     comSessao();
     criar();
-    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    (fixture.componentInstance as unknown as { sair(): void }).sair();
-    expect(TestBed.inject(AuthService).autenticado()).toBe(false);
-    expect(navegar).toHaveBeenCalledWith('/tabs/avarias');
+    expect(el().textContent).not.toContain('Sessão iniciada');
+    expect(el().textContent).not.toContain('Sair');
   });
 
   it('com bloco, piso e categoria procura reportes semelhantes e mostra-os', async () => {

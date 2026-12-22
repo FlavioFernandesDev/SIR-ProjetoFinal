@@ -211,11 +211,6 @@
       </ion-button>
       @if (!formValido()) {
       <p id="em-falta" class="em-falta fmc-muted">{{ 'reportar.falta' | translate: { campos: emFalta() } }}</p>
-      } @if (auth.utilizador(); as utilizador) {
-      <p class="sessao fmc-muted">
-        {{ 'reportar.sessao' | translate: { nome: utilizador.nome } }}
-        <ion-button fill="clear" size="small" (click)="sair()">{{ 'reportar.sair' | translate }}</ion-button>
-      </p>
       }
     </form>
     }

@@ -32,7 +32,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 import { ReporteCardComponent } from '../avarias/reporte-card.component';
-import { AuthService } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
 import {
   BLOCOS,
@@ -88,7 +87,6 @@ function tamanhoTexto(min: number, max: number): ValidatorFn {
   ],
 })
 export class ReportarPage {
-  protected readonly auth = inject(AuthService);
   protected readonly idioma = inject(IdiomaService);
   private readonly reportes = inject(ReportesService);
   private readonly toasts = inject(ToastController);
@@ -245,12 +243,6 @@ export class ReportarPage {
     } finally {
       this.aEnviar.set(false);
     }
-  }
-
-  /** Terminar sessão: sem conta não se pode reportar, por isso volta-se às avarias. */
-  protected sair(): void {
-    this.auth.sair();
-    void this.router.navigateByUrl('/tabs/avarias');
   }
 
   protected novoReporte(): void {

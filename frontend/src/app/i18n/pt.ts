@@ -120,8 +120,6 @@ export const pt = {
       piso: 'piso',
       sala: 'sala (demasiado longa)',
     },
-    sessao: 'Sessão iniciada como {{nome}}.',
-    sair: 'Sair',
     criado: 'Reporte criado com sucesso.',
     votoObrigado: 'Obrigado! O teu voto ajuda a dar prioridade a esta avaria.',
     votoRetirado: 'Voto retirado.',
