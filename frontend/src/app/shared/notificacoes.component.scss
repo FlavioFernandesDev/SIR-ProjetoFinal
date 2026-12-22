@@ -55,13 +55,19 @@
   }
 }
 
+@media (min-width: 992px) {
+  .popover-notificacoes {
+    --topo: calc(var(--fmc-barra-altura) - 4px);
+  }
+}
+
 /* Canto superior direito do painel por baixo do sino: alinhado à direita com o botão
  * (ver --margem-direita) e 4px abaixo dele (o botão acaba a 48px). O Ionic põe o left/top em
  * estilo inline, por isso é preciso !important. */
 .popover-notificacoes::part(content) {
   left: auto !important;
   right: calc(var(--margem-direita) + var(--ion-safe-area-right, 0px));
-  top: calc(52px + var(--ion-safe-area-top, 0px)) !important;
+  top: calc(var(--topo, 52px) + var(--ion-safe-area-top, 0px)) !important;
   transform-origin: right top !important; /* a animação de entrada cresce a partir do sino */
   border-radius: 16px;
   overflow: hidden;

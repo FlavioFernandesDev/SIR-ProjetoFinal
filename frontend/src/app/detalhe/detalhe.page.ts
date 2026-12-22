@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -21,6 +22,7 @@ import { lucideArrowUp, lucideClock, lucideMapPin, lucideTriangleAlert } from '@
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
+import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte, ReporteDetalhe } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
@@ -47,6 +49,7 @@ import { GuardarComponent } from '../shared/guardar.component';
     IonTitle,
     IonToolbar,
     NgIcon,
+    NgTemplateOutlet,
     TranslatePipe,
     GuardarComponent,
   ],
@@ -65,6 +68,7 @@ export class DetalhePage {
   private readonly nav = inject(NavController);
   private readonly toasts = inject(ToastController);
   protected readonly reportes = inject(ReportesService);
+  protected readonly ecra = inject(EcraService);
   protected readonly idioma = inject(IdiomaService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 

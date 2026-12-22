@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonButtons, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+
+import { EcraService } from '../core/ecra.service';
 
 import { MarcaComponent } from './marca.component';
 import { NotificacoesComponent } from './notificacoes.component';
@@ -15,4 +17,6 @@ import { PerfilComponent } from './perfil.component';
   styleUrls: ['header.component.scss'],
   imports: [IonHeader, IonToolbar, IonTitle, IonButtons, MarcaComponent, NotificacoesComponent, PerfilComponent],
 })
-export class HeaderComponent {}
+export class HeaderComponent {
+  protected readonly ecra = inject(EcraService);
+}

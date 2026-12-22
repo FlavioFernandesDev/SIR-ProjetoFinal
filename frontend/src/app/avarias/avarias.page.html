@@ -15,6 +15,7 @@
 
     <!-- Pesquisa e categorias -->
     <div class="filtros">
+      @if (!ecra.desktop()) {
       <ion-searchbar
         [placeholder]="'avarias.procurarDica' | translate"
         [value]="pesquisa()"
@@ -22,6 +23,7 @@
         (ionInput)="pesquisar($event)"
         [attr.aria-label]="'avarias.procurar' | translate"
       />
+      }
 
       <div class="categorias" role="group" [attr.aria-label]="'avarias.filtrar' | translate">
         <ion-chip

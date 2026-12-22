@@ -13,6 +13,7 @@ export const en: Textos = {
     verificaLigacao: 'Check your internet connection and try again.',
   },
   tabs: { avarias: 'Issues', reportar: 'Report', definicoes: 'Settings' },
+  barra: { navegacao: 'Main navigation', conta: 'Your account' },
   perfil: {
     de: "{{nome}}'s profile",
     titulo: 'Profile',

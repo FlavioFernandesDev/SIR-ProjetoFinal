@@ -12,6 +12,7 @@ export const pt = {
     verificaLigacao: 'Verifica a ligação à internet e tenta outra vez.',
   },
   tabs: { avarias: 'Avarias', reportar: 'Reportar', definicoes: 'Definições' },
+  barra: { navegacao: 'Navegação principal', conta: 'A tua conta' },
   perfil: {
     de: 'Perfil de {{nome}}',
     titulo: 'Perfil',

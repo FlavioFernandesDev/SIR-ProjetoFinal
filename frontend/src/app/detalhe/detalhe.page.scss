@@ -127,3 +127,49 @@ ion-label p {
   font-size: var(--fmc-text-sm);
   text-align: center;
 }
+
+/* Desktop: foto e histórico à esquerda; à direita o resto e o voto, sempre à vista durante o scroll. */
+@media (min-width: 992px) {
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--fmc-space-10);
+    max-width: none;
+    padding-bottom: 0;
+  }
+
+  .info {
+    position: sticky;
+    top: var(--fmc-space-4);
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+  }
+
+  .etiquetas {
+    margin-top: 0;
+  }
+
+  h1 {
+    font-size: var(--fmc-text-xl);
+  }
+
+  .sem-foto {
+    height: 360px;
+  }
+
+  .votar-lado {
+    display: flex;
+    gap: var(--fmc-space-2);
+    margin-top: var(--fmc-space-4);
+
+    ion-button {
+      flex: 1;
+      margin: 0;
+    }
+
+    .votos {
+      box-shadow: none;
+    }
+  }
+}

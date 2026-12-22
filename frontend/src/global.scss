@@ -563,6 +563,76 @@ ion-spinner {
   }
 }
 
+/* Desktop: a navegação está na barra do topo (app-barra), fixa por cima de todas as páginas. */
+@media (min-width: 992px) {
+  ion-app > ion-router-outlet {
+    top: var(--fmc-barra-altura);
+  }
+
+  ion-tab-bar {
+    display: none;
+  }
+
+  /* Páginas que usam a largura toda. */
+  app-detalhe,
+  app-guardados,
+  app-meus-reportes {
+    --fmc-content-max: var(--fmc-desktop-max);
+  }
+
+  /* O cabeçalho de cada página passa a ser só o título, alinhado com o conteúdo. */
+  ion-router-outlet ion-header {
+    background: var(--fmc-bg);
+
+    ion-toolbar {
+      --background: transparent;
+      --border-width: 0;
+      max-width: var(--fmc-content-max);
+      margin: 0 auto;
+      padding-top: var(--fmc-space-4);
+    }
+
+    ion-title {
+      padding-inline: var(--fmc-space-2);
+      font-size: var(--fmc-text-lg);
+    }
+  }
+
+  ion-header + ion-content .fmc-page {
+    padding-top: var(--fmc-space-4);
+  }
+
+  app-login {
+    --fmc-content-max: 436px;
+  }
+
+  /* Os avisos do topo aparecem por baixo da barra, sem tapar a navegação. */
+  ion-toast {
+    top: var(--fmc-barra-altura);
+    height: calc(100% - var(--fmc-barra-altura));
+  }
+
+  /* Os menus abrem sem escurecer a página; a borda separa-os do fundo. */
+  ion-popover {
+    --backdrop-opacity: 0;
+
+    &::part(content) {
+      border: 1px solid var(--fmc-border-strong);
+    }
+  }
+
+  /* Estão na barra do topo: não precisam de seta para voltar. */
+  app-guardados ion-back-button,
+  app-meus-reportes ion-back-button {
+    display: none;
+  }
+
+  app-guardados ion-title,
+  app-meus-reportes ion-title {
+    padding-inline-start: var(--fmc-space-1);
+  }
+}
+
 /* Transição entre páginas no Firefox: sem isto, a página antiga voltava a aparecer por cima durante alguns
    frames no fim do fade. Com will-change a página nova mantém a sua camada até a animação acabar mesmo. */
 ion-router-outlet > .ion-page {

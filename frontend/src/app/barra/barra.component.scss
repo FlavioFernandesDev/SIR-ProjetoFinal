@@ -1,0 +1,132 @@
+.barra {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: var(--fmc-barra-altura);
+  border-bottom: 1px solid var(--fmc-border);
+  background: var(--fmc-bar);
+}
+
+/* Alinhado com o conteúdo das páginas (mesma largura e margens do .fmc-page). */
+.interior {
+  display: flex;
+  align-items: center;
+  gap: var(--fmc-space-6);
+  max-width: var(--fmc-desktop-max);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--fmc-space-4);
+}
+
+.logo {
+  border-radius: var(--fmc-radius-sm);
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: var(--fmc-space-5);
+  height: 100%;
+}
+
+/* Página atual: texto forte e uma linha encostada ao fundo da barra. */
+.ligacao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--fmc-text-muted);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &[aria-current] {
+    color: var(--fmc-text);
+  }
+
+  &[aria-current]::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--fmc-text);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+ion-searchbar {
+  --placeholder-font-style: normal;
+  flex: 1;
+  min-width: 140px;
+  max-width: 400px;
+  margin-inline-start: auto;
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--fmc-space-2);
+
+  ion-button {
+    margin: 0;
+  }
+
+  .reportar {
+    margin-inline-end: var(--fmc-space-1);
+
+    ng-icon {
+      margin-inline-end: 6px;
+    }
+  }
+}
+
+.redondo {
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 50%;
+  --color: var(--fmc-text);
+  width: 40px;
+  height: 40px;
+}
+
+/* Menu da conta */
+.menu-conta {
+  --width: 260px;
+  --offset-y: 8px;
+}
+
+.quem {
+  display: flex;
+  flex-direction: column;
+  padding: var(--fmc-space-3) var(--fmc-space-4);
+  border-bottom: 1px solid var(--fmc-border);
+  font-size: var(--fmc-text-xs);
+  overflow-wrap: anywhere;
+
+  strong {
+    font-size: var(--fmc-text-sm);
+    font-weight: 600;
+  }
+}
+
+ion-item {
+  --min-height: 44px;
+
+  ng-icon {
+    margin-inline-end: var(--fmc-space-3);
+    color: var(--fmc-text-muted);
+  }
+}
+
+.sair {
+  --color: var(--ion-color-danger);
+
+  ng-icon {
+    color: inherit;
+  }
+}

@@ -14,6 +14,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideBellOff } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
 import { NotificacoesService } from '../core/notificacoes.service';
 
@@ -46,6 +47,8 @@ export class NotificacoesComponent {
   protected readonly notificacoes = inject(NotificacoesService);
   protected readonly idioma = inject(IdiomaService);
 
+  private readonly ecra = inject(EcraService);
+
   protected readonly aberto = signal(false);
   /** O clique que abriu o painel: o popover aparece junto ao botão. */
   protected evento: Event | undefined;
@@ -62,7 +65,12 @@ export class NotificacoesComponent {
 
   protected readonly haQuantoTempo = haQuantoTempo;
 
+  /** No desktop o sino não está sempre no mesmo sítio: o painel alinha-se com ele ao abrir. */
+  protected readonly margem = signal<number | null>(null);
+
   protected abrir(evento: Event): void {
+    const sino = (evento.currentTarget as HTMLElement).getBoundingClientRect();
+    this.margem.set(this.ecra.desktop() ? window.innerWidth - sino.right : null);
     this.evento = evento;
     this.aberto.set(true);
   }

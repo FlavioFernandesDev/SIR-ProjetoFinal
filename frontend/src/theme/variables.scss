@@ -85,6 +85,8 @@
 
   /* Largura máxima do conteúdo no desktop */
   --fmc-content-max: 720px;
+  --fmc-desktop-max: 1200px; // barra do topo e páginas com grelha de cartões
+  --fmc-barra-altura: 64px;
 
   /* ======================================================================
    * Variáveis do Ionic

@@ -4,8 +4,10 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
 import { CATEGORIAS, type Categoria, type Reporte } from '../core/modelos';
+import { PesquisaService } from '../core/pesquisa.service';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { normalizar } from '../shared/formatos';
@@ -43,7 +45,9 @@ export class AvariasPage {
   /** Filtro por categoria: é feito pela API. */
   protected readonly categoria = signal<Categoria | null>(null);
   /** Pesquisa por texto: a API ainda não a tem, por isso é feita aqui sobre os reportes recebidos. */
-  protected readonly pesquisa = signal('');
+  protected readonly pesquisa = inject(PesquisaService).termo;
+  /** No desktop a pesquisa está na barra do topo. */
+  protected readonly ecra = inject(EcraService);
 
   protected readonly lista = inject(ReportesService).lista(this.categoria);
 

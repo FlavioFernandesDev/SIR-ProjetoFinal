@@ -18,6 +18,20 @@
   }
 }
 
+/* Com rato, o cartão levanta-se um pouco para se ver que abre. */
+@media (hover: hover) and (min-width: 992px) {
+  .cartao {
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  :host(:hover) .cartao {
+    border-color: var(--fmc-border-strong);
+    box-shadow: var(--fmc-shadow-float);
+  }
+}
+
 /* Foto (16:9) */
 .media {
   position: relative;

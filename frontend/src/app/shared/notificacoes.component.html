@@ -13,6 +13,7 @@
   [isOpen]="aberto()"
   [event]="evento"
   alignment="end"
+  [style.--margem-direita.px]="margem()"
   (didDismiss)="aberto.set(false)"
 >
   <ng-template>

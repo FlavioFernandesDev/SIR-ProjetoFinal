@@ -1,12 +1,15 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>
-      <app-marca />
-    </ion-title>
+<!-- No desktop a navegação está na barra do topo (app-barra). -->
+@if (!ecra.desktop()) {
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>
+        <app-marca />
+      </ion-title>
 
-    <ion-buttons slot="end">
-      <app-notificacoes />
-      <app-perfil />
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+      <ion-buttons slot="end">
+        <app-notificacoes />
+        <app-perfil />
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+}

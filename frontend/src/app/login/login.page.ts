@@ -72,6 +72,17 @@ type Modo = 'entrar' | 'registo';
       margin-bottom: var(--fmc-space-8);
     }
 
+    /* Desktop: o logo já está na barra do topo e a seta alinha-se com o formulário. */
+    @media (min-width: 992px) {
+      .topo app-marca {
+        display: none;
+      }
+
+      .topo {
+        margin: 0;
+      }
+    }
+
     .explicacao {
       margin: var(--fmc-space-4) 0 0;
       font-size: var(--fmc-text-sm);

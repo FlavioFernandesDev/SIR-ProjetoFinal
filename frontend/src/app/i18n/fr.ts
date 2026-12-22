@@ -13,6 +13,7 @@ export const fr: Textos = {
     verificaLigacao: 'Vérifie ta connexion Internet et réessaie.',
   },
   tabs: { avarias: 'Pannes', reportar: 'Signaler', definicoes: 'Paramètres' },
+  barra: { navegacao: 'Navigation principale', conta: 'Ton compte' },
   perfil: {
     de: 'Profil de {{nome}}',
     titulo: 'Profil',
