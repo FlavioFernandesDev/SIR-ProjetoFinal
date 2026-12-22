@@ -55,8 +55,8 @@ export class PerfilComponent {
     addIcons({ personAddOutline });
   }
 
-  /** Abre o login e, depois de entrar, volta à página atual. Sem animação, como no auth.guard.ts. */
+  /** Abre o login e, depois de entrar, volta à página atual. */
   protected entrar(): void {
-    void this.nav.navigateRoot('/login', { animated: false, queryParams: { voltar: this.router.url } });
+    void this.nav.navigateRoot('/login', { animated: true, queryParams: { voltar: this.router.url } });
   }
 }

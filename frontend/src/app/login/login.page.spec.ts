@@ -72,7 +72,7 @@ describe('LoginPage', () => {
       utilizador: { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' },
     });
     await envio;
-    expect(navegar).toHaveBeenCalledWith('/tabs/reportar', { animated: false });
+    expect(navegar).toHaveBeenCalledWith('/tabs/reportar', { animated: true, animationDirection: 'back' });
   });
 
   it('ao criar conta a confirmação tem de ser igual à palavra-passe', async () => {
@@ -116,6 +116,6 @@ describe('LoginPage', () => {
   it('a seta volta às avarias', () => {
     const pagina = criar('/tabs/reportar');
     pagina.voltar();
-    expect(navegar).toHaveBeenCalledWith('/tabs/avarias', { animated: false });
+    expect(navegar).toHaveBeenCalledWith('/tabs/avarias', { animated: true, animationDirection: 'back' });
   });
 });

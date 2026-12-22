@@ -12,9 +12,9 @@ import { AuthService } from './auth.service';
 export const exigirSessao: CanActivateFn = (_rota, estado) => {
   if (inject(AuthService).autenticado()) return true;
 
-  // Abre o login sem animação: a animação do Ionic mostrava o login transparente por cima das avarias.
+  // Abre o login com a transição do Ionic.
   // Não chega chamar setDirection aqui: o redirecionamento cancela esta navegação e o NavController
-  // repõe a animação ao cancelar. Por isso marca-se no início da navegação seguinte (a do /login).
+  // repõe a direção ao cancelar. Por isso marca-se no início da navegação seguinte (a do /login).
   const nav = inject(NavController);
   const router = inject(Router);
   router.events
@@ -22,7 +22,7 @@ export const exigirSessao: CanActivateFn = (_rota, estado) => {
       filter((evento) => evento instanceof NavigationStart),
       take(1),
     )
-    .subscribe(() => nav.setDirection('root', false));
+    .subscribe(() => nav.setDirection('root', true));
 
   return router.createUrlTree(['/login'], { queryParams: { voltar: estado.url } });
 };

@@ -37,6 +37,11 @@ const igualAPassword: ValidatorFn = (controlo) =>
   selector: 'app-login',
   templateUrl: 'login.page.html',
   styles: `
+    /* Fundo opaco: a toolbar é transparente e, na transição, via-se a página de trás. */
+    :host {
+      background: var(--ion-background-color);
+    }
+
     /* No topo só a seta: toolbar transparente e sem a linha por baixo. */
     .sem-barra ion-toolbar {
       --background: transparent;
@@ -116,9 +121,9 @@ export class LoginPage {
     password.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => confirmar.updateValueAndValidity());
   }
 
-  /** Desistir: volta às avarias (a página que pediu sessão não abre sem ela). Sem animação, como ao entrar. */
+  /** Desistir: volta às avarias (a página que pediu sessão não abre sem ela). */
   protected voltar(): void {
-    void this.nav.navigateRoot('/tabs/avarias', { animated: false });
+    void this.nav.navigateRoot('/tabs/avarias', { animated: true, animationDirection: 'back' });
   }
 
   protected mudarModo(valor: unknown): void {
@@ -148,7 +153,7 @@ export class LoginPage {
     try {
       if (this.modo() === 'registo') await this.auth.registar(nome.trim(), email.trim(), password);
       else await this.auth.entrar(email.trim(), password);
-      await this.nav.navigateRoot(this.destino, { animated: false });
+      await this.nav.navigateRoot(this.destino, { animated: true, animationDirection: 'back' });
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
     } finally {

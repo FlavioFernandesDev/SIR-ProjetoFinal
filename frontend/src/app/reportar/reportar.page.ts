@@ -239,7 +239,7 @@ export class ReportarPage {
       // Sessão expirada (o interceptor já a terminou): entrar outra vez e voltar ao formulário,
       // que continua preenchido.
       if (erro instanceof HttpErrorResponse && erro.status === 401) {
-        void this.nav.navigateRoot(['/login'], { queryParams: { voltar: '/tabs/reportar' }, animated: false });
+        void this.nav.navigateRoot(['/login'], { queryParams: { voltar: '/tabs/reportar' }, animated: true });
       }
     } finally {
       this.aEnviar.set(false);

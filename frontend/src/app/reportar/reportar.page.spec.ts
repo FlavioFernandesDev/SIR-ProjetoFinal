@@ -149,7 +149,7 @@ describe('ReportarPage', () => {
       .expectOne((p) => p.method === 'POST')
       .flush({ erro: 'Sessão inválida ou expirada' }, { status: 401, statusText: 'x' });
     await envio;
-    expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { voltar: '/tabs/reportar' }, animated: false });
+    expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { voltar: '/tabs/reportar' }, animated: true });
   });
 
   it('Sair termina a sessão e volta às avarias', () => {
