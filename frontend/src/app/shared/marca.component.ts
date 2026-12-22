@@ -11,7 +11,7 @@ import { TemaService } from '../core/tema.service';
   `,
   styles: `
     :host {
-      display: inline-flex;
+      display: flex; /* inline-flex deixava espaço por baixo e subia o logo no cabeçalho */
       align-items: center;
       gap: 10px;
     }
