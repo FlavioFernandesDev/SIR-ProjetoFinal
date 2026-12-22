@@ -20,8 +20,8 @@ export const routes: Routes = [
         loadComponent: () => import('../reportar/reportar.page').then((m) => m.ReportarPage),
       },
       {
-        path: 'guardado',
-        loadComponent: () => import('../guardado/guardado.page').then((m) => m.GuardadoPage),
+        path: 'definicoes',
+        loadComponent: () => import('../definicoes/definicoes.page').then((m) => m.DefinicoesPage),
       },
       {
         path: '',

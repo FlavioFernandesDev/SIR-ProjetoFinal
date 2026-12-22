@@ -1,0 +1,24 @@
+<app-header />
+
+<ion-content>
+  <div class="fmc-page">
+    <header class="fmc-page-header">
+      <h1>Definições</h1>
+    </header>
+
+    <section class="fmc-stack">
+      <h2 id="titulo-tema">Tema</h2>
+      <ion-segment aria-labelledby="titulo-tema" [value]="tema()" (ionChange)="mudarTema($event.detail.value)">
+        <ion-segment-button value="sistema">
+          <ion-label>Sistema</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="claro">
+          <ion-label>Claro</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="escuro">
+          <ion-label>Escuro</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </section>
+  </div>
+</ion-content>
