@@ -50,6 +50,13 @@ describe('MeusReportesPage', () => {
     expect(texto()).toContain('Porta não fecha');
   });
 
+  it('enquanto carrega mostra cartões esqueleto, que saem quando chegam os reportes', async () => {
+    const esqueletos = () => fixture.nativeElement.querySelectorAll('app-reporte-esqueleto').length;
+    expect(esqueletos()).toBe(3);
+    await responder([reporteFalso({ id: '1' })]);
+    expect(esqueletos()).toBe(0);
+  });
+
   it('sem reportes mostra o estado vazio', async () => {
     await responder([]);
     expect(texto()).toContain('Ainda não reportaste avarias');

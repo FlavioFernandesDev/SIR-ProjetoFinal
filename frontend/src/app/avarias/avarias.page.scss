@@ -54,30 +54,6 @@ ion-searchbar {
   }
 }
 
-/* Esqueleto enquanto carrega */
-.esqueleto {
-  overflow: hidden;
-}
-
-.esqueleto-foto {
-  display: block;
-  margin: 0;
-  aspect-ratio: 16 / 9;
-  height: auto;
-  --border-radius: 0;
-}
-
-.esqueleto-corpo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fmc-space-2);
-  padding: var(--fmc-space-4);
-
-  ion-skeleton-text {
-    margin: 0;
-  }
-}
-
 /* Estados vazio / erro */
 .fmc-empty {
   h2 {

@@ -24,8 +24,10 @@
       <ion-button fill="outline" (click)="lista.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
     </div>
     } @else if (!lista.hasValue()) {
-    <div class="fmc-empty" aria-busy="true">
-      <ion-spinner [attr.aria-label]="'meusReportes.aCarregar' | translate" />
+    <div class="grelha" role="status" aria-busy="true" [attr.aria-label]="'meusReportes.aCarregar' | translate">
+      @for (i of esqueletos; track i) {
+      <app-reporte-esqueleto />
+      }
     </div>
     } @else {
     <div class="grelha">

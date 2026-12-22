@@ -62,15 +62,7 @@
     } @else if (primeiraCarga()) {
     <div class="grelha" aria-busy="true" [attr.aria-label]="'avarias.aCarregarLista' | translate">
       @for (i of esqueletos; track i) {
-      <div class="fmc-surface esqueleto">
-        <ion-skeleton-text [animated]="true" class="esqueleto-foto" />
-        <div class="esqueleto-corpo">
-          <ion-skeleton-text [animated]="true" style="width: 30%; height: 20px" />
-          <ion-skeleton-text [animated]="true" style="width: 85%; height: 18px" />
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 14px" />
-          <ion-skeleton-text [animated]="true" style="width: 55%; height: 14px" />
-        </div>
-      </div>
+      <app-reporte-esqueleto />
       }
     </div>
     } @else if (reportes().length === 0) {

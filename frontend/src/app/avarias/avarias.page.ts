@@ -1,13 +1,5 @@
 import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
-import {
-  IonButton,
-  IonChip,
-  IonContent,
-  IonRefresher,
-  IonRefresherContent,
-  IonSearchbar,
-  IonSkeletonText,
-} from '@ionic/angular';
+import { IonButton, IonChip, IonContent, IonRefresher, IonRefresherContent, IonSearchbar } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -20,6 +12,7 @@ import { normalizar } from '../shared/formatos';
 import { HeaderComponent } from '../shared/header.component';
 
 import { ReporteCardComponent } from './reporte-card.component';
+import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
 
 @Component({
   selector: 'app-avarias',
@@ -31,11 +24,11 @@ import { ReporteCardComponent } from './reporte-card.component';
     IonRefresherContent,
     IonSearchbar,
     IonChip,
-    IonSkeletonText,
     IonButton,
     NgIcon,
     TranslatePipe,
     ReporteCardComponent,
+    ReporteEsqueletoComponent,
     HeaderComponent,
   ],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideLayoutGrid, lucideSearchX, lucideTriangleAlert })],
