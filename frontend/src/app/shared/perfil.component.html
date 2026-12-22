@@ -1,10 +1,10 @@
 @if (auth.utilizador(); as utilizador) {
-  <!-- Por agora só um boneco; quando houver foto de perfil entra aqui um <img>. -->
-  <ion-avatar role="img" [attr.aria-label]="'Perfil de ' + utilizador.nome">
-    <ng-icon name="lucideUser" size="18" aria-hidden="true" />
+  <!-- Por agora é sempre a imagem de "sem foto"; depois entra aqui a foto do utilizador. -->
+  <ion-avatar>
+    <img src="assets/perfil/sem-foto.svg" [alt]="'Perfil de ' + utilizador.nome" />
   </ion-avatar>
 } @else {
   <ion-button fill="clear" shape="round" aria-label="Entrar" (click)="entrar()">
-    <ng-icon name="lucideLogIn" size="22" aria-hidden="true" />
+    <ion-icon name="person-add-outline" aria-hidden="true" />
   </ion-button>
 }

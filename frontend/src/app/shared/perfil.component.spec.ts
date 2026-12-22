@@ -27,7 +27,7 @@ describe('PerfilComponent', () => {
     const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' };
     localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
     const el = criar();
-    expect(el.querySelector('ion-avatar')?.getAttribute('aria-label')).toBe('Perfil de Ana');
+    expect(el.querySelector('ion-avatar img')?.getAttribute('alt')).toBe('Perfil de Ana');
     expect(el.querySelector('ion-button')).toBeNull();
   });
 });
