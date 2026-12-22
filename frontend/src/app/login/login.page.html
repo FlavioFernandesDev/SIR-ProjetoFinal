@@ -18,71 +18,79 @@
     </header>
 
     <ion-segment [value]="modo()" (ionChange)="mudarModo($event.detail.value)">
-      <ion-segment-button value="entrar">
+      <ion-segment-button value="entrar" contentId="login-entrar">
         <ion-label>Entrar</ion-label>
       </ion-segment-button>
-      <ion-segment-button value="registo">
+      <ion-segment-button value="registo" contentId="login-registo">
         <ion-label>Criar conta</ion-label>
       </ion-segment-button>
     </ion-segment>
 
     <p class="fmc-muted explicacao">Para criar um reporte ou votar precisas de uma conta.</p>
 
-    <form class="fmc-stack campos" [formGroup]="form" (ngSubmit)="enviar()">
-      @if (modo() === 'registo') {
-      <ion-input
-        formControlName="nome"
-        label="Nome"
-        labelPlacement="stacked"
-        fill="outline"
-        autocomplete="name"
-        errorText="Escreve o teu nome (pelo menos 2 letras)."
-      />
-      }
-      <ion-input
-        formControlName="email"
-        type="email"
-        label="Email"
-        labelPlacement="stacked"
-        fill="outline"
-        autocomplete="email"
-        inputmode="email"
-        errorText="Escreve um email válido."
-      />
-      <ion-input
-        formControlName="password"
-        type="password"
-        label="Palavra-passe"
-        labelPlacement="stacked"
-        fill="outline"
-        [autocomplete]="modo() === 'registo' ? 'new-password' : 'current-password'"
-        [helperText]="modo() === 'registo' && tocouPassword() ? 'Pelo menos 8 caracteres.' : ''"
-        (ionFocus)="tocouPassword.set(true)"
-        [errorText]="
-        modo() === 'registo' ? 'A palavra-passe tem de ter pelo menos 8 caracteres.' : 'Escreve a palavra-passe.'
+    <!-- Um formulário por opção, lado a lado: o Ionic desliza de um para o outro (toque no switch ou arrastar).
+         Os dois usam os mesmos dados; o que está fora do ecrã fica inert (sem foco nem leitor de ecrã). -->
+    <ion-segment-view>
+      @for (m of modos; track m) {
+      <ion-segment-content [id]="'login-' + m">
+        <form class="fmc-stack campos" [attr.inert]="m === modo() ? null : ''" [formGroup]="form" (ngSubmit)="enviar()">
+          @if (m === 'registo') {
+          <ion-input
+            formControlName="nome"
+            label="Nome"
+            labelPlacement="stacked"
+            fill="outline"
+            autocomplete="name"
+            errorText="Escreve o teu nome (pelo menos 2 letras)."
+          />
+          }
+          <ion-input
+            formControlName="email"
+            type="email"
+            label="Email"
+            labelPlacement="stacked"
+            fill="outline"
+            autocomplete="email"
+            inputmode="email"
+            errorText="Escreve um email válido."
+          />
+          <ion-input
+            formControlName="password"
+            type="password"
+            label="Palavra-passe"
+            labelPlacement="stacked"
+            fill="outline"
+            [autocomplete]="m === 'registo' ? 'new-password' : 'current-password'"
+            [helperText]="m === 'registo' && tocouPassword() ? 'Pelo menos 8 caracteres.' : ''"
+            (ionFocus)="tocouPassword.set(true)"
+            [errorText]="
+        m === 'registo' ? 'A palavra-passe tem de ter pelo menos 8 caracteres.' : 'Escreve a palavra-passe.'
       "
-      >
-        <ion-input-password-toggle slot="end" />
-      </ion-input>
-      @if (modo() === 'registo') {
-      <ion-input
-        formControlName="confirmar"
-        type="password"
-        label="Confirmar palavra-passe"
-        labelPlacement="stacked"
-        fill="outline"
-        autocomplete="new-password"
-        errorText="As palavras-passe não são iguais."
-      >
-        <ion-input-password-toggle slot="end" />
-      </ion-input>
-      } @if (erro(); as mensagem) {
-      <p class="fmc-erro" role="alert">{{ mensagem }}</p>
-      }
+          >
+            <ion-input-password-toggle slot="end" />
+          </ion-input>
+          @if (m === 'registo') {
+          <ion-input
+            formControlName="confirmar"
+            type="password"
+            label="Confirmar palavra-passe"
+            labelPlacement="stacked"
+            fill="outline"
+            autocomplete="new-password"
+            errorText="As palavras-passe não são iguais."
+          >
+            <ion-input-password-toggle slot="end" />
+          </ion-input>
+          } @if (erro(); as mensagem) {
+          <p class="fmc-erro" role="alert">{{ mensagem }}</p>
+          }
 
-      <ion-button type="submit" expand="block" size="large" [disabled]="aEnviar()">
-        {{ aEnviar() ? 'Um momento…' : modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}
-      </ion-button>
-    </form>
+          <ion-button type="submit" expand="block" size="large" [disabled]="aEnviar()">
+            {{ aEnviar() ? 'Um momento…' : m === 'entrar' ? 'Entrar' : 'Criar conta' }}
+          </ion-button>
+        </form>
+      </ion-segment-content>
+      }
+    </ion-segment-view>
   </div>
 </ion-content>

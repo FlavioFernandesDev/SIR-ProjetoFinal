@@ -101,14 +101,16 @@ describe('LoginPage', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const pagina = fixture.componentInstance as unknown as ReturnType<typeof criar>;
-    const campo = () => el.querySelector('ion-input[formControlName="confirmar"]');
-    expect(campo()).toBeNull();
+    const inerte = (modo: string) => el.querySelector(`#login-${modo} form`)?.hasAttribute('inert');
+    expect(el.querySelector('#login-entrar ion-input[formControlName="confirmar"]')).toBeNull();
+    expect(el.querySelector('#login-registo ion-input[formControlName="confirmar"]')).not.toBeNull();
+    expect([inerte('entrar'), inerte('registo')]).toEqual([false, true]);
     pagina.mudarModo('registo');
     fixture.detectChanges();
-    expect(campo()).not.toBeNull();
+    expect([inerte('entrar'), inerte('registo')]).toEqual([true, false]);
     pagina.mudarModo('entrar');
     fixture.detectChanges();
-    expect(campo()).toBeNull();
+    expect([inerte('entrar'), inerte('registo')]).toEqual([false, true]);
     pagina.form.patchValue({ email: 'ana@ipvc.pt', password: 'segredo123' });
     expect(pagina.form.valid).toBe(true);
   });
@@ -119,7 +121,7 @@ describe('LoginPage', () => {
     fixture.detectChanges();
     const pagina = fixture.componentInstance as unknown as ReturnType<typeof criar>;
     const campo = (): HTMLElement & { helperText?: string } =>
-      fixture.nativeElement.querySelector('ion-input[formControlName="password"]');
+      fixture.nativeElement.querySelector('#login-registo ion-input[formControlName="password"]');
     pagina.mudarModo('registo');
     fixture.detectChanges();
     expect(campo().helperText).toBe('');

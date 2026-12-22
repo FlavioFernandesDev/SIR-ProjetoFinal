@@ -13,6 +13,8 @@ import {
   IonLabel,
   IonSegment,
   IonSegmentButton,
+  IonSegmentContent,
+  IonSegmentView,
   NavController,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -77,8 +79,13 @@ const igualAPassword: ValidatorFn = (controlo) =>
       text-align: center;
     }
 
+    /* A vista corta o que sai dos limites: a folga (compensada na margem) deixa ver os rótulos e o foco. */
+    ion-segment-view {
+      margin: var(--fmc-space-4) calc(-1 * var(--fmc-space-2)) 0;
+    }
+
     .campos {
-      margin-top: var(--fmc-space-6);
+      padding: var(--fmc-space-2);
     }
   `,
   imports: [
@@ -87,6 +94,8 @@ const igualAPassword: ValidatorFn = (controlo) =>
     IonContent,
     IonSegment,
     IonSegmentButton,
+    IonSegmentContent,
+    IonSegmentView,
     IonLabel,
     IonInput,
     IonInputPasswordToggle,
@@ -103,6 +112,7 @@ export class LoginPage {
   private readonly nav = inject(NavController);
   private readonly destino = destinoSeguro(inject(ActivatedRoute).snapshot.queryParamMap.get('voltar'));
 
+  protected readonly modos: Modo[] = ['entrar', 'registo'];
   protected readonly modo = signal<Modo>('entrar');
   protected readonly aEnviar = signal(false);
   protected readonly erro = signal<string | null>(null);
@@ -141,6 +151,8 @@ export class LoginPage {
     password.setValidators(modo === 'registo' ? [Validators.required, Validators.minLength(8)] : [Validators.required]);
     confirmar.setValidators(modo === 'registo' ? [igualAPassword] : []);
     confirmar.reset();
+    // Cada opção tem os seus campos: passa para os outros o que já se escreveu.
+    this.form.patchValue(this.form.getRawValue());
     nome.updateValueAndValidity();
     password.updateValueAndValidity();
   }
