@@ -71,15 +71,11 @@ interface Linha {
       margin-bottom: var(--fmc-space-3);
     }
 
-    .foto ion-button,
-    .nome ion-button {
+    .foto ion-button {
       --padding-start: 0;
       --padding-end: 0;
       --border-radius: 50%;
       margin: 0;
-    }
-
-    .foto ion-button {
       width: 96px;
       height: 96px;
     }
@@ -109,20 +105,29 @@ interface Linha {
       height: 16px;
     }
 
+    /* O nome é um botão, com o aspeto do título. */
     .nome {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      --padding-start: var(--fmc-space-2);
+      --padding-end: var(--fmc-space-2);
+      --color: var(--fmc-text);
       max-width: 100%;
+      margin: 0;
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
     }
 
-    .nome ion-button {
-      --color: var(--fmc-text-muted);
-      flex-shrink: 0;
-      width: 40px;
-      height: 40px;
-      /* A área de toque tem folga à volta do ícone: puxa-se para o lápis ficar junto ao nome. */
-      margin-inline-start: calc(-1 * var(--fmc-space-1));
+    /* O espaço do lápis faz parte da última palavra e o ícone fica por cima dele: assim nunca passa sozinho
+       para a linha de baixo quando o nome ocupa várias linhas. */
+    .nome .texto {
+      padding-inline-end: 22px;
+    }
+
+    .nome ng-icon {
+      display: inline-flex;
+      margin-inline-start: -16px;
+      color: var(--fmc-text-muted);
+      vertical-align: middle;
     }
 
     ng-icon[slot='start'] {

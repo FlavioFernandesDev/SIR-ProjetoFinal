@@ -75,7 +75,7 @@ describe('PerfilPage', () => {
   });
 
   it('mostra logo o nome e o email e depois os números e a data da conta', async () => {
-    expect(el().querySelector('h1')?.textContent).toBe('Olá, Ana');
+    expect(el().querySelector('h1')?.textContent?.trim()).toBe('Olá, Ana');
     expect(el().textContent).toContain('ana@ipvc.pt');
     expect(el().querySelectorAll('ion-skeleton-text')).toHaveLength(3);
 
@@ -94,7 +94,7 @@ describe('PerfilPage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el().textContent).toContain('Não foi possível carregar o teu perfil');
-    expect(el().querySelector('h1')?.textContent).toBe('Olá, Ana');
+    expect(el().querySelector('h1')?.textContent?.trim()).toBe('Olá, Ana');
   });
 
   it('mudar o nome pede primeiro a palavra-passe e só avança se estiver certa', async () => {
@@ -126,7 +126,7 @@ describe('PerfilPage', () => {
     await guardar;
     await esperar();
     fixture.detectChanges();
-    expect(el().querySelector('h1')?.textContent).toBe('Olá, Ana Costa');
+    expect(el().querySelector('h1')?.textContent?.trim()).toBe('Olá, Ana Costa');
     expect(toast).toHaveBeenCalledWith('Nome alterado com sucesso.');
   });
 

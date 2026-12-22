@@ -26,12 +26,14 @@
         </span>
       </div>
       <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />
-      <div class="nome">
-        <h1>{{ 'perfil.ola' | translate: { nome: utilizador.nome } }}</h1>
-        <ion-button fill="clear" shape="round" [attr.aria-label]="'perfil.mudarNome' | translate" (click)="mudarNome()">
-          <ng-icon name="lucidePencil" size="16" aria-hidden="true" />
+      <h1>
+        <ion-button class="nome ion-text-wrap" fill="clear" (click)="mudarNome()">
+          <div>
+            <span class="texto">{{ 'perfil.ola' | translate: { nome: utilizador.nome } }}</span
+            ><ng-icon name="lucidePencil" size="16" role="img" [attr.aria-label]="'perfil.mudarNome' | translate" />
+          </div>
         </ion-button>
-      </div>
+      </h1>
       <p class="fmc-muted">{{ utilizador.email }}</p>
     </header>
 
