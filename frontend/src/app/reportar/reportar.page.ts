@@ -281,7 +281,12 @@ export class ReportarPage {
   }
 
   private async mostrarToast(mensagem: string, position: 'top' | 'bottom' = 'bottom'): Promise<void> {
-    const toast = await this.toasts.create({ message: mensagem, duration: 2500, position });
+    const toast = await this.toasts.create({
+      message: mensagem,
+      duration: 2500,
+      position,
+      swipeGesture: 'vertical', // arrastar para o lado de onde veio fecha-o
+    });
     await toast.present();
   }
 }

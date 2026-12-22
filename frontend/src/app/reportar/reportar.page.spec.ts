@@ -120,7 +120,7 @@ describe('ReportarPage', () => {
     fixture.detectChanges();
     expect(el().textContent).toContain('Reporte enviado!');
     expect(toast).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Reporte criado com sucesso.', position: 'top' }),
+      expect.objectContaining({ message: 'Reporte criado com sucesso.', position: 'top', swipeGesture: 'vertical' }),
     );
   });
 
