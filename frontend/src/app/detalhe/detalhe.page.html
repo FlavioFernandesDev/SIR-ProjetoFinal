@@ -6,6 +6,10 @@
     <ion-title>{{ 'detalhe.titulo' | translate }}</ion-title>
     @if (!naoExiste() && reporte(); as r) {
     <ion-buttons slot="end">
+      <span class="guardados" aria-live="polite" [title]="idioma.plural('vezesGuardada', reportes.totalGuardados(r))">
+        <span aria-hidden="true">{{ reportes.totalGuardados(r) }}</span>
+        <span class="fmc-sr-only">{{ idioma.plural('vezesGuardada', reportes.totalGuardados(r)) }}</span>
+      </span>
       <app-guardar [reporte]="r" />
     </ion-buttons>
     }
@@ -13,9 +17,15 @@
 </ion-header>
 
 <ion-content>
-  @if (!naoExiste() && reporte(); as r) { @if (r.estado !== 'Resolvido') {
-  <!-- Flutua por cima da página enquanto se faz scroll. -->
+  @if (!naoExiste() && reporte(); as r) {
+  <!-- Flutua por cima da página enquanto se faz scroll: o número de votos e, ao lado, o botão para votar. -->
   <div slot="fixed" class="votar">
+    <div class="votos" aria-live="polite" [title]="idioma.plural('afetados', r.totalVotos)">
+      <ng-icon name="lucideArrowUp" size="20" aria-hidden="true" />
+      <span aria-hidden="true">{{ r.totalVotos }}</span>
+      <span class="fmc-sr-only">{{ idioma.plural('afetados', r.totalVotos) }}</span>
+    </div>
+    @if (r.estado !== 'Resolvido') {
     <ion-button
       expand="block"
       size="large"
@@ -25,28 +35,26 @@
     >
       {{ (r.jaVotei ? 'detalhe.retirarVoto' : 'reportar.tambemMeAfeta') | translate }}
     </ion-button>
+    }
   </div>
-  } }
+  }
 
   <div class="fmc-page">
     @if (!naoExiste() && reporte(); as r) {
-    <article [class.com-votar]="r.estado !== 'Resolvido'">
-      <div class="media">
-        @if (foto(); as url) {
-        <img
-          class="foto"
-          [src]="url"
-          [alt]="'cartao.foto' | translate: { titulo: r.titulo }"
-          (error)="fotoFalhou.set(true)"
-        />
-        } @else {
-        <div class="foto sem-foto" aria-hidden="true">
-          <ng-icon [name]="iconeCategoria[r.categoria]" size="36" />
-          <span>{{ 'cartao.semFoto' | translate }}</span>
-        </div>
-        }
-        <app-contadores class="contadores" aria-live="polite" [reporte]="r" />
+    <article>
+      @if (foto(); as url) {
+      <img
+        class="foto"
+        [src]="url"
+        [alt]="'cartao.foto' | translate: { titulo: r.titulo }"
+        (error)="fotoFalhou.set(true)"
+      />
+      } @else {
+      <div class="foto sem-foto" aria-hidden="true">
+        <ng-icon [name]="iconeCategoria[r.categoria]" size="36" />
+        <span>{{ 'cartao.semFoto' | translate }}</span>
       </div>
+      }
 
       <div class="etiquetas">
         <span class="fmc-badge" [attr.data-estado]="r.estado">{{ 'estados.' + r.estado | translate }}</span>

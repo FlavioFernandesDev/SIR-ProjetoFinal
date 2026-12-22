@@ -1,16 +1,14 @@
 article {
   max-width: 720px;
   margin: 0 auto;
+  padding-bottom: 56px; /* o fim da página não fica escondido atrás do botão de votar */
 }
 
-.media {
-  position: relative;
-}
-
-.contadores {
-  position: absolute;
-  right: var(--fmc-space-3);
-  bottom: var(--fmc-space-3);
+/* Número de pessoas que guardaram, encostado ao marcador. */
+.guardados {
+  color: var(--fmc-text-muted);
+  font-size: var(--fmc-text-sm);
+  font-weight: 600;
 }
 
 /* Foto inteira, sem cortes (no cartão é cortada a 16:9). */
@@ -84,12 +82,10 @@ ion-label p {
   overflow-wrap: anywhere;
 }
 
-/* Espaço para o fim da página não ficar escondido atrás do botão. */
-.com-votar {
-  padding-bottom: 56px;
-}
-
 .votar {
+  display: flex;
+  align-items: stretch;
+  gap: var(--fmc-space-2);
   right: 0;
   bottom: 0;
   left: 0;
@@ -100,10 +96,29 @@ ion-label p {
   pointer-events: none; /* à volta do botão continua a tocar-se na página */
 
   ion-button {
+    flex: 1;
     margin: 0;
     border-radius: var(--fmc-radius);
     box-shadow: var(--fmc-shadow-float);
     pointer-events: auto;
+  }
+}
+
+.votos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 var(--fmc-space-4);
+  border: 1px solid var(--fmc-border-strong);
+  border-radius: var(--fmc-radius);
+  background: var(--fmc-surface);
+  box-shadow: var(--fmc-shadow-float);
+  font-weight: 600;
+  pointer-events: auto;
+
+  ng-icon {
+    color: var(--fmc-resolvido-dot);
   }
 }
 

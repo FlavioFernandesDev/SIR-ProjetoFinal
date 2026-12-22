@@ -136,6 +136,7 @@ describe('DetalhePage', () => {
     await responder({ estado: 'Resolvido' });
     expect(botao()).toBeNull();
     expect(el().querySelector('.resolvido')?.textContent).toContain('já foi resolvida');
+    expect(el().querySelector('.votar .votos')?.textContent).toContain('3 pessoas afetadas');
   });
 
   it('abre logo com os dados do cartão e o histórico chega depois', async () => {

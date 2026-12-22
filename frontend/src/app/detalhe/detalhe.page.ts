@@ -17,7 +17,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideClock, lucideMapPin, lucideTriangleAlert } from '@ng-icons/lucide';
+import { lucideArrowUp, lucideClock, lucideMapPin, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
@@ -25,7 +25,6 @@ import { IdiomaService } from '../core/idioma.service';
 import type { Reporte, ReporteDetalhe } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
-import { ContadoresComponent } from '../shared/contadores.component';
 import { mensagemDeErro } from '../shared/erros';
 import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
 import { GuardarComponent } from '../shared/guardar.component';
@@ -49,12 +48,12 @@ import { GuardarComponent } from '../shared/guardar.component';
     IonToolbar,
     NgIcon,
     TranslatePipe,
-    ContadoresComponent,
     GuardarComponent,
   ],
   viewProviders: [
     provideIcons({
       ...ICONES_CATEGORIAS,
+      lucideArrowUp,
       lucideClock,
       lucideMapPin,
       lucideTriangleAlert,
@@ -65,7 +64,7 @@ export class DetalhePage {
   private readonly auth = inject(AuthService);
   private readonly nav = inject(NavController);
   private readonly toasts = inject(ToastController);
-  private readonly reportes = inject(ReportesService);
+  protected readonly reportes = inject(ReportesService);
   protected readonly idioma = inject(IdiomaService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
