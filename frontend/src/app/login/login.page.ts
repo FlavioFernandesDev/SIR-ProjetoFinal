@@ -110,7 +110,11 @@ const igualAPassword: ValidatorFn = (controlo) =>
 export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly nav = inject(NavController);
-  private readonly destino = destinoSeguro(inject(ActivatedRoute).snapshot.queryParamMap.get('voltar'));
+  private readonly parametros = inject(ActivatedRoute).snapshot.queryParamMap;
+  /** Para onde ir depois de entrar. */
+  private readonly destino = destinoSeguro(this.parametros.get('voltar'));
+  /** Para onde vai a seta: a página onde se estava (sem ela, as avarias). */
+  private readonly origem = destinoSeguro(this.parametros.get('origem'));
 
   protected readonly modos: Modo[] = ['entrar', 'registo'];
   protected readonly modo = signal<Modo>('entrar');
@@ -133,9 +137,9 @@ export class LoginPage {
     password.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => confirmar.updateValueAndValidity());
   }
 
-  /** Desistir: volta às avarias (a página que pediu sessão não abre sem ela). */
+  /** Desistir: volta à página de onde se veio (não à que pediu sessão, que não abre sem ela). */
   protected voltar(): void {
-    void this.nav.navigateRoot('/tabs/avarias', { animated: true, animationDirection: 'back' });
+    void this.nav.navigateRoot(this.origem, { animated: true, animationDirection: 'back' });
   }
 
   protected mudarModo(valor: unknown): void {

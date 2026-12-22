@@ -57,6 +57,7 @@ export class PerfilComponent {
 
   /** Abre o login e, depois de entrar, volta à página atual. */
   protected entrar(): void {
-    void this.nav.navigateRoot('/login', { animated: true, queryParams: { voltar: this.router.url } });
+    const url = this.router.url;
+    void this.nav.navigateRoot('/login', { animated: true, queryParams: { voltar: url, origem: url } });
   }
 }

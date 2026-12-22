@@ -20,7 +20,7 @@ describe('PerfilComponent', () => {
     const el = criar();
     expect(el.querySelector('ion-avatar')).toBeNull();
     el.querySelector<HTMLElement>('ion-button[aria-label="Entrar"]')!.click();
-    expect(navegar).toHaveBeenCalledWith('/login', { animated: true, queryParams: { voltar: '/' } });
+    expect(navegar).toHaveBeenCalledWith('/login', { animated: true, queryParams: { voltar: '/', origem: '/' } });
   });
 
   it('com sessão mostra a foto de perfil em vez do botão', () => {

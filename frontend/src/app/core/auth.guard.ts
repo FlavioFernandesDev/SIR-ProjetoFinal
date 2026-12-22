@@ -7,7 +7,7 @@ import { AuthService } from './auth.service';
 
 /**
  * Só deixa entrar com sessão iniciada. Sem sessão vai para o /login e, depois de entrar,
- * volta à página que se queria abrir (?voltar=...).
+ * volta à página que se queria abrir (?voltar=...). A seta do login volta à página onde se estava (?origem=...).
  */
 export const exigirSessao: CanActivateFn = (_rota, estado) => {
   if (inject(AuthService).autenticado()) return true;
@@ -17,6 +17,8 @@ export const exigirSessao: CanActivateFn = (_rota, estado) => {
   // repõe a direção ao cancelar. Por isso marca-se no início da navegação seguinte (a do /login).
   const nav = inject(NavController);
   const router = inject(Router);
+  // Página onde se estava. Se já era o login não conta, senão a seta voltava ao próprio login.
+  const origem = router.url.startsWith('/login') ? undefined : router.url;
   router.events
     .pipe(
       filter((evento) => evento instanceof NavigationStart),
@@ -24,7 +26,7 @@ export const exigirSessao: CanActivateFn = (_rota, estado) => {
     )
     .subscribe(() => nav.setDirection('root', true));
 
-  return router.createUrlTree(['/login'], { queryParams: { voltar: estado.url } });
+  return router.createUrlTree(['/login'], { queryParams: { voltar: estado.url, origem } });
 };
 
 /** Para onde voltar depois de entrar: só caminhos internos da app (nunca outro site). */

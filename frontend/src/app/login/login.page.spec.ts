@@ -12,7 +12,7 @@ describe('LoginPage', () => {
   let http: HttpTestingController;
   let navegar: ReturnType<typeof vi.spyOn>;
 
-  function criar(voltar: string | null) {
+  function criar(voltar: string | null, origem?: string) {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
@@ -21,7 +21,9 @@ describe('LoginPage', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap(voltar ? { voltar } : {}) } },
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap({ ...(voltar && { voltar }), ...(origem && { origem }) }) },
+          },
         },
       ],
     });
@@ -43,7 +45,7 @@ describe('LoginPage', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const seta = el.querySelector('ion-header ion-buttons[slot="start"] ion-button');
-    expect(seta?.getAttribute('aria-label')).toBe('Voltar às avarias');
+    expect(seta?.getAttribute('aria-label')).toBe('Voltar');
     expect(seta?.querySelector('ng-icon')?.getAttribute('name')).toBe('lucideArrowLeft');
     expect(el.querySelector('ion-header ion-title')).toBeNull();
     expect(el.textContent).not.toContain('Fechar');
@@ -130,7 +132,13 @@ describe('LoginPage', () => {
     expect(campo().helperText).toBe('Pelo menos 8 caracteres.');
   });
 
-  it('a seta volta às avarias', () => {
+  it('a seta volta à página de onde se veio', () => {
+    const pagina = criar('/tabs/reportar', '/tabs/definicoes');
+    pagina.voltar();
+    expect(navegar).toHaveBeenCalledWith('/tabs/definicoes', { animated: true, animationDirection: 'back' });
+  });
+
+  it('sem página de origem a seta volta às avarias', () => {
     const pagina = criar('/tabs/reportar');
     pagina.voltar();
     expect(navegar).toHaveBeenCalledWith('/tabs/avarias', { animated: true, animationDirection: 'back' });

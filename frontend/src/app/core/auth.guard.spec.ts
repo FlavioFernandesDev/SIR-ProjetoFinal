@@ -14,9 +14,17 @@ describe('exigirSessao', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
   });
 
-  it('sem sessão manda para o /login com o caminho para voltar', () => {
+  it('sem sessão manda para o /login com o caminho para voltar e a página onde se estava', () => {
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/tabs/definicoes');
     const resultado = correr('/tabs/reportar') as UrlTree;
     expect(resultado).toBeInstanceOf(UrlTree);
+    expect(resultado.queryParams).toEqual({ voltar: '/tabs/reportar', origem: '/tabs/definicoes' });
+    expect(TestBed.inject(Router).serializeUrl(resultado)).toMatch(/^\/login\?/);
+  });
+
+  it('se já se estava no login não o guarda como página de origem', () => {
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/login?voltar=%2Ftabs%2Freportar');
+    const resultado = correr('/tabs/reportar') as UrlTree;
     expect(TestBed.inject(Router).serializeUrl(resultado)).toBe('/login?voltar=%2Ftabs%2Freportar');
   });
 
