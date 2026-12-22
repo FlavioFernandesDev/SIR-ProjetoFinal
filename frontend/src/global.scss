@@ -562,3 +562,9 @@ ion-spinner {
     padding-top: var(--fmc-space-10);
   }
 }
+
+/* Transição entre páginas no Firefox: sem isto, a página antiga voltava a aparecer por cima durante alguns
+   frames no fim do fade. Com will-change a página nova mantém a sua camada até a animação acabar mesmo. */
+ion-router-outlet > .ion-page {
+  will-change: opacity, transform;
+}
