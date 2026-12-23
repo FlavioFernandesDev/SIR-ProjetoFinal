@@ -67,6 +67,30 @@ describe('aprovar e mudar o estado', () => {
     expect(el.textContent).toContain('Nada por aprovar');
   });
 
+  it('mostra as flags e rejeita com uma nota', async () => {
+    const fixture = TestBed.createComponent(AprovarPage);
+    fixture.detectChanges();
+    const flags = [{ motivo: 'BAD_PHOTO' as const, descricao: 'A foto mostra um gato.' }];
+    pedirFila([
+      reporteFalso({ id: '5', estado: 'Em Revisão', flags }),
+      reporteFalso({ id: '6', estado: 'Em Revisão' }),
+    ]);
+    await estabilizar(fixture);
+    const el: HTMLElement = fixture.nativeElement;
+    const [comFlags, semVerificacao] = Array.from(el.querySelectorAll('app-flags'));
+    expect(comFlags.textContent).toContain('Foto suspeita');
+    expect(comFlags.textContent).toContain('A foto mostra um gato.');
+    expect(semVerificacao.textContent).toContain('Sem verificação automática.');
+
+    resposta = { role: 'confirm', data: { values: { nota: 'É falso' } } };
+    el.querySelectorAll<HTMLElement>('app-mudar-estado ion-button')[1].click();
+    await new Promise((r) => setTimeout(r));
+    const pedido = http.expectOne((p) => p.method === 'PATCH' && p.url.endsWith('/reportes/5/estado'));
+    expect(pedido.request.body).toEqual({ estado: 'Rejeitado', nota: 'É falso' });
+    pedido.flush({ reporte: reporteFalso({ id: '5', estado: 'Rejeitado' }) });
+    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith('Reporte rejeitado.'));
+  });
+
   function botaoPara(estado: Estado): HTMLElement | null {
     const fixture = TestBed.createComponent(MudarEstadoComponent);
     fixture.componentRef.setInput('reporte', reporteFalso({ id: '5', estado }));
@@ -92,5 +116,6 @@ describe('aprovar e mudar o estado', () => {
       pedido.flush({ reporte: reporteFalso({ estado: para }) });
     }
     expect(botaoPara('Resolvido')).toBeNull();
+    expect(botaoPara('Rejeitado')).toBeNull();
   });
 });

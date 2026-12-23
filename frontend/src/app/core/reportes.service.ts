@@ -50,7 +50,7 @@ export class ReportesService {
   });
   readonly totalPorAprovar = computed(() => (this.porAprovar.hasValue() ? this.porAprovar.value().total : 0));
 
-  /** Só técnicos: aprova, começa ou resolve (a API só aceita o passo seguinte). */
+  /** Só técnicos: aprova, rejeita, começa ou resolve (a API só aceita os passos permitidos). */
   async mudarEstado(id: string, estado: Estado, nota?: string): Promise<ReporteDetalhe> {
     try {
       const resposta = await firstValueFrom(

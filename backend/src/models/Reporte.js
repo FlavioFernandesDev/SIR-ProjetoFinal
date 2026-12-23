@@ -2,8 +2,13 @@ const mongoose = require("mongoose");
 
 // Valores usados nos wireframes do pitch (docs/pitch/PROMPT_FIGMA.md).
 const CATEGORIAS = ["Wi-Fi", "Projetor", "Tomada", "Casa de banho", "Ar condicionado", "Porta", "Outro"];
-// "Em Revisão": à espera que um técnico aprove; até lá só o veem o autor e os técnicos.
-const ESTADOS = ["Em Revisão", "Pendente", "Em Curso", "Resolvido"];
+// "Em Revisão": à espera de aprovação (da IA ou de um técnico). "Rejeitado": um técnico viu que era falso.
+const ESTADOS = ["Em Revisão", "Pendente", "Em Curso", "Resolvido", "Rejeitado"];
+// Nestes estados só o autor e os técnicos veem o reporte.
+const ESTADOS_PRIVADOS = ["Em Revisão", "Rejeitado"];
+// O que pode estar mal num reporte: um motivo por campo e um para conteúdo impróprio.
+const MOTIVOS_FLAG = ["BAD_TITLE", "BAD_DESCRIPTION", "BAD_PHOTO", "BAD_CATEGORY", "BAD_LOCATION", "INAPPROPRIATE"];
+const FLAG_DESCRICAO_MAX = 200;
 const BLOCOS = ["A", "B", "C"];
 const PISO_MIN = 0;
 const PISO_MAX = 3;
@@ -11,9 +16,18 @@ const PISO_MAX = 3;
 const historicoSchema = new mongoose.Schema(
   {
     estado: { type: String, enum: ESTADOS, required: true },
-    por: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    // Não vem quando a mudança foi automática (aprovado pela IA).
+    por: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     data: { type: Date, default: Date.now },
     nota: { type: String, trim: true, maxlength: 300 },
+  },
+  { _id: false }
+);
+
+const flagSchema = new mongoose.Schema(
+  {
+    motivo: { type: String, enum: MOTIVOS_FLAG, required: true },
+    descricao: { type: String, trim: true, maxlength: FLAG_DESCRICAO_MAX },
   },
   { _id: false }
 );
@@ -68,6 +82,8 @@ const reporteSchema = new mongoose.Schema(
     // Contador guardado para ordenar por votos. Mantém-se sincronizado com `votos` ao guardar.
     totalVotos: { type: Number, default: 0, min: 0 },
     historico: [historicoSchema],
+    // Suspeitas encontradas pela IA ao criar. Só os técnicos as veem.
+    flags: [flagSchema],
   },
   {
     timestamps: true,
@@ -78,6 +94,7 @@ const reporteSchema = new mongoose.Schema(
         delete ret.__v;
         delete ret.votos; // a lista de quem votou não é pública
         delete ret.fotoId;
+        delete ret.flags; // o controlador junta-as só para os técnicos
         return ret;
       },
     },
@@ -96,6 +113,9 @@ const Reporte = mongoose.model("Reporte", reporteSchema);
 module.exports = Reporte;
 module.exports.CATEGORIAS = CATEGORIAS;
 module.exports.ESTADOS = ESTADOS;
+module.exports.ESTADOS_PRIVADOS = ESTADOS_PRIVADOS;
+module.exports.MOTIVOS_FLAG = MOTIVOS_FLAG;
+module.exports.FLAG_DESCRICAO_MAX = FLAG_DESCRICAO_MAX;
 module.exports.BLOCOS = BLOCOS;
 module.exports.PISO_MIN = PISO_MIN;
 module.exports.PISO_MAX = PISO_MAX;

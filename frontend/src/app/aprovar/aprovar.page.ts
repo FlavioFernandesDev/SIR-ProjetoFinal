@@ -7,10 +7,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ReporteCardComponent } from '../avarias/reporte-card.component';
 import { ReporteEsqueletoComponent } from '../avarias/reporte-esqueleto.component';
 import { ReportesService } from '../core/reportes.service';
+import { FlagsComponent } from '../shared/flags.component';
 import { HeaderComponent } from '../shared/header.component';
 import { MudarEstadoComponent } from '../shared/mudar-estado.component';
 
-/** Só técnicos: os reportes novos, que só ficam públicos depois de aprovados aqui. */
+/** Só técnicos: os reportes que a IA não aprovou, com o motivo. Só ficam públicos se forem aprovados aqui. */
 @Component({
   selector: 'app-aprovar',
   templateUrl: 'aprovar.page.html',
@@ -38,6 +39,7 @@ import { MudarEstadoComponent } from '../shared/mudar-estado.component';
     TranslatePipe,
     ReporteCardComponent,
     ReporteEsqueletoComponent,
+    FlagsComponent,
     HeaderComponent,
     MudarEstadoComponent,
   ],

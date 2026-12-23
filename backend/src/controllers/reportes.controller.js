@@ -2,6 +2,7 @@ const Reporte = require("../models/Reporte");
 const User = require("../models/User");
 const ErroApi = require("../utils/ErroApi");
 const cloudinary = require("../config/cloudinary");
+const verificacao = require("../config/verificacao");
 
 const LIMITE_POR_OMISSAO = 20;
 const LIMITE_MAXIMO = 100;
@@ -48,6 +49,15 @@ function textoOpcional(valor, nome) {
   return valor;
 }
 
+const eTecnico = (utilizador) => utilizador?.perfil === "tecnico";
+const ePrivado = (estado) => Reporte.ESTADOS_PRIVADOS.includes(estado);
+
+// O autor não as vê, para não aprender a contornar a verificação.
+function flagsParaTecnicos(reporte, utilizador) {
+  if (!eTecnico(utilizador)) return {};
+  return { flags: reporte.flags.map(({ motivo, descricao }) => ({ motivo, descricao })) };
+}
+
 // Quantas pessoas guardaram cada reporte: Map de id para número (quem não está no mapa tem 0).
 async function contarGuardados(ids) {
   const contagens = await User.aggregate([
@@ -64,7 +74,11 @@ async function contarGuardados(ids) {
 // A lista de quem votou nunca sai da API; só se consulta aqui, para o próprio utilizador.
 async function comContagens(reportes, utilizador) {
   const contagens = await contarGuardados(reportes.map((r) => r._id));
-  const dados = reportes.map((r) => ({ ...r.toJSON(), totalGuardados: contagens.get(r.id) ?? 0 }));
+  const dados = reportes.map((r) => ({
+    ...r.toJSON(),
+    ...flagsParaTecnicos(r, utilizador),
+    totalGuardados: contagens.get(r.id) ?? 0,
+  }));
   if (!utilizador) return dados;
   const votados = await Reporte.find({ _id: { $in: reportes.map((r) => r._id) }, votos: utilizador._id }).distinct(
     "_id"
@@ -74,11 +88,9 @@ async function comContagens(reportes, utilizador) {
   return dados.map((r) => ({ ...r, jaVotei: ids.has(r.id), guardado: guardados.has(r.id) }));
 }
 
-const eTecnico = (utilizador) => utilizador?.perfil === "tecnico";
-
-// Um reporte por aprovar só existe para quem o criou e para os técnicos.
+// Um reporte por aprovar ou rejeitado só existe para quem o criou e para os técnicos.
 function podeVer(reporte, utilizador) {
-  if (reporte.estado !== "Em Revisão" || eTecnico(utilizador)) return true;
+  if (!ePrivado(reporte.estado) || eTecnico(utilizador)) return true;
   return Boolean(utilizador) && reporte.autor.equals(utilizador._id);
 }
 
@@ -118,12 +130,12 @@ async function listarReportes(req, res, filtroExtra = {}) {
   res.json({ total, pagina, limite, reportes: await comContagens(reportes, req.utilizador) });
 }
 
-// Os reportes por aprovar não entram na lista; os técnicos pedem-nos à parte, com ?estado=Em Revisão.
+// Os reportes por aprovar e os rejeitados não entram na lista; os técnicos pedem-nos à parte, com ?estado=.
 async function listar(req, res) {
-  if ([req.query.estado].flat().includes("Em Revisão") && !eTecnico(req.utilizador)) {
-    throw new ErroApi(403, "Só os técnicos veem os reportes por aprovar");
+  if ([req.query.estado].flat().some(ePrivado) && !eTecnico(req.utilizador)) {
+    throw new ErroApi(403, "Só os técnicos veem os reportes por aprovar ou rejeitados");
   }
-  return listarReportes(req, res, { estado: { $ne: "Em Revisão" } });
+  return listarReportes(req, res, { estado: { $nin: Reporte.ESTADOS_PRIVADOS } });
 }
 
 // Os reportes de quem tem sessão iniciada (ecrã "Os meus").
@@ -133,7 +145,11 @@ async function meus(req, res) {
 
 // Os reportes que quem tem sessão iniciada guardou (ecrã "Guardados").
 async function guardados(req, res) {
-  return listarReportes(req, res, { _id: { $in: req.utilizador.guardados } });
+  // Um reporte guardado pode ter sido rejeitado depois: aí só o autor o continua a ver.
+  return listarReportes(req, res, {
+    _id: { $in: req.utilizador.guardados },
+    $or: [{ estado: { $nin: Reporte.ESTADOS_PRIVADOS } }, { autor: req.utilizador._id }],
+  });
 }
 
 // Guardar e retirar podem repetir-se sem efeito: o resultado é sempre o pedido (e nunca há repetidos).
@@ -154,7 +170,7 @@ async function retirarGuardado(req, res) {
 // Detalhe de um reporte: anónimo (sem autor) e, no histórico, só com o nome dos técnicos.
 async function respostaDetalhe(reporte, utilizador) {
   await reporte.populate("historico.por", "nome perfil");
-  const dados = reporte.toJSON();
+  const dados = { ...reporte.toJSON(), ...flagsParaTecnicos(reporte, utilizador) };
   delete dados.autor;
   dados.totalGuardados = (await contarGuardados([reporte._id])).get(reporte.id) ?? 0;
   dados.historico = dados.historico.map((entrada) => ({
@@ -174,6 +190,16 @@ async function obter(req, res) {
     throw new ErroApi(404, "Reporte não encontrado");
   }
   res.json({ reporte: await respostaDetalhe(reporte, req.utilizador) });
+}
+
+async function enviarFotoDoReporte(ficheiro) {
+  try {
+    return await cloudinary.enviarFoto(ficheiro.buffer);
+  } catch (erro) {
+    if (erro instanceof ErroApi) throw erro;
+    console.error("Falha ao enviar a foto:", erro.message);
+    throw new ErroApi(502, "Não foi possível guardar a foto. Tente novamente");
+  }
 }
 
 async function criar(req, res) {
@@ -201,17 +227,22 @@ async function criar(req, res) {
   // Valida antes de enviar a foto, para não deixar imagens sem reporte.
   await reporte.validate();
 
-  let foto;
-  if (req.file) {
-    try {
-      foto = await cloudinary.enviarFoto(req.file.buffer);
-    } catch (erro) {
-      if (erro instanceof ErroApi) throw erro;
-      console.error("Falha ao enviar a foto:", erro.message);
-      throw new ErroApi(502, "Não foi possível guardar a foto. Tente novamente");
-    }
+  // Ao mesmo tempo, para quem reporta esperar menos. A verificação nunca falha: devolve null.
+  const [foto, flags] = await Promise.all([
+    req.file ? enviarFotoDoReporte(req.file) : undefined,
+    verificacao.verificarReporte(reporte, req.file),
+  ]);
+  if (foto) {
     reporte.foto = foto.url;
     reporte.fotoId = foto.publicId;
+  }
+
+  // Sem suspeitas fica logo aprovado. Com flags, ou se a IA não respondeu, espera por um técnico.
+  if (flags?.length === 0) {
+    reporte.estado = "Pendente";
+    reporte.historico.push({ estado: "Pendente", nota: "Aprovado automaticamente" });
+  } else if (flags) {
+    reporte.flags = flags;
   }
 
   try {
@@ -240,12 +271,13 @@ async function votar(req, res) {
   if (reporte.autor.equals(utilizadorId)) {
     throw new ErroApi(403, "O autor já conta como afetado e não pode votar no próprio reporte");
   }
-  // Por aprovar ainda não está publicado: não se vota, nem os técnicos.
-  if (reporte.estado === "Em Revisão") {
+  // Por aprovar ou rejeitado não está publicado: não se vota, nem os técnicos.
+  if (ePrivado(reporte.estado)) {
     throw new ErroApi(404, "Reporte não encontrado");
   }
 
-  const abertoESemVoto = { _id: reporte._id, estado: { $ne: "Resolvido" }, votos: { $ne: utilizadorId } };
+  const aberto = { $nin: [...Reporte.ESTADOS_PRIVADOS, "Resolvido"] };
+  const abertoESemVoto = { _id: reporte._id, estado: aberto, votos: { $ne: utilizadorId } };
   const adicionado = await Reporte.findOneAndUpdate(
     abertoESemVoto,
     { $addToSet: { votos: utilizadorId }, $inc: { totalVotos: 1 } },
@@ -255,7 +287,7 @@ async function votar(req, res) {
     return res.json({ totalVotos: adicionado.totalVotos, jaVotei: true });
   }
 
-  const abertoComVoto = { _id: reporte._id, estado: { $ne: "Resolvido" }, votos: utilizadorId };
+  const abertoComVoto = { _id: reporte._id, estado: aberto, votos: utilizadorId };
   const retirado = await Reporte.findOneAndUpdate(
     abertoComVoto,
     { $pull: { votos: utilizadorId }, $inc: { totalVotos: -1 } },
@@ -270,12 +302,14 @@ async function votar(req, res) {
 }
 
 // Mudanças de estado permitidas. Em Revisão → Pendente é aprovar (o reporte passa a público);
-// Resolvido → Em Curso é reabrir (a avaria voltou).
+// Resolvido → Em Curso é reabrir (a avaria voltou). Rejeitar também se pode a partir de Pendente,
+// para o caso de a IA ter aprovado um reporte falso.
 const TRANSICOES = {
-  "Em Revisão": ["Pendente"],
-  Pendente: ["Em Curso"],
+  "Em Revisão": ["Pendente", "Rejeitado"],
+  Pendente: ["Em Curso", "Rejeitado"],
   "Em Curso": ["Resolvido"],
   Resolvido: ["Em Curso"],
+  Rejeitado: [],
 };
 const NOTA_MAXIMA = 300;
 
@@ -340,7 +374,7 @@ async function semelhantes(req, res) {
   }
 
   const filtro = {
-    estado: { $nin: ["Em Revisão", "Resolvido"] },
+    estado: { $nin: [...Reporte.ESTADOS_PRIVADOS, "Resolvido"] },
     "local.bloco": filtroDeLista(req.query, "bloco", Reporte.BLOCOS),
     "local.piso": inteiro(req.query.piso, "piso", Reporte.PISO_MIN, Reporte.PISO_MAX),
     categoria: filtroDeLista(req.query, "categoria", Reporte.CATEGORIAS),

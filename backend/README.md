@@ -26,6 +26,7 @@ npm run criar-tecnico "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 | `JWT_SECRET` | Chave usada para assinar os tokens |
 | `JWT_EXPIRES_IN` | Validade dos tokens (por omissão `7d`) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Conta do Cloudinary para as fotos dos reportes e de perfil (em alternativa, `CLOUDINARY_URL`). Opcionais: sem elas só falha o envio de fotos |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Verificação dos reportes com IA. Opcionais: sem a chave, todos os reportes esperam por um técnico |
 
 ## Estado da API
 
@@ -62,7 +63,7 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 | PUT / DELETE | `/api/reportes/:id/guardar` | Autenticado | Guarda ou retira o reporte dos guardados do utilizador. Responde `{ guardado }` |
 | PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota opcional. Fica registado no histórico |
 
-Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Em Revisão|Pendente|Em Curso|Resolvido`,
+Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Em Revisão|Pendente|Em Curso|Resolvido|Rejeitado`,
 `?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. `estado` e `categoria` podem repetir-se para pedir vários (`?estado=Pendente&estado=Em Curso`). Ordem: `?ordem=votos|recentes|antigos` (por omissão `votos`). Paginação: `?pagina=1&limite=20` (máx. 100).
 A resposta é `{ total, pagina, limite, reportes }`.
 
@@ -99,13 +100,24 @@ Cada utilizador tem a sua lista de guardados e só ele a vê; o que é público 
 | De | Para | Notas |
 |---|---|---|
 | Em Revisão | Pendente | Aprovar: o reporte passa a público |
+| Em Revisão, Pendente | Rejeitado | O reporte é falso: deixa de ser público |
 | Pendente | Em Curso | |
 | Em Curso | Resolvido | |
 | Resolvido | Em Curso | Reabrir: a nota com o motivo é obrigatória |
 
-Um reporte `Em Revisão` só o veem o autor (em `/meus` e no detalhe) e os técnicos (com `?estado=Em Revisão`); para os outros não existe (404) e não aparece na lista nem nos semelhantes. Os técnicos não criam nem guardam reportes (403).
+Um reporte `Em Revisão` ou `Rejeitado` só o veem o autor (em `/meus` e no detalhe) e os técnicos (com `?estado=`); para os outros não existe (404) e não aparece na lista nem nos semelhantes. Os técnicos não criam nem guardam reportes (403).
 
 Qualquer outra mudança (saltar passos, voltar a `Pendente`, repetir o estado) responde 400. Cada mudança fica no `historico` com o estado, o técnico, a data e a nota. A resposta é o detalhe do reporte já atualizado.
+
+### Verificação com IA (flags)
+
+Ao criar, o reporte (com a foto, se houver) é enviado a um modelo do OpenRouter (`src/config/verificacao.js`):
+
+- **Sem suspeitas:** passa logo a `Pendente`, com a nota "Aprovado automaticamente" no histórico.
+- **Com suspeitas:** fica `Em Revisão` com `flags`, e um técnico aprova ou rejeita.
+- **Sem chave, erro ou mais de 15 segundos:** fica `Em Revisão` sem `flags`, e decide um técnico.
+
+Cada flag é `{ motivo, descricao }`. A `descricao` é opcional (até 200 caracteres) e o `motivo` é um destes: `BAD_TITLE`, `BAD_DESCRIPTION`, `BAD_PHOTO`, `BAD_CATEGORY`, `BAD_LOCATION`, `INAPPROPRIATE`. As `flags` só saem na API para os técnicos.
 
 ### Evitar duplicados
 

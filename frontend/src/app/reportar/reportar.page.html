@@ -7,7 +7,9 @@
     <section class="enviado" aria-live="polite">
       <ng-icon name="lucideCircleCheck" size="44" class="visto" aria-hidden="true" />
       <h1>{{ 'reportar.enviado' | translate }}</h1>
-      <p class="fmc-muted">{{ 'reportar.enviadoTexto' | translate }}</p>
+      <p class="fmc-muted">
+        {{ (reporte.estado === 'Em Revisão' ? 'reportar.enviadoTexto' : 'reportar.aprovadoTexto') | translate }}
+      </p>
       <div class="resumo">
         <app-reporte-card [reporte]="reporte" />
       </div>

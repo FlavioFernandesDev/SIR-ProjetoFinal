@@ -9,12 +9,28 @@ export const CATEGORIAS = [
   'Porta',
   'Outro',
 ] as const;
-export const ESTADOS = ['Em Revisão', 'Pendente', 'Em Curso', 'Resolvido'] as const;
+export const ESTADOS = ['Em Revisão', 'Pendente', 'Em Curso', 'Resolvido', 'Rejeitado'] as const;
 export const BLOCOS = ['A', 'B', 'C'] as const;
+
+/** O que a IA pode achar suspeito num reporte. */
+export const MOTIVOS_FLAG = [
+  'BAD_TITLE',
+  'BAD_DESCRIPTION',
+  'BAD_PHOTO',
+  'BAD_CATEGORY',
+  'BAD_LOCATION',
+  'INAPPROPRIATE',
+] as const;
 
 export type Categoria = (typeof CATEGORIAS)[number];
 export type Estado = (typeof ESTADOS)[number];
 export type Bloco = (typeof BLOCOS)[number];
+export type MotivoFlag = (typeof MOTIVOS_FLAG)[number];
+
+export interface Flag {
+  motivo: MotivoFlag;
+  descricao?: string;
+}
 
 export interface Local {
   bloco: Bloco;
@@ -38,6 +54,8 @@ export interface Reporte {
   totalGuardados?: number;
   /** Se está nos guardados do utilizador. Só vem quando há sessão iniciada. */
   guardado?: boolean;
+  /** Só vem para técnicos. Vazia num reporte por aprovar quer dizer que a IA não o conseguiu verificar. */
+  flags?: Flag[];
   createdAt: string;
   updatedAt: string;
 }
@@ -47,7 +65,7 @@ export interface EntradaHistorico {
   estado: Estado;
   data: string;
   nota?: string;
-  /** Nome do técnico (não vem se foi quem reportou, que é anónimo). */
+  /** Nome do técnico (não vem se foi quem reportou, que é anónimo, ou se foi automático). */
   por?: string;
 }
 

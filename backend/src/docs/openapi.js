@@ -132,11 +132,23 @@ module.exports = {
           estado: { type: "string", enum: Reporte.ESTADOS },
           por: {
             type: "string",
-            description: "Nome do técnico que mudou o estado. Não vem quando foi o autor do reporte.",
+            description: "Nome do técnico que mudou o estado. Não vem quando foi o autor do reporte ou a aprovação automática.",
             example: "João Técnico",
           },
           data: { type: "string", format: "date-time" },
           nota: { type: "string", example: "Reporte criado" },
+        },
+      },
+      Flag: {
+        type: "object",
+        required: ["motivo"],
+        properties: {
+          motivo: { type: "string", enum: Reporte.MOTIVOS_FLAG },
+          descricao: {
+            type: "string",
+            maxLength: Reporte.FLAG_DESCRICAO_MAX,
+            example: "A foto mostra um gato e não um projetor.",
+          },
         },
       },
       Reporte: {
@@ -164,6 +176,11 @@ module.exports = {
             type: "array",
             description: "Só vem no detalhe (`GET /api/reportes/{id}`)",
             items: { $ref: "#/components/schemas/EntradaHistorico" },
+          },
+          flags: {
+            type: "array",
+            description: "Só vem para técnicos: o que a IA achou suspeito ao criar",
+            items: { $ref: "#/components/schemas/Flag" },
           },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
@@ -422,7 +439,7 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Cria um reporte (qualquer utilizador autenticado)",
         description:
-          "O autor é o utilizador autenticado e o estado inicial é `Em Revisão` (só fica público depois de um técnico o aprovar). Os técnicos não criam reportes (403). " +
+          "O autor é o utilizador autenticado e o estado inicial é `Em Revisão`. Uma IA verifica o título, a descrição, a categoria, o local e a foto: sem suspeitas, o reporte passa logo a `Pendente` (público); com suspeitas, ou se a IA não responder, espera por um técnico. Os técnicos não criam reportes (403). " +
           "Os campos `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados: " +
           "para anexar uma foto usar `multipart/form-data` com o ficheiro no campo `foto` (JPG, PNG ou WebP, até 5 MB).",
         security: seguranca,
@@ -602,7 +619,7 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Muda o estado de um reporte (só técnicos)",
         description:
-          "Mudanças permitidas: Em Revisão → Pendente (aprovar), Pendente → Em Curso, Em Curso → Resolvido e Resolvido → Em Curso (reabrir). " +
+          "Mudanças permitidas: Em Revisão → Pendente (aprovar), Em Revisão ou Pendente → Rejeitado, Pendente → Em Curso, Em Curso → Resolvido e Resolvido → Em Curso (reabrir). " +
           "Para reabrir, a `nota` com o motivo é obrigatória. Cada mudança fica registada no histórico.",
         security: seguranca,
         parameters: [parametroId("Id do reporte")],

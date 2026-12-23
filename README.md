@@ -14,7 +14,7 @@
 **FixMyCampus** — Painel de reporte geolocalizado de avarias do campus.
 
 - **Problema:** Pequenas avarias na faculdade (ar condicionado avariado, autoclismos com fuga, projetores sem cabo HDMI) demoram meses a ser resolvidas porque ninguém sabe onde reportar ou qual a prioridade.
-- **Solução:** Painel de reporte geolocalizado por piso/bloco onde os estudantes submetem o problema com foto e outros utilizadores fazem **upvote** para dar prioridade visual ao que afeta mais gente. Inclui estado do pedido (**Em Revisão → Pendente → Em Curso → Resolvido**; um técnico aprova cada reporte antes de ficar público).
+- **Solução:** Painel de reporte geolocalizado por piso/bloco onde os estudantes submetem o problema com foto e outros utilizadores fazem **upvote** para dar prioridade visual ao que afeta mais gente. Inclui estado do pedido (**Em Revisão → Pendente → Em Curso → Resolvido**; uma IA aprova os reportes sem suspeitas e assinala os outros para um técnico aprovar ou rejeitar).
 - **Stakeholders:** Alunos, professores, técnicos, auxiliares e restantes membros da comunidade académica.
 
 > Submissão original na atividade "Indicação de Tema de Projeto" (Moodle), último registo 29/10/2026 21:54.

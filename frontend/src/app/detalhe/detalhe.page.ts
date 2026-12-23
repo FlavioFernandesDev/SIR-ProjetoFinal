@@ -28,6 +28,7 @@ import type { Reporte, ReporteDetalhe } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { mensagemDeErro } from '../shared/erros';
+import { FlagsComponent } from '../shared/flags.component';
 import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
 import { GuardarComponent } from '../shared/guardar.component';
 import { MudarEstadoComponent } from '../shared/mudar-estado.component';
@@ -52,6 +53,7 @@ import { MudarEstadoComponent } from '../shared/mudar-estado.component';
     NgIcon,
     NgTemplateOutlet,
     TranslatePipe,
+    FlagsComponent,
     GuardarComponent,
     MudarEstadoComponent,
   ],
@@ -75,8 +77,11 @@ export class DetalhePage {
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly iconeCategoria = ICONE_CATEGORIA;
-  /** Nota que a API escreve ao criar um reporte (as outras são escritas pelos técnicos e ficam como estão). */
-  protected readonly notaCriado = 'Reporte criado';
+  /** Notas que a API escreve e a sua tradução (as outras são escritas pelos técnicos e ficam como estão). */
+  protected readonly notasDaApi: Record<string, string> = {
+    'Reporte criado': 'detalhe.criado',
+    'Aprovado automaticamente': 'detalhe.aprovadoAuto',
+  };
 
   protected readonly dados = this.reportes.detalhe(this.id);
   /** O que o cartão já sabia: a página abre logo preenchida e só o histórico chega depois. */

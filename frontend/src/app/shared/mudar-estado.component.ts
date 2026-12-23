@@ -8,29 +8,46 @@ import { ReportesService } from '../core/reportes.service';
 
 import { mensagemDeErro } from './erros';
 
-/** O passo seguinte de cada estado. Um reporte resolvido já não tem. */
-const PASSOS: Partial<Record<Estado, { para: Estado; chave: 'aprovar' | 'comecar' | 'resolver' }>> = {
+interface Passo {
+  para: Estado;
+  chave: 'aprovar' | 'comecar' | 'resolver' | 'rejeitar';
+}
+
+/** O passo seguinte de cada estado. Um reporte resolvido ou rejeitado já não tem. */
+const PASSOS: Partial<Record<Estado, Passo>> = {
   'Em Revisão': { para: 'Pendente', chave: 'aprovar' },
   Pendente: { para: 'Em Curso', chave: 'comecar' },
   'Em Curso': { para: 'Resolvido', chave: 'resolver' },
 };
 
-/** Botão dos técnicos para passar um reporte ao estado seguinte. Começar e resolver pedem confirmação e uma nota opcional. */
+const REJEITAR: Passo = { para: 'Rejeitado', chave: 'rejeitar' };
+
+/**
+ * Botões dos técnicos para passar um reporte ao estado seguinte ou, antes de começar, para o rejeitar.
+ * Só aprovar é imediato; os outros pedem confirmação e uma nota opcional.
+ */
 @Component({
   selector: 'app-mudar-estado',
   template: `
     @if (passo(); as p) {
-      <ion-button expand="block" [size]="tamanho()" [disabled]="aEnviar()" (click)="avancar()">
+      <ion-button expand="block" [size]="tamanho()" [disabled]="aEnviar()" (click)="mudar(p)">
         {{ 'tecnico.' + p.chave + '.botao' | translate }}
+      </ion-button>
+    }
+    @if (podeRejeitar()) {
+      <ion-button expand="block" fill="outline" [size]="tamanho()" [disabled]="aEnviar()" (click)="mudar(rejeitar)">
+        {{ 'tecnico.rejeitar.botao' | translate }}
       </ion-button>
     }
   `,
   styles: `
     :host {
-      display: block;
+      display: flex;
+      gap: var(--fmc-space-2);
     }
 
     ion-button {
+      flex: 1;
       margin: 0;
     }
   `,
@@ -48,11 +65,13 @@ export class MudarEstadoComponent {
   readonly mudou = output<ReporteDetalhe>();
 
   protected readonly passo = computed(() => PASSOS[this.reporte().estado]);
+  protected readonly rejeitar = REJEITAR;
+  /** Também em Pendente, para o caso de a IA ter aprovado um reporte falso. */
+  protected readonly podeRejeitar = computed(() => ['Em Revisão', 'Pendente'].includes(this.reporte().estado));
   protected readonly aEnviar = signal(false);
 
-  protected async avancar(): Promise<void> {
-    const passo = this.passo();
-    if (!passo || this.aEnviar()) return;
+  protected async mudar(passo: Passo): Promise<void> {
+    if (this.aEnviar()) return;
     this.aEnviar.set(true);
     try {
       let nota: string | undefined;
@@ -72,7 +91,7 @@ export class MudarEstadoComponent {
   }
 
   /** A nota (pode ficar vazia), ou null se desistir. */
-  private async pedirNota(chave: 'comecar' | 'resolver'): Promise<string | null> {
+  private async pedirNota(chave: Exclude<Passo['chave'], 'aprovar'>): Promise<string | null> {
     const t = this.idioma.t;
     const alerta = await this.alertas.create({
       header: t(`tecnico.${chave}.titulo`),

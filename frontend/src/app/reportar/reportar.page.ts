@@ -247,7 +247,7 @@ export class ReportarPage {
     this.enviado.set(null);
   }
 
-  /** Ainda não está nas avarias (falta a aprovação), mas já está nos reportes de quem o criou. */
+  /** Pode ainda não estar nas avarias (se faltar a aprovação), mas já está nos reportes de quem o criou. */
   protected verMeusReportes(): void {
     this.enviado.set(null);
     void this.nav.navigateForward('/definicoes/meus-reportes');
