@@ -1,40 +1,9 @@
-ion-tab-button {
-  --background: transparent; /* deixa ver o indicador, que está por trás */
-
-  ng-icon {
-    margin-bottom: 2px;
-  }
-}
-
-/* Tab escolhida: uma "pílula" atrás do ícone, que desliza de uma tab para a outra.
-   A posição e a largura (a da tab inteira) vêm da diretiva appIndicador. */
-.indicador {
-  position: absolute;
-  z-index: -1;
-  top: 3px;
-  left: 0;
-  height: 30px;
-  pointer-events: none;
-
-  &::before {
-    content: '';
-    display: block;
-    width: 56px;
-    height: 100%;
-    margin: 0 auto;
-    border-radius: var(--fmc-radius-full);
-    background: var(--fmc-gray-200);
-  }
+ion-tab-button ng-icon {
+  margin-bottom: 2px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   ion-tab-button {
     transition: color 0.2s ease;
-  }
-
-  .indicador {
-    transition:
-      transform var(--fmc-deslizar),
-      width var(--fmc-deslizar);
   }
 }
