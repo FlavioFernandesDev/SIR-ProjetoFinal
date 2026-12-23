@@ -6,7 +6,7 @@ const User = require("../src/models/User");
 async function main() {
   const [nome, email, password] = process.argv.slice(2);
   if (!nome || !email || !password) {
-    console.log('Uso: npm run criar-tecnico -- "Nome" email@exemplo.pt palavraPasse');
+    console.log('Uso: npm run criar-tecnico "Nome" email@exemplo.pt palavraPasse');
     process.exit(1);
   }
 

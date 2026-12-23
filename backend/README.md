@@ -14,7 +14,7 @@ npm run dev
 Criar o primeiro técnico (os registos pela API ficam sempre com perfil `membro`):
 
 ```bash
-npm run criar-tecnico -- "Nome do Técnico" tecnico@ipvc.pt palavraPasse
+npm run criar-tecnico "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 ```
 
 ## Variáveis de ambiente
