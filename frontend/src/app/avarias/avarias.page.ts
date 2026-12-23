@@ -19,13 +19,16 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AuthService } from '../core/auth.service';
 import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
 import { CATEGORIAS, ORDENS, type Categoria, type Estado, type Ordem, type Reporte } from '../core/modelos';
 import { PesquisaService } from '../core/pesquisa.service';
 import { ReportesService } from '../core/reportes.service';
+import { AcoesSelecaoComponent } from '../shared/acoes-selecao.component';
 import { normalizar } from '../shared/formatos';
 import { HeaderComponent } from '../shared/header.component';
+import { seguinte } from '../shared/mudar-estado.component';
 
 import { ReporteCardComponent } from './reporte-card.component';
 import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
@@ -54,11 +57,13 @@ import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
     ReporteCardComponent,
     ReporteEsqueletoComponent,
     HeaderComponent,
+    AcoesSelecaoComponent,
   ],
   viewProviders: [provideIcons({ lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideTriangleAlert })],
 })
 export class AvariasPage {
   private readonly idioma = inject(IdiomaService);
+  private readonly auth = inject(AuthService);
 
   protected readonly opcoesCategoria = CATEGORIAS;
   /** Os que estão por aprovar têm a sua página, só para os técnicos. */
@@ -110,6 +115,14 @@ export class AvariasPage {
     );
   });
 
+  /** Ids das avarias que o técnico selecionou. As ações só contam com as que estão à vista. */
+  protected readonly selecao = signal<readonly string[]>([]);
+  protected readonly selecionados = computed(() =>
+    this.auth.tecnico()
+      ? this.reportes().filter((r) => this.selecao().includes(r.id) && seguinte(r.estado) !== undefined)
+      : [],
+  );
+
   protected readonly temFiltros = computed(() => this.numeroFiltros() > 0 || this.pesquisa().trim() !== '');
 
   protected readonly resumo = computed(() => {
@@ -127,6 +140,10 @@ export class AvariasPage {
         this.refresher = null;
       }
     });
+  }
+
+  protected selecionar(id: string, selecionado: boolean): void {
+    this.selecao.update((ids) => (selecionado ? [...ids, id] : ids.filter((i) => i !== id)));
   }
 
   protected alternarCategoria(categoria: Categoria): void {

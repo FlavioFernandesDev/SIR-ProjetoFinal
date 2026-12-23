@@ -64,6 +64,16 @@ export class ReportesService {
     }
   }
 
+  /** Muda vários de uma vez e só volta a pedir as listas no fim. Devolve os ids dos que falharam. */
+  async mudarEstados(ids: readonly string[], estado: Estado, nota?: string): Promise<string[]> {
+    const respostas = await Promise.allSettled(
+      ids.map((id) => firstValueFrom(this.http.patch(`${this.url}/${id}/estado`, { estado, nota }))),
+    );
+    this.versao.update((v) => v + 1);
+    this.porAprovar.reload();
+    return ids.filter((_, i) => respostas[i].status === 'rejected');
+  }
+
   /** Reportes criados por quem tem sessão iniciada (sem sessão não faz o pedido). */
   meus(): HttpResourceRef<ListaReportes | undefined> {
     return httpResource<ListaReportes>(() => {

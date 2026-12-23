@@ -1,6 +1,6 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonCard, IonRouterLink } from '@ionic/angular';
+import { IonCard, IonCheckbox, IonRouterLink } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClock, lucideImageOff, lucideMapPin } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,7 +12,7 @@ import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { ContadoresComponent } from '../shared/contadores.component';
 import { fotoParaCartao, haQuantoTempo, textoLocal } from '../shared/formatos';
 import { GuardarComponent } from '../shared/guardar.component';
-import { MudarEstadoComponent } from '../shared/mudar-estado.component';
+import { MudarEstadoComponent, seguinte } from '../shared/mudar-estado.component';
 
 /** Cartão de uma avaria: foto em cima e os detalhes por baixo. Ao tocar abre a página da avaria. */
 @Component({
@@ -22,6 +22,7 @@ import { MudarEstadoComponent } from '../shared/mudar-estado.component';
   imports: [
     RouterLink,
     IonCard,
+    IonCheckbox,
     IonRouterLink,
     NgIcon,
     TranslatePipe,
@@ -35,8 +36,13 @@ export class ReporteCardComponent {
   protected readonly auth = inject(AuthService);
   private readonly idioma = inject(IdiomaService);
   readonly reporte = input.required<Reporte>();
-  /** Mostra aos técnicos o menu para mudar o estado. */
+  /** Mostra aos técnicos o menu para mudar o estado e a caixa para selecionar várias avarias. */
   readonly acoes = input(false);
+  readonly selecionado = input(false);
+  readonly selecionar = output<boolean>();
+
+  /** Uma avaria resolvida já não tem ações, por isso não se seleciona. */
+  protected readonly selecionavel = computed(() => seguinte(this.reporte().estado) !== undefined);
 
   /** Se a foto não carregar, mostra-se o mesmo marcador de quando não há foto. */
   protected readonly fotoFalhou = signal(false);

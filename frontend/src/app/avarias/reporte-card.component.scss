@@ -68,7 +68,7 @@
  * para se ler sobre qualquer imagem (no escuro a cor do badge é transparente). */
 .media .estado {
   position: absolute;
-  top: var(--fmc-space-3);
+  bottom: var(--fmc-space-3);
   left: var(--fmc-space-3);
   background: linear-gradient(var(--fmc-badge-bg), var(--fmc-badge-bg)), var(--fmc-surface);
 }
@@ -84,6 +84,20 @@
   top: var(--fmc-space-2);
   right: var(--fmc-space-2);
   z-index: 1;
+}
+
+:host .cartao.selecionado {
+  border-color: var(--fmc-text);
+}
+
+/* Alinhada com o estado; a margem interior aumenta a área de toque. O fundo é opaco para se ver sobre qualquer foto. */
+.selecionar {
+  --checkbox-background: var(--fmc-surface);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: var(--fmc-space-3);
 }
 
 /* Detalhes */

@@ -25,6 +25,33 @@ const PASSOS: Partial<Record<Estado, Passo>> = {
 
 const REJEITAR: Passo = { para: 'Rejeitado', chave: 'rejeitar', icone: 'lucideTrash2' };
 
+/** O estado para onde um técnico pode passar o reporte, se houver. */
+export const seguinte = (estado: Estado): Estado | undefined => PASSOS[estado]?.para;
+
+/** Também em Pendente, para o caso de a IA ter aprovado um reporte falso. */
+export const podeRejeitar = (estado: Estado): boolean => estado === 'Em Revisão' || estado === 'Pendente';
+
+/** Pede confirmação e uma nota. Devolve a nota (pode ficar vazia), ou null se desistir. */
+export async function pedirNota(
+  alertas: AlertController,
+  t: IdiomaService['t'],
+  header: string,
+  message: string,
+): Promise<string | null> {
+  const alerta = await alertas.create({
+    header,
+    message,
+    inputs: [{ name: 'nota', type: 'textarea', placeholder: t('tecnico.nota'), attributes: { maxlength: 300 } }],
+    buttons: [
+      { text: t('comum.cancelar'), role: 'cancel' },
+      { text: t('comum.continuar'), role: 'confirm' },
+    ],
+  });
+  await alerta.present();
+  const { role, data } = await alerta.onDidDismiss<{ values?: { nota?: string } }>();
+  return role === 'confirm' ? (data?.values?.nota ?? '').trim() : null;
+}
+
 /**
  * Botões dos técnicos para passar um reporte ao estado seguinte ou, antes de começar, para o rejeitar.
  * Só aprovar é imediato; os outros pedem confirmação e uma nota opcional.
@@ -127,8 +154,7 @@ export class MudarEstadoComponent {
 
   protected readonly passo = computed(() => PASSOS[this.reporte().estado]);
   protected readonly rejeitar = REJEITAR;
-  /** Também em Pendente, para o caso de a IA ter aprovado um reporte falso. */
-  protected readonly podeRejeitar = computed(() => ['Em Revisão', 'Pendente'].includes(this.reporte().estado));
+  protected readonly podeRejeitar = computed(() => podeRejeitar(this.reporte().estado));
   protected readonly aEnviar = signal(false);
 
   protected async mudar(passo: Passo): Promise<void> {
@@ -137,7 +163,12 @@ export class MudarEstadoComponent {
     try {
       let nota: string | undefined;
       if (passo.chave !== 'aprovar') {
-        const resposta = await this.pedirNota(passo.chave);
+        const resposta = await pedirNota(
+          this.alertas,
+          this.idioma.t,
+          this.idioma.t(`tecnico.${passo.chave}.titulo`),
+          this.reporte().titulo,
+        );
         if (resposta === null) return;
         nota = resposta || undefined;
       }
@@ -149,23 +180,6 @@ export class MudarEstadoComponent {
     } finally {
       this.aEnviar.set(false);
     }
-  }
-
-  /** A nota (pode ficar vazia), ou null se desistir. */
-  private async pedirNota(chave: Exclude<Passo['chave'], 'aprovar'>): Promise<string | null> {
-    const t = this.idioma.t;
-    const alerta = await this.alertas.create({
-      header: t(`tecnico.${chave}.titulo`),
-      message: this.reporte().titulo,
-      inputs: [{ name: 'nota', type: 'textarea', placeholder: t('tecnico.nota'), attributes: { maxlength: 300 } }],
-      buttons: [
-        { text: t('comum.cancelar'), role: 'cancel' },
-        { text: t('comum.continuar'), role: 'confirm' },
-      ],
-    });
-    await alerta.present();
-    const { role, data } = await alerta.onDidDismiss<{ values?: { nota?: string } }>();
-    return role === 'confirm' ? (data?.values?.nota ?? '').trim() : null;
   }
 
   private async mostrarToast(message: string): Promise<void> {

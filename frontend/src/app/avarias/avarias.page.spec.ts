@@ -3,9 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { ActionSheetController, AlertController, ToastController } from '@ionic/angular';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
-import { AuthService } from '../core/auth.service';
+import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
 import type { Reporte } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 
@@ -69,6 +70,89 @@ describe('AvariasPage', () => {
     expect(titulos()).toHaveLength(3);
     await responder([reportes[0]]);
     expect(titulos()).toHaveLength(1);
+    localStorage.clear();
+  });
+
+  it('o técnico seleciona várias avarias e muda as que podem mudar; as que falham ficam selecionadas', async () => {
+    await responder([]);
+    TestBed.resetTestingModule();
+    const utilizador = { id: '9', nome: 'João', email: 'joao@ipvc.pt', perfil: 'tecnico' };
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
+    let botoes: { text: string; data?: unknown }[] = [];
+    const toast = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActionSheetController,
+          useValue: {
+            create: (o: { buttons: typeof botoes }) => {
+              botoes = o.buttons;
+              return { present: () => undefined, onDidDismiss: async () => ({ data: botoes[0].data }) };
+            },
+          },
+        },
+        {
+          provide: AlertController,
+          useValue: {
+            create: () => ({
+              present: () => undefined,
+              onDidDismiss: async () => ({ role: 'confirm', data: { values: { nota: '' } } }),
+            }),
+          },
+        },
+        {
+          provide: ToastController,
+          useValue: { create: (o: { message: string }) => ({ present: () => toast(o.message) }) },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AvariasPage);
+    fixture.detectChanges();
+    const daFila = (p: { params: { get(n: string): string | null } }) => p.params.get('estado') === 'Em Revisão';
+    const daLista = (lista: Reporte[]) => {
+      TestBed.tick();
+      http.match(daFila).forEach((p) => p.flush({ total: 0, pagina: 1, limite: 100, reportes: [] }));
+      http
+        .expectOne((p) => p.method === 'GET' && !daFila(p))
+        .flush({ total: lista.length, pagina: 1, limite: 100, reportes: lista });
+      return estabilizar();
+    };
+    const lista = [
+      reporteFalso({ id: '1' }),
+      reporteFalso({ id: '2' }),
+      reporteFalso({ id: '3', estado: 'Em Curso' }),
+      reporteFalso({ id: '4', estado: 'Resolvido' }),
+    ];
+    await daLista(lista);
+
+    const caixas = el().querySelectorAll('app-reporte-card ion-checkbox');
+    expect(caixas).toHaveLength(3); // a resolvida não se seleciona
+    expect(el().querySelector('app-acoes-selecao')).toBeNull();
+    caixas.forEach((c) => c.dispatchEvent(new CustomEvent('ionChange', { detail: { checked: true } })));
+    await estabilizar();
+    expect(el().querySelector('app-acoes-selecao')?.textContent).toContain('3 selecionadas');
+
+    el().querySelector<HTMLElement>('app-acoes-selecao ion-button[slot=end]')!.click();
+    await new Promise((r) => setTimeout(r));
+    expect(botoes.map((b) => b.text)).toEqual([
+      'Passar a Em Curso (2)',
+      'Passar a Resolvido (1)',
+      'Rejeitar (2)',
+      'Cancelar',
+    ]);
+    const [um, dois, ...resto] = http.match((p) => p.method === 'PATCH');
+    expect(resto).toEqual([]);
+    expect(um.request.url).toContain('/reportes/1/estado');
+    expect(um.request.body.estado).toBe('Em Curso');
+    um.flush({});
+    dois.flush('falhou', { status: 409, statusText: 'Conflito' });
+    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith('1 avaria não foi alterada. Tenta outra vez.'));
+    await daLista([reporteFalso({ id: '1', estado: 'Em Curso' }), ...lista.slice(1)]);
+    expect(el().querySelector('app-acoes-selecao')?.textContent).toContain('1 selecionada');
     localStorage.clear();
   });
 

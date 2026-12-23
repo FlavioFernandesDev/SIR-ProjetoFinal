@@ -1,4 +1,9 @@
-<ion-card class="cartao" [routerLink]="['/avarias', reporte().id]" [state]="{ reporte: reporte() }">
+<ion-card
+  class="cartao"
+  [class.selecionado]="selecionado()"
+  [routerLink]="['/avarias', reporte().id]"
+  [state]="{ reporte: reporte() }"
+>
   <div class="media">
     @if (foto(); as url) {
       <img
@@ -46,5 +51,13 @@
 @if (!auth.tecnico()) {
   <app-guardar class="canto" [reporte]="reporte()" />
 } @else if (acoes()) {
+  @if (selecionavel()) {
+    <ion-checkbox
+      class="selecionar"
+      [checked]="selecionado()"
+      [attr.aria-label]="'tecnico.selecionar' | translate: { titulo: reporte().titulo }"
+      (ionChange)="selecionar.emit($event.detail.checked)"
+    />
+  }
   <app-mudar-estado class="canto" [menu]="true" [reporte]="reporte()" />
 }

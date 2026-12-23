@@ -135,9 +135,20 @@
     } @else {
     <div class="grelha" [class.a-atualizar]="aCarregar()">
       @for (reporte of reportes(); track reporte.id) {
-      <app-reporte-card [reporte]="reporte" [acoes]="true" />
+      <app-reporte-card
+        [reporte]="reporte"
+        [acoes]="true"
+        [selecionado]="selecao().includes(reporte.id)"
+        (selecionar)="selecionar(reporte.id, $event)"
+      />
       }
     </div>
     }
   </div>
 </ion-content>
+
+@if (selecionados().length) {
+<ion-footer>
+  <app-acoes-selecao [reportes]="selecionados()" (selecao)="selecao.set($event)" />
+</ion-footer>
+}
