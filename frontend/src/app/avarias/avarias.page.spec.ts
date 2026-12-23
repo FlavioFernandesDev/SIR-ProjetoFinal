@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
-import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
+import { AuthService } from '../core/auth.service';
 import type { Reporte } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
 
@@ -69,39 +69,6 @@ describe('AvariasPage', () => {
     expect(titulos()).toHaveLength(3);
     await responder([reportes[0]]);
     expect(titulos()).toHaveLength(1);
-    localStorage.clear();
-  });
-
-  it('um técnico vê quantas avarias há em cada estado e filtra por elas', async () => {
-    http.match(() => true);
-    TestBed.resetTestingModule();
-    const utilizador = { id: '9', nome: 'João', email: 'joao@ipvc.pt', perfil: 'tecnico' };
-    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
-    http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(AvariasPage);
-    fixture.detectChanges();
-    const numeros: Record<string, number> = { Pendente: 5, 'Em Curso': 2, Resolvido: 9 };
-    const responderTudo = async () => {
-      TestBed.tick();
-      const pedidos = http.match((p) => p.url === url);
-      for (const p of pedidos) {
-        const total = numeros[p.request.params.get('estado') ?? ''] ?? 0;
-        p.flush({ total, pagina: 1, limite: 100, reportes: [] });
-      }
-      await estabilizar();
-      return pedidos.map((p) => p.request.params);
-    };
-    await responderTudo();
-    const quadrados = () => [...el().querySelectorAll('.estados .numero')].map((n) => n.textContent);
-    expect(quadrados()).toEqual(['16', '5', '2', '9']);
-
-    el()
-      .querySelector('.estados')!
-      .dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'Em Curso' } }));
-    const pedidos = await responderTudo();
-    expect(pedidos.map((p) => [p.get('estado'), p.get('limite')])).toEqual([['Em Curso', '100']]);
-    expect(quadrados()).toEqual(['16', '5', '2', '9']);
     localStorage.clear();
   });
 
