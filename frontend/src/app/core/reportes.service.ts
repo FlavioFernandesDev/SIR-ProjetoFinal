@@ -45,6 +45,18 @@ export class ReportesService {
     });
   }
 
+  /** Só para os técnicos: quantos reportes há num estado (dentro da categoria escolhida). */
+  total(estado: Estado, categoria: () => Categoria | null): HttpResourceRef<ListaReportes | undefined> {
+    return httpResource<ListaReportes>(() => {
+      this.versao();
+      if (!this.auth.tecnico()) return undefined;
+      const params: Record<string, string | number> = { limite: 1, estado };
+      const escolhida = categoria();
+      if (escolhida) params['categoria'] = escolhida;
+      return { url: this.url, params };
+    });
+  }
+
   /** Reportes à espera de aprovação; só se pede para os técnicos. É um só para a página e para os contadores. */
   readonly porAprovar = httpResource<ListaReportes>(() => {
     this.auth.utilizador();

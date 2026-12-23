@@ -71,7 +71,25 @@ export class AvariasPage {
   private readonly estadoEscolhido = signal<Estado | null>(null);
   protected readonly estado = computed(() => (this.auth.tecnico() ? this.estadoEscolhido() : null));
 
-  protected readonly lista = inject(ReportesService).lista(this.categoria, this.estado);
+  private readonly servico = inject(ReportesService);
+  protected readonly lista = this.servico.lista(this.categoria, this.estado);
+
+  private readonly pedidosTotais = this.estados.map((e) => this.servico.total(e, this.categoria));
+  /** Mantém os números anteriores enquanto chegam os novos, para não piscarem. */
+  private readonly totais = linkedSignal<number[] | undefined, number[] | undefined>({
+    source: () => {
+      const totais = this.pedidosTotais.map((p) => (p.hasValue() ? p.value().total : null));
+      return totais.every((t) => t !== null) ? totais : undefined;
+    },
+    computation: (novos, anteriores) => novos ?? anteriores?.value,
+  });
+  protected readonly resumoEstados = computed(() => {
+    const totais = this.totais();
+    return [
+      { valor: 'todos', texto: 'tecnico.todos', total: totais?.reduce((soma, n) => soma + n, 0) },
+      ...this.estados.map((e, i) => ({ valor: e, texto: `estados.${e}`, total: totais?.[i] })),
+    ];
+  });
 
   /** Guarda a última lista recebida, para não piscar enquanto se carrega a próxima categoria. */
   private readonly ultimaLista = linkedSignal<Reporte[] | undefined, Reporte[] | undefined>({

@@ -24,17 +24,19 @@
         [attr.aria-label]="'avarias.procurar' | translate"
       />
       } @if (auth.tecnico()) {
+      <!-- Um quadrado por estado, com o número de avarias. -->
       <ion-segment
+        class="estados"
         [value]="estado() ?? 'todos'"
         [attr.aria-label]="'tecnico.filtrar' | translate"
         (ionChange)="escolherEstado($event.detail.value)"
       >
-        <ion-segment-button value="todos">
-          <ion-label>{{ 'tecnico.todos' | translate }}</ion-label>
-        </ion-segment-button>
-        @for (e of estados; track e) {
-        <ion-segment-button [value]="e">
-          <ion-label>{{ 'estados.' + e | translate }}</ion-label>
+        @for (e of resumoEstados(); track e.valor) {
+        <ion-segment-button [value]="e.valor">
+          <ion-label>
+            <span class="numero" [attr.data-estado]="e.valor">{{ e.total ?? '…' }}</span>
+            <span class="nome">{{ e.texto | translate }}</span>
+          </ion-label>
         </ion-segment-button>
         }
       </ion-segment>
