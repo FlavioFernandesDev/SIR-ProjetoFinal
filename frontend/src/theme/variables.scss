@@ -89,7 +89,7 @@
   /* Largura máxima do conteúdo no desktop */
   --fmc-content-max: 720px;
   --fmc-desktop-max: 1200px; // barra do topo e páginas com grelha de cartões
-  --fmc-deslizar: 0.5s cubic-bezier(0.33, 1, 0.68, 1); // indicador das tabs: arranca depressa e para devagar (ease out)
+  --fmc-deslizar: 0.35s cubic-bezier(0.33, 1, 0.68, 1); // indicador das tabs: arranca depressa e para devagar (ease out)
   --fmc-barra-altura: 64px;
 
   /* ======================================================================
