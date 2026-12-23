@@ -16,7 +16,13 @@ import {
   IonSearchbar,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
+import {
+  lucideArrowDownUp,
+  lucideListFilter,
+  lucideSearchX,
+  lucideSquareCheckBig,
+  lucideTriangleAlert,
+} from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
@@ -59,11 +65,13 @@ import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
     HeaderComponent,
     AcoesSelecaoComponent,
   ],
-  viewProviders: [provideIcons({ lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideTriangleAlert })],
+  viewProviders: [
+    provideIcons({ lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideSquareCheckBig, lucideTriangleAlert }),
+  ],
 })
 export class AvariasPage {
   private readonly idioma = inject(IdiomaService);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
 
   protected readonly opcoesCategoria = CATEGORIAS;
   /** Os que estão por aprovar têm a sua página, só para os técnicos. */
@@ -115,6 +123,8 @@ export class AvariasPage {
     );
   });
 
+  /** Modo de seleção dos técnicos: os cartões passam a selecionar em vez de abrir. */
+  protected readonly aSelecionar = signal(false);
   /** Ids das avarias que o técnico selecionou. As ações só contam com as que estão à vista. */
   protected readonly selecao = signal<readonly string[]>([]);
   protected readonly selecionados = computed(() =>
@@ -140,6 +150,17 @@ export class AvariasPage {
         this.refresher = null;
       }
     });
+  }
+
+  protected alternarSelecao(): void {
+    this.aSelecionar.update((ligado) => !ligado);
+    this.selecao.set([]);
+  }
+
+  /** Depois de mudar tudo (ou de limpar) sai do modo de seleção; se algumas falharem, continuam selecionadas. */
+  protected acabarSelecao(ids: string[]): void {
+    this.selecao.set(ids);
+    this.aSelecionar.set(ids.length > 0);
   }
 
   protected selecionar(id: string, selecionado: boolean): void {

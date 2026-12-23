@@ -1,6 +1,7 @@
 <ion-card
   class="cartao"
   [class.selecionado]="selecionado()"
+  [class.fora]="aSelecionar() && !selecionavel()"
   [routerLink]="['/avarias', reporte().id]"
   [state]="{ reporte: reporte() }"
 >
@@ -50,7 +51,7 @@
 <!-- Fora do cartão, que é um link: um botão lá dentro abria a página da avaria. -->
 @if (!auth.tecnico()) {
   <app-guardar class="canto" [reporte]="reporte()" />
-} @else if (acoes()) {
+} @else if (aSelecionar()) {
   @if (selecionavel()) {
     <ion-checkbox
       class="selecionar"
@@ -59,5 +60,6 @@
       (ionChange)="selecionar.emit($event.detail.checked)"
     />
   }
+} @else if (acoes()) {
   <app-mudar-estado class="canto" [menu]="true" [reporte]="reporte()" />
 }

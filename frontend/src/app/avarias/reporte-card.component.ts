@@ -36,8 +36,10 @@ export class ReporteCardComponent {
   protected readonly auth = inject(AuthService);
   private readonly idioma = inject(IdiomaService);
   readonly reporte = input.required<Reporte>();
-  /** Mostra aos técnicos o menu para mudar o estado e a caixa para selecionar várias avarias. */
+  /** Mostra aos técnicos o menu para mudar o estado. */
   readonly acoes = input(false);
+  /** Em vez do menu mostra a caixa de seleção, e tocar em qualquer parte do cartão seleciona. */
+  readonly aSelecionar = input(false);
   readonly selecionado = input(false);
   readonly selecionar = output<boolean>();
 

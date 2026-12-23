@@ -106,6 +106,7 @@ export const pt = {
     acoes: 'Ações: {{titulo}}',
     passarA: 'Passar a {{estado}}',
     selecionar: 'Selecionar: {{titulo}}',
+    selecionarVarias: 'Selecionar várias',
     limparSelecao: 'Limpar seleção',
     mudarEstado: 'Mudar estado',
     selecionadas: { one: '{{n}} selecionada', other: '{{n}} selecionadas' },

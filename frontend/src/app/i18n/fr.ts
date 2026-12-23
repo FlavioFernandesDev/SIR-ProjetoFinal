@@ -108,6 +108,7 @@ export const fr: Textos = {
     acoes: 'Actions : {{titulo}}',
     passarA: 'Passer à {{estado}}',
     selecionar: 'Sélectionner : {{titulo}}',
+    selecionarVarias: 'Sélectionner plusieurs',
     limparSelecao: 'Effacer la sélection',
     mudarEstado: "Changer l'état",
     selecionadas: { one: '{{n}} sélectionnée', other: '{{n}} sélectionnées' },

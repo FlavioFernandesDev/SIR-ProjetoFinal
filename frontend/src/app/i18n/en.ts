@@ -107,6 +107,7 @@ export const en: Textos = {
     acoes: 'Actions: {{titulo}}',
     passarA: 'Move to {{estado}}',
     selecionar: 'Select: {{titulo}}',
+    selecionarVarias: 'Select multiple',
     limparSelecao: 'Clear selection',
     mudarEstado: 'Change status',
     selecionadas: { one: '{{n}} selected', other: '{{n}} selected' },

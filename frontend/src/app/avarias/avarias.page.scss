@@ -34,6 +34,14 @@ ion-searchbar {
     margin-inline-start: var(--fmc-space-2);
     border-radius: var(--fmc-radius-full);
   }
+
+  .varias {
+    margin-inline-start: auto;
+  }
+
+  .so-icone ng-icon {
+    margin-inline-end: 0;
+  }
 }
 
 .menu-filtros {

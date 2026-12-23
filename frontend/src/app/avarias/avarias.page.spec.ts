@@ -129,6 +129,11 @@ describe('AvariasPage', () => {
     ];
     await daLista(lista);
 
+    const varias = () => el().querySelector<HTMLElement>('.varias')!;
+    expect(el().querySelector('app-reporte-card ion-checkbox')).toBeNull();
+    varias().click();
+    await estabilizar();
+    expect(varias().getAttribute('aria-pressed')).toBe('true');
     const caixas = el().querySelectorAll('app-reporte-card ion-checkbox');
     expect(caixas).toHaveLength(3); // a resolvida não se seleciona
     expect(el().querySelector('app-acoes-selecao')).toBeNull();
@@ -153,6 +158,11 @@ describe('AvariasPage', () => {
     await vi.waitFor(() => expect(toast).toHaveBeenCalledWith('1 avaria não foi alterada. Tenta outra vez.'));
     await daLista([reporteFalso({ id: '1', estado: 'Em Curso' }), ...lista.slice(1)]);
     expect(el().querySelector('app-acoes-selecao')?.textContent).toContain('1 selecionada');
+
+    varias().click(); // sair do modo limpa a seleção
+    await estabilizar();
+    expect(el().querySelector('app-acoes-selecao')).toBeNull();
+    expect(el().querySelector('app-reporte-card ion-checkbox')).toBeNull();
     localStorage.clear();
   });
 
@@ -161,6 +171,7 @@ describe('AvariasPage', () => {
     expect(pedido.params.get('limite')).toBe('100');
     expect(pedido.params.has('categoria')).toBe(false);
     expect(titulos()).toEqual(['Ar condicionado não arrefece', 'Projetor sem cabo HDMI', 'Wi-Fi lento']);
+    expect(el().querySelector('.varias')).toBeNull(); // só para técnicos
     expect(el().textContent).toContain('3 avarias');
   });
 

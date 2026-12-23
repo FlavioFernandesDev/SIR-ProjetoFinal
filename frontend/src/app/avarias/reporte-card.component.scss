@@ -90,13 +90,19 @@
   border-color: var(--fmc-text);
 }
 
-/* Alinhada com o estado; a margem interior aumenta a área de toque. O fundo é opaco para se ver sobre qualquer foto. */
+/* Uma avaria sem ações não se seleciona, nem se abre por engano. */
+.cartao.fora {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Cobre o cartão todo, com a caixa no canto. O fundo da caixa é opaco para se ver sobre qualquer foto. */
 .selecionar {
   --checkbox-background: var(--fmc-surface);
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 1;
+  width: 100%;
   padding: var(--fmc-space-3);
 }
 

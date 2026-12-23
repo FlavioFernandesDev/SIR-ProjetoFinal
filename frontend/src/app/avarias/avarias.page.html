@@ -37,6 +37,19 @@
           <span class="fmc-sr-only">{{ 'avarias.ordenar' | translate }}: </span>
           {{ 'avarias.ordens.' + ordem() | translate }}
         </ion-button>
+        @if (auth.tecnico()) {
+        <ion-button
+          class="varias"
+          [class.so-icone]="!ecra.desktop()"
+          [fill]="aSelecionar() ? 'solid' : 'outline'"
+          [attr.aria-label]="'tecnico.selecionarVarias' | translate"
+          [attr.aria-pressed]="aSelecionar()"
+          (click)="alternarSelecao()"
+        >
+          <ng-icon name="lucideSquareCheckBig" size="16" aria-hidden="true" />
+          @if (ecra.desktop()) { {{ 'tecnico.selecionarVarias' | translate }} }
+        </ion-button>
+        }
       </div>
 
       <ion-popover class="menu-filtros" trigger="avarias-filtrar" side="bottom" alignment="start">
@@ -138,6 +151,7 @@
       <app-reporte-card
         [reporte]="reporte"
         [acoes]="true"
+        [aSelecionar]="aSelecionar()"
         [selecionado]="selecao().includes(reporte.id)"
         (selecionar)="selecionar(reporte.id, $event)"
       />
@@ -149,6 +163,6 @@
 
 @if (selecionados().length) {
 <ion-footer>
-  <app-acoes-selecao [reportes]="selecionados()" (selecao)="selecao.set($event)" />
+  <app-acoes-selecao [reportes]="selecionados()" (selecao)="acabarSelecao($event)" />
 </ion-footer>
 }
