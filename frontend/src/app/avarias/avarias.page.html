@@ -57,7 +57,7 @@
           <ion-content>
             <ion-list lines="none">
               <ion-list-header>{{ 'avarias.estado' | translate }}</ion-list-header>
-              @for (e of opcoesEstado; track e) {
+              @for (e of opcoesEstado(); track e) {
               <ion-item>
                 <ion-checkbox
                   labelPlacement="end"

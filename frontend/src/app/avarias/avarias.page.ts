@@ -74,14 +74,23 @@ export class AvariasPage {
   protected readonly auth = inject(AuthService);
 
   protected readonly opcoesCategoria = CATEGORIAS;
-  /** Os que estão por aprovar têm a sua página, só para os técnicos. */
-  protected readonly opcoesEstado: Estado[] = ['Pendente', 'Em Curso', 'Resolvido'];
+  /** Os rejeitados só os técnicos os podem pedir (quem os criou vê-os em "Meus reportes"). Os por aprovar têm a sua página. */
+  protected readonly opcoesEstado = computed<Estado[]>(() => [
+    'Pendente',
+    'Em Curso',
+    'Resolvido',
+    ...(this.auth.tecnico() ? (['Rejeitado'] as const) : []),
+  ]);
   protected readonly ordens = ORDENS;
   protected readonly esqueletos = [1, 2, 3, 4, 5, 6];
 
   /** Os filtros e a ordem são feitos pela API. Sem nada escolhido mostra tudo. */
   protected readonly categorias = signal<readonly Categoria[]>([]);
-  protected readonly estados = signal<readonly Estado[]>([]);
+  /** Ao sair da conta de técnico perde-se o filtro que só ele pode usar, senão a API recusava o pedido. */
+  protected readonly estados = linkedSignal<Estado[], readonly Estado[]>({
+    source: this.opcoesEstado,
+    computation: (opcoes, anterior) => (anterior?.value ?? []).filter((e) => opcoes.includes(e)),
+  });
   protected readonly ordem = signal<Ordem>('votos');
   protected readonly numeroFiltros = computed(() => this.categorias().length + this.estados().length);
 

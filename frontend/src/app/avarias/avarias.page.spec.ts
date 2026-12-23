@@ -166,6 +166,33 @@ describe('AvariasPage', () => {
     localStorage.clear();
   });
 
+  it('só os técnicos filtram por Rejeitado; ao sair da conta o filtro desaparece', async () => {
+    const pagina = fixture.componentInstance as unknown as {
+      opcoesEstado(): string[];
+      alternarEstado(e: string): void;
+    };
+    await responder(reportes);
+    expect(pagina.opcoesEstado()).not.toContain('Rejeitado');
+
+    const auth = TestBed.inject(AuthService);
+    const entrar = auth.entrar('joao@ipvc.pt', 'segredo123');
+    http
+      .expectOne((p) => p.url.endsWith('/auth/login'))
+      .flush({ token: 't', utilizador: { id: '9', nome: 'João', email: 'joao@ipvc.pt', perfil: 'tecnico' } });
+    await entrar;
+    expect(pagina.opcoesEstado()).toContain('Rejeitado');
+    pagina.alternarEstado('Rejeitado');
+    pagina.alternarEstado('Em Curso');
+    TestBed.tick();
+    // Também apanha a fila por aprovar e o pedido do login, que este substituiu.
+    const pedido = http.match((p) => p.url === url).find((p) => p.request.params.get('estado') === 'Rejeitado');
+    expect(pedido?.request.params.getAll('estado')).toEqual(['Rejeitado', 'Em Curso']);
+
+    auth.sair();
+    expect((await responder(reportes)).params.getAll('estado')).toEqual(['Em Curso']);
+    localStorage.clear();
+  });
+
   it('mostra um cartão por avaria, pela ordem da API', async () => {
     const pedido = await responder(reportes);
     expect(pedido.params.get('limite')).toBe('100');
