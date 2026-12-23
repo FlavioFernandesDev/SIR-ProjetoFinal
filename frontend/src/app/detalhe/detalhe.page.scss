@@ -1,0 +1,181 @@
+article {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: 56px; /* o fim da página não fica escondido atrás do botão de votar */
+}
+
+/* Número de pessoas que guardaram, encostado ao marcador. */
+.guardados {
+  color: var(--fmc-text-muted);
+  font-size: var(--fmc-text-sm);
+  font-weight: 600;
+}
+
+/* Foto inteira, sem cortes (no cartão é cortada a 16:9). */
+.foto {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border: 1px solid var(--fmc-border);
+  border-radius: var(--fmc-radius-lg);
+  background: var(--fmc-muted);
+}
+
+.sem-foto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fmc-space-2);
+  height: 160px;
+  color: var(--fmc-text-muted);
+  font-size: var(--fmc-text-xs);
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fmc-space-2);
+  margin: var(--fmc-space-4) 0 var(--fmc-space-3);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--fmc-text-lg);
+  overflow-wrap: anywhere;
+}
+
+/* Sem descrição, o espaço antes da lista fica no título. */
+h1:not(:has(+ .descricao)) {
+  margin-bottom: var(--fmc-space-6);
+}
+
+/* Mantém as mudanças de linha de quem escreveu. */
+.descricao {
+  margin: var(--fmc-space-2) 0 var(--fmc-space-6);
+  color: var(--fmc-text-muted);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+h2 {
+  margin: var(--fmc-space-6) 0 var(--fmc-space-3);
+  font-size: var(--fmc-text-base);
+}
+
+ng-icon[slot='start'] {
+  color: var(--fmc-text-muted);
+}
+
+ion-item ng-icon[slot='start'] {
+  margin-inline-end: var(--fmc-space-3);
+}
+
+ion-label p {
+  color: var(--fmc-text-muted);
+  font-size: var(--fmc-text-xs);
+}
+
+.nota {
+  margin: var(--fmc-space-2) 0 var(--fmc-space-1);
+  overflow-wrap: anywhere;
+}
+
+.votar {
+  display: flex;
+  align-items: stretch;
+  gap: var(--fmc-space-2);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: calc(720px + 2 * var(--fmc-space-4));
+  margin: 0 auto;
+  padding: var(--fmc-space-4);
+  padding-bottom: calc(var(--fmc-space-4) + env(safe-area-inset-bottom));
+  pointer-events: none; /* à volta do botão continua a tocar-se na página */
+
+  ion-button,
+  app-mudar-estado {
+    flex: 1;
+    margin: 0;
+    border-radius: var(--fmc-radius);
+    box-shadow: var(--fmc-shadow-float);
+    pointer-events: auto;
+  }
+}
+
+.votos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 var(--fmc-space-4);
+  border: 1px solid var(--fmc-border-strong);
+  border-radius: var(--fmc-radius);
+  background: var(--fmc-surface);
+  box-shadow: var(--fmc-shadow-float);
+  font-weight: 600;
+  pointer-events: auto;
+
+  ng-icon {
+    color: var(--fmc-resolvido-dot);
+  }
+}
+
+.flags {
+  margin-top: var(--fmc-space-4);
+}
+
+.resolvido {
+  margin: var(--fmc-space-4) 0 0;
+  font-size: var(--fmc-text-sm);
+  text-align: center;
+}
+
+/* Desktop: foto e histórico à esquerda; à direita o resto e o voto, sempre à vista durante o scroll. */
+@media (min-width: 992px) {
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--fmc-space-10);
+    max-width: none;
+    padding-bottom: 0;
+  }
+
+  .info {
+    position: sticky;
+    top: var(--fmc-space-4);
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+  }
+
+  .etiquetas {
+    margin-top: 0;
+  }
+
+  h1 {
+    font-size: var(--fmc-text-xl);
+  }
+
+  .sem-foto {
+    height: 360px;
+  }
+
+  .votar-lado {
+    display: flex;
+    gap: var(--fmc-space-2);
+    margin-top: var(--fmc-space-4);
+
+    ion-button,
+    app-mudar-estado {
+      flex: 1;
+      margin: 0;
+    }
+
+    .votos {
+      box-shadow: none;
+    }
+  }
+}

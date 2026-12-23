@@ -31,6 +31,11 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
+              },
+              {
+                "glob": "manifest.webmanifest",
+                "input": "src",
+                "output": "/"
               }
             ],
             "styles": ["src/global.scss", "src/theme/variables.scss"],
@@ -73,6 +78,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "app:build:production"
@@ -98,6 +106,7 @@
             "buildTarget": "::development",
             "runnerConfig": "vitest.config.mts",
             "setupFiles": ["src/test-setup.ts"],
+            "providersFile": "src/test-providers.ts",
             "tsConfig": "tsconfig.spec.json"
           }
         },

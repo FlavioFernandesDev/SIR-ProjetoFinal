@@ -1,4 +1,5 @@
 const Reporte = require("../models/Reporte");
+const Campus = require("../models/Campus");
 const { PERFIS } = require("../models/User");
 
 const erro = (descricao) => ({
@@ -26,14 +27,19 @@ const filtro = (name, description, schema) => ({ name, in: "query", required: fa
 // Filtros, paginação e resposta partilhados pela lista pública
 // e por "os meus reportes".
 const parametrosLista = [
-  filtro("bloco", "Filtra por bloco", { type: "string", enum: Reporte.BLOCOS }),
+  filtro("bloco", "Filtra por bloco", { type: "string", example: "A" }),
   filtro("piso", "Filtra por piso", {
     type: "integer",
-    minimum: Reporte.PISO_MIN,
-    maximum: Reporte.PISO_MAX,
   }),
-  filtro("estado", "Filtra por estado", { type: "string", enum: Reporte.ESTADOS }),
-  filtro("categoria", "Filtra por categoria", { type: "string", enum: Reporte.CATEGORIAS }),
+  filtro("estado", "Filtra por estado (pode repetir-se)", {
+    type: "array",
+    items: { type: "string", enum: Reporte.ESTADOS },
+  }),
+  filtro("categoria", "Filtra por categoria (pode repetir-se)", {
+    type: "array",
+    items: { type: "string", example: "Projetor" },
+  }),
+  filtro("ordem", "Ordem da lista", { type: "string", enum: ["votos", "recentes", "antigos"], default: "votos" }),
   filtro("pagina", "Número da página (a começar em 1)", { type: "integer", minimum: 1, default: 1 }),
   filtro("limite", "Reportes por página", { type: "integer", minimum: 1, maximum: 100, default: 20 }),
 ];
@@ -67,6 +73,27 @@ const respostaReporte = (descricao) => ({
   },
 });
 
+const respostaCampus = (descricao) => ({
+  description: descricao,
+  content: {
+    "application/json": {
+      schema: { type: "object", properties: { campus: { $ref: "#/components/schemas/Campus" } } },
+    },
+  },
+});
+
+const parametroTipo = {
+  name: "tipo",
+  in: "path",
+  required: true,
+  schema: { type: "string", enum: ["categorias", "blocos", "pisos", "salas"] },
+};
+
+const corpoOpcao = {
+  required: true,
+  content: { "application/json": { schema: { $ref: "#/components/schemas/OpcaoCampus" } } },
+};
+
 const segurancaOpcional = [{}, { bearerAuth: [] }];
 
 module.exports = {
@@ -82,6 +109,8 @@ module.exports = {
     { name: "Autenticação", description: "Registo, login e perfil" },
     { name: "Utilizadores", description: "Gestão de utilizadores (só técnicos)" },
     { name: "Reportes", description: "Avarias reportadas pela comunidade" },
+    { name: "Campus", description: "Categorias, blocos, pisos e salas, geridos pelos técnicos" },
+    { name: "Notificações", description: "Mudanças de estado das avarias do utilizador e das que guardou" },
   ],
   components: {
     securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } },
@@ -97,6 +126,7 @@ module.exports = {
           nome: { type: "string", example: "Ana Costa" },
           email: { type: "string", example: "ana@ipvc.pt" },
           perfil: { type: "string", enum: PERFIS },
+          foto: { type: "string", format: "uri", description: "Foto de perfil (só vem se existir)" },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
         },
@@ -113,8 +143,8 @@ module.exports = {
         type: "object",
         required: ["bloco", "piso"],
         properties: {
-          bloco: { type: "string", enum: Reporte.BLOCOS },
-          piso: { type: "integer", minimum: Reporte.PISO_MIN, maximum: Reporte.PISO_MAX, example: 2 },
+          bloco: { type: "string", example: "A" },
+          piso: { type: "integer", example: 2 },
           sala: { type: "string", example: "A.2.5" },
         },
       },
@@ -124,11 +154,23 @@ module.exports = {
           estado: { type: "string", enum: Reporte.ESTADOS },
           por: {
             type: "string",
-            description: "Nome do técnico que mudou o estado. Não vem quando foi o autor do reporte.",
+            description: "Nome do técnico que mudou o estado. Não vem quando foi o autor do reporte ou a aprovação automática.",
             example: "João Técnico",
           },
           data: { type: "string", format: "date-time" },
           nota: { type: "string", example: "Reporte criado" },
+        },
+      },
+      Flag: {
+        type: "object",
+        required: ["motivo"],
+        properties: {
+          motivo: { type: "string", enum: Reporte.MOTIVOS_FLAG },
+          descricao: {
+            type: "string",
+            maxLength: Reporte.FLAG_DESCRICAO_MAX,
+            example: "A foto mostra um gato e não um projetor.",
+          },
         },
       },
       Reporte: {
@@ -139,7 +181,7 @@ module.exports = {
           descricao: { type: "string", example: "O cabo HDMI da sala não funciona há duas semanas." },
           foto: { type: "string", example: "/uploads/projetor.jpg" },
           local: { $ref: "#/components/schemas/Local" },
-          categoria: { type: "string", enum: Reporte.CATEGORIAS },
+          categoria: { type: "string", example: "Projetor" },
           estado: { type: "string", enum: Reporte.ESTADOS },
           autor: { $ref: "#/components/schemas/AutorResumo" },
           totalVotos: { type: "integer", example: 23, description: "Inclui o voto do autor" },
@@ -147,35 +189,115 @@ module.exports = {
             type: "boolean",
             description: "Só vem com sessão iniciada: se o utilizador já votou (o autor conta sempre como votado)",
           },
+          totalGuardados: {
+            type: "integer",
+            example: 4,
+            description: "Só vem para técnicos: quantas pessoas guardaram o reporte",
+          },
+          guardado: {
+            type: "boolean",
+            description: "Só vem com sessão iniciada: se o utilizador tem o reporte nos guardados",
+          },
           historico: {
             type: "array",
             description: "Só vem no detalhe (`GET /api/reportes/{id}`)",
             items: { $ref: "#/components/schemas/EntradaHistorico" },
           },
+          flags: {
+            type: "array",
+            description: "Só vem para técnicos: o que a IA achou suspeito ao criar",
+            items: { $ref: "#/components/schemas/Flag" },
+          },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
         },
       },
+      OpcaoCampus: {
+        type: "object",
+        description: "`numero` nos pisos e `nome` nos outros. Ao adicionar: `pisos` num bloco, `bloco` num piso, `bloco` e `piso` numa sala.",
+        properties: {
+          nome: { type: "string", maxLength: Campus.NOME_MAX, example: "A.2.5" },
+          numero: { type: "integer", minimum: Campus.PISO_MIN, maximum: Campus.PISO_MAX },
+          pisos: {
+            type: "integer",
+            minimum: 1,
+            maximum: Campus.PISO_MAX - Campus.PISO_MIN + 1,
+            description:
+              "Quantos pisos tem o bloco. Num novo contam do R/C (0); ao mudar, acrescentam-se ou removem-se os de cima",
+          },
+          bloco: { type: "string", example: "A" },
+          piso: { type: "integer", example: 2 },
+        },
+      },
+      Campus: {
+        type: "object",
+        properties: {
+          categorias: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { id: { type: "string" }, nome: { type: "string" }, icone: { type: "string" } },
+            },
+          },
+          blocos: {
+            type: "array",
+            items: { type: "object", properties: { id: { type: "string" }, nome: { type: "string" } } },
+          },
+          pisos: {
+            type: "array",
+            description: "Cada bloco tem os seus",
+            items: {
+              type: "object",
+              properties: { id: { type: "string" }, numero: { type: "integer" }, bloco: { type: "string" } },
+            },
+          },
+          salas: {
+            type: "array",
+            description: "Sugestões para o campo sala, que aceita qualquer texto",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string" },
+                nome: { type: "string" },
+                bloco: { type: "string" },
+                piso: { type: "integer" },
+              },
+            },
+          },
+        },
+      },
+      Notificacao: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          reporte: { type: "string", description: "Id do reporte" },
+          titulo: { type: "string", example: "Projetor sem HDMI" },
+          estado: { type: "string", enum: Reporte.ESTADOS, description: "O estado para que passou" },
+          lida: { type: "boolean" },
+          data: { type: "string", format: "date-time" },
+          podeAbrir: { type: "boolean", description: "`false` se o reporte foi rejeitado e não é do utilizador" },
+        },
+      },
       NovoReporte: {
         type: "object",
-        required: ["titulo", "descricao", "categoria", "local"],
+        required: ["titulo", "categoria", "local"],
         properties: {
           titulo: { type: "string", minLength: 3, maxLength: 100, example: "Projetor sem HDMI" },
-          descricao: { type: "string", minLength: 5, maxLength: 1000, example: "O cabo HDMI da sala não funciona." },
-          categoria: { type: "string", enum: Reporte.CATEGORIAS },
+          descricao: { type: "string", maxLength: 1000, example: "O cabo HDMI da sala não funciona." },
+          categoria: { type: "string", example: "Projetor" },
           local: { $ref: "#/components/schemas/Local" },
         },
       },
       NovoReporteComFoto: {
         type: "object",
-        required: ["titulo", "descricao", "categoria", "local[bloco]", "local[piso]"],
+        required: ["titulo", "categoria", "local[bloco]", "local[piso]"],
         description: "Os campos de `local` enviam-se como `local[bloco]`, `local[piso]` e `local[sala]`.",
         properties: {
           titulo: { type: "string", minLength: 3, maxLength: 100 },
-          descricao: { type: "string", minLength: 5, maxLength: 1000 },
-          categoria: { type: "string", enum: Reporte.CATEGORIAS },
-          "local[bloco]": { type: "string", enum: Reporte.BLOCOS },
-          "local[piso]": { type: "integer", minimum: Reporte.PISO_MIN, maximum: Reporte.PISO_MAX },
+          descricao: { type: "string", maxLength: 1000 },
+          categoria: { type: "string", example: "Projetor" },
+          "local[bloco]": { type: "string", example: "A" },
+          "local[piso]": { type: "integer" },
           "local[sala]": { type: "string", example: "A.2.5" },
           foto: { type: "string", format: "binary", description: "JPG, PNG ou WebP, até 5 MB" },
         },
@@ -249,7 +371,19 @@ module.exports = {
             description: "Utilizador autenticado",
             content: {
               "application/json": {
-                schema: { type: "object", properties: { utilizador: { $ref: "#/components/schemas/Utilizador" } } },
+                schema: {
+                  type: "object",
+                  properties: {
+                    utilizador: { $ref: "#/components/schemas/Utilizador" },
+                    estatisticas: {
+                      type: "object",
+                      properties: {
+                        reportadas: { type: "integer", description: "Reportes criados pelo utilizador" },
+                        votadas: { type: "integer", description: "Reportes de outras pessoas em que votou" },
+                      },
+                    },
+                  },
+                },
               },
             },
           },
@@ -258,8 +392,8 @@ module.exports = {
       },
       patch: {
         tags: ["Autenticação"],
-        summary: "Altera o nome e/ou a palavra-passe",
-        description: "Para mudar a palavra-passe é obrigatório enviar `passwordAtual`.",
+        summary: "Altera o nome, a palavra-passe e/ou a foto",
+        description: "É sempre obrigatório enviar `passwordAtual`. A foto só entra em multipart.",
         security: seguranca,
         requestBody: {
           required: true,
@@ -274,6 +408,17 @@ module.exports = {
                 },
               },
             },
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                properties: {
+                  nome: { type: "string" },
+                  password: { type: "string", minLength: 8 },
+                  passwordAtual: { type: "string" },
+                  foto: { type: "string", format: "binary", description: "JPG, PNG ou WebP até 5 MB" },
+                },
+              },
+            },
           },
         },
         responses: {
@@ -285,6 +430,26 @@ module.exports = {
               },
             },
           },
+          400: dadosInvalidos,
+          401: semSessao,
+        },
+      },
+    },
+    "/api/auth/me/confirmar": {
+      post: {
+        tags: ["Autenticação"],
+        summary: "Confirma a palavra-passe do utilizador autenticado",
+        security: seguranca,
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { type: "object", required: ["password"], properties: { password: { type: "string" } } },
+            },
+          },
+        },
+        responses: {
+          204: { description: "Palavra-passe certa" },
           400: dadosInvalidos,
           401: semSessao,
         },
@@ -366,7 +531,7 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Cria um reporte (qualquer utilizador autenticado)",
         description:
-          "O autor é o utilizador autenticado e o estado inicial é `Pendente`. " +
+          "O autor é o utilizador autenticado e o estado inicial é `Em Revisão`. Uma IA verifica o título, a descrição, a categoria, o local e a foto: sem suspeitas, o reporte passa logo a `Pendente` (público); com suspeitas, ou se a IA não responder, espera por um técnico. Os técnicos não criam reportes (403). " +
           "Os campos `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados: " +
           "para anexar uma foto usar `multipart/form-data` com o ficheiro no campo `foto` (JPG, PNG ou WebP, até 5 MB).",
         security: seguranca,
@@ -399,6 +564,16 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Os reportes do utilizador com sessão iniciada",
         description: "A mesma lista e os mesmos filtros, mas só com os reportes do próprio utilizador.",
+        security: seguranca,
+        parameters: parametrosLista,
+        responses: { ...respostaLista, 401: semSessao },
+      },
+    },
+    "/api/reportes/guardados": {
+      get: {
+        tags: ["Reportes"],
+        summary: "Os reportes que o utilizador guardou",
+        description: "A mesma lista e os mesmos filtros, mas só com os reportes guardados pelo próprio utilizador.",
         security: seguranca,
         parameters: parametrosLista,
         responses: { ...respostaLista, 401: semSessao },
@@ -437,7 +612,7 @@ module.exports = {
         parameters: [
           { ...parametrosLista[0], required: true },
           { ...parametrosLista[1], required: true },
-          { ...parametrosLista[3], required: true },
+          { ...filtro("categoria", "Categoria", { type: "string", example: "Projetor" }), required: true },
           filtro("sala", "Sala (opcional)", { type: "string", example: "A.2.5" }),
         ],
         responses: {
@@ -491,12 +666,52 @@ module.exports = {
         },
       },
     },
+    "/api/reportes/{id}/guardar": {
+      put: {
+        tags: ["Reportes"],
+        summary: "Guarda um reporte nos guardados do utilizador",
+        description: "Cada utilizador tem os seus guardados e só ele os vê. Guardar outra vez não muda nada.",
+        security: seguranca,
+        parameters: [parametroId("Id do reporte")],
+        responses: {
+          200: {
+            description: "Reporte guardado",
+            content: {
+              "application/json": {
+                schema: { type: "object", properties: { guardado: { type: "boolean", example: true } } },
+              },
+            },
+          },
+          400: erro("Identificador inválido"),
+          401: semSessao,
+          404: naoEncontrado,
+        },
+      },
+      delete: {
+        tags: ["Reportes"],
+        summary: "Retira um reporte dos guardados do utilizador",
+        security: seguranca,
+        parameters: [parametroId("Id do reporte")],
+        responses: {
+          200: {
+            description: "Reporte retirado dos guardados",
+            content: {
+              "application/json": {
+                schema: { type: "object", properties: { guardado: { type: "boolean", example: false } } },
+              },
+            },
+          },
+          400: erro("Identificador inválido"),
+          401: semSessao,
+        },
+      },
+    },
     "/api/reportes/{id}/estado": {
       patch: {
         tags: ["Reportes"],
         summary: "Muda o estado de um reporte (só técnicos)",
         description:
-          "Mudanças permitidas: Pendente → Em Análise, Em Análise → Resolvido e Resolvido → Em Análise (reabrir). " +
+          "Mudanças permitidas: Em Revisão → Pendente (aprovar), Em Revisão ou Pendente → Rejeitado, Pendente → Em Curso, Em Curso → Resolvido e Resolvido → Em Curso (reabrir). " +
           "Para reabrir, a `nota` com o motivo é obrigatória. Cada mudança fica registada no histórico.",
         security: seguranca,
         parameters: [parametroId("Id do reporte")],
@@ -522,6 +737,115 @@ module.exports = {
           403: semPermissao,
           404: naoEncontrado,
           409: erro("O estado mudou entretanto"),
+        },
+      },
+    },
+    "/api/campus": {
+      get: {
+        tags: ["Campus"],
+        summary: "Categorias, blocos, pisos e salas",
+        responses: { 200: respostaCampus("Opções do campus") },
+      },
+    },
+    "/api/campus/{tipo}": {
+      post: {
+        tags: ["Campus"],
+        summary: "Adiciona uma opção (só técnicos)",
+        security: seguranca,
+        parameters: [parametroTipo],
+        requestBody: corpoOpcao,
+        responses: {
+          201: respostaCampus("Opção adicionada"),
+          400: dadosInvalidos,
+          401: semSessao,
+          403: semPermissao,
+          404: naoEncontrado,
+          409: erro("A opção já existe"),
+        },
+      },
+    },
+    "/api/campus/{tipo}/{id}": {
+      patch: {
+        tags: ["Campus"],
+        summary: "Muda uma opção (só técnicos)",
+        description: "Os reportes que a usam passam a ter o valor novo. Num bloco, `pisos` é opcional.",
+        security: seguranca,
+        parameters: [parametroTipo, parametroId("Id da opção")],
+        requestBody: corpoOpcao,
+        responses: {
+          200: respostaCampus("Opção alterada"),
+          400: dadosInvalidos,
+          401: semSessao,
+          403: semPermissao,
+          404: naoEncontrado,
+          409: erro("A opção já existe"),
+        },
+      },
+      delete: {
+        tags: ["Campus"],
+        summary: "Remove uma opção (só técnicos)",
+        description: "Os reportes que a usam ficam como estão. Remover um bloco remove também os seus pisos e salas; remover um piso, as suas salas.",
+        security: seguranca,
+        parameters: [parametroTipo, parametroId("Id da opção")],
+        responses: {
+          200: respostaCampus("Opção removida"),
+          401: semSessao,
+          403: semPermissao,
+          404: naoEncontrado,
+          409: erro("É a última categoria, o último bloco ou o último piso do bloco"),
+        },
+      },
+    },
+    "/api/notificacoes": {
+      get: {
+        tags: ["Notificações"],
+        summary: "As 50 notificações mais recentes do utilizador",
+        description: "As novas chegam também em tempo real, pelo Socket.IO (evento `notificacao`).",
+        security: seguranca,
+        responses: {
+          200: {
+            description: "Notificações, da mais recente para a mais antiga",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    notificacoes: { type: "array", items: { $ref: "#/components/schemas/Notificacao" } },
+                  },
+                },
+              },
+            },
+          },
+          401: semSessao,
+        },
+      },
+    },
+    "/api/notificacoes/lidas": {
+      patch: {
+        tags: ["Notificações"],
+        summary: "Marca todas as notificações do utilizador como lidas",
+        security: seguranca,
+        responses: { 204: { description: "Marcadas como lidas" }, 401: semSessao },
+      },
+    },
+    "/api/notificacoes/{id}/lida": {
+      patch: {
+        tags: ["Notificações"],
+        summary: "Marca uma notificação como lida",
+        security: seguranca,
+        parameters: [parametroId("Id da notificação")],
+        responses: {
+          200: {
+            description: "Notificação marcada como lida",
+            content: {
+              "application/json": {
+                schema: { type: "object", properties: { notificacao: { $ref: "#/components/schemas/Notificacao" } } },
+              },
+            },
+          },
+          400: erro("Identificador inválido"),
+          401: semSessao,
+          404: erro("Notificação não encontrada"),
         },
       },
     },

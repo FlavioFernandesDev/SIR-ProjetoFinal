@@ -1,0 +1,100 @@
+<!-- Só a seta para voltar, no canto superior esquerdo (sem título nem linha por baixo). -->
+<ion-header class="sem-barra">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button
+        class="voltar"
+        fill="clear"
+        shape="round"
+        [attr.aria-label]="'comum.voltar' | translate"
+        (click)="voltar()"
+      >
+        <ng-icon name="lucideArrowLeft" size="24" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="conteudo">
+    <header class="topo">
+      <app-marca />
+      <!-- Título só para leitores de ecrã; no ecrã o switch já diz se é entrar ou criar conta. -->
+      <h1 class="fmc-sr-only">{{ (modo() === 'entrar' ? 'comum.entrar' : 'comum.criarConta') | translate }}</h1>
+    </header>
+
+    <ion-segment [value]="modo()" (ionChange)="mudarModo($event.detail.value)">
+      <ion-segment-button value="entrar" contentId="login-entrar">
+        <ion-label>{{ 'comum.entrar' | translate }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="registo" contentId="login-registo">
+        <ion-label>{{ 'comum.criarConta' | translate }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <p class="fmc-muted explicacao">{{ 'login.explicacao' | translate }}</p>
+
+    <!-- Um formulário por opção, lado a lado: o Ionic desliza de um para o outro (toque no switch ou arrastar).
+         Os dois usam os mesmos dados; o que está fora do ecrã fica inert (sem foco nem leitor de ecrã). -->
+    <ion-segment-view>
+      @for (m of modos; track m) {
+      <ion-segment-content [id]="'login-' + m">
+        <form class="fmc-stack campos" [attr.inert]="m === modo() ? null : ''" [formGroup]="form" (ngSubmit)="enviar()">
+          @if (m === 'registo') {
+          <ion-input
+            formControlName="nome"
+            [label]="'login.nome' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            autocomplete="name"
+            [errorText]="'login.nomeErro' | translate"
+          />
+          }
+          <ion-input
+            formControlName="email"
+            type="email"
+            [label]="'login.email' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            autocomplete="email"
+            inputmode="email"
+            [errorText]="'login.emailErro' | translate"
+          />
+          <ion-input
+            formControlName="password"
+            type="password"
+            [label]="'login.password' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            [autocomplete]="m === 'registo' ? 'new-password' : 'current-password'"
+            [helperText]="m === 'registo' && tocouPassword() ? ('login.passwordAjuda' | translate) : ''"
+            (ionFocus)="tocouPassword.set(true)"
+            [errorText]="(m === 'registo' ? 'login.passwordCurta' : 'login.passwordErro') | translate"
+          >
+            <ion-input-password-toggle slot="end" />
+          </ion-input>
+          @if (m === 'registo') {
+          <ion-input
+            formControlName="confirmar"
+            type="password"
+            [label]="'login.confirmar' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            autocomplete="new-password"
+            [errorText]="'login.confirmarErro' | translate"
+          >
+            <ion-input-password-toggle slot="end" />
+          </ion-input>
+          } @if (erro(); as mensagem) {
+          <p class="fmc-erro" role="alert">{{ mensagem }}</p>
+          }
+
+          <ion-button type="submit" expand="block" size="large" [disabled]="aEnviar()">
+            {{ (aEnviar() ? 'login.umMomento' : m === 'entrar' ? 'comum.entrar' : 'comum.criarConta') | translate }}
+          </ion-button>
+        </form>
+      </ion-segment-content>
+      }
+    </ion-segment-view>
+  </div>
+</ion-content>

@@ -14,7 +14,7 @@ npm run dev
 Criar o primeiro técnico (os registos pela API ficam sempre com perfil `membro`):
 
 ```bash
-npm run criar-tecnico -- "Nome do Técnico" tecnico@ipvc.pt palavraPasse
+npm run criar-tecnico "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 ```
 
 ## Variáveis de ambiente
@@ -25,7 +25,8 @@ npm run criar-tecnico -- "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 | `MONGODB_URI` | Ligação ao MongoDB Atlas |
 | `JWT_SECRET` | Chave usada para assinar os tokens |
 | `JWT_EXPIRES_IN` | Validade dos tokens (por omissão `7d`) |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Conta do Cloudinary para as fotos dos reportes (em alternativa, `CLOUDINARY_URL`). Opcionais: sem elas só falha o envio de fotos |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Conta do Cloudinary para as fotos dos reportes e de perfil (em alternativa, `CLOUDINARY_URL`). Opcionais: sem elas só falha o envio de fotos |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Verificação dos reportes com IA. Opcionais: sem a chave, todos os reportes esperam por um técnico |
 
 ## Estado da API
 
@@ -42,8 +43,9 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 |---|---|---|---|
 | POST | `/api/auth/registo` | Público | Cria uma conta de membro. Corpo: `nome`, `email`, `password` (mín. 8 caracteres) |
 | POST | `/api/auth/login` | Público | Devolve `{ token, utilizador }`. Corpo: `email`, `password` |
-| GET | `/api/auth/me` | Autenticado | Dados do utilizador autenticado |
-| PATCH | `/api/auth/me` | Autenticado | Altera `nome` e/ou `password` (exige `passwordAtual`) |
+| GET | `/api/auth/me` | Autenticado | Dados do utilizador autenticado e número de avarias `reportadas` e `votadas` |
+| PATCH | `/api/auth/me` | Autenticado | Altera `nome`, `password` e/ou `foto` (ficheiro, em `multipart/form-data`). Exige sempre `passwordAtual` |
+| POST | `/api/auth/me/confirmar` | Autenticado | Confirma a palavra-passe (`password`): `204` se estiver certa, `400` se não |
 | GET | `/api/utilizadores` | Técnico | Lista utilizadores (filtro opcional `?perfil=membro\|tecnico`) |
 | PATCH | `/api/utilizadores/:id/perfil` | Técnico | Altera o perfil de outro utilizador. Corpo: `perfil` |
 
@@ -53,14 +55,16 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 |---|---|---|---|
 | GET | `/api/reportes` | Público | Lista reportes ordenados por votos (empate: o mais recente primeiro) |
 | GET | `/api/reportes/meus` | Autenticado | Os reportes do utilizador com sessão iniciada (aceita os mesmos filtros) |
+| GET | `/api/reportes/guardados` | Autenticado | Os reportes que o utilizador guardou (aceita os mesmos filtros) |
 | GET | `/api/reportes/semelhantes` | Público | Reportes abertos no mesmo local e categoria (para sugerir votar em vez de duplicar) |
 | GET | `/api/reportes/:id` | Público | Detalhe, com o histórico de estados |
-| POST | `/api/reportes` | Autenticado | Cria um reporte. O autor é o utilizador autenticado, o estado inicial é `Pendente` e começa com 1 voto (o do autor) |
+| POST | `/api/reportes` | Membro | Cria um reporte. O autor é o utilizador autenticado, o estado inicial é `Em Revisão` e começa com 1 voto (o do autor) |
 | POST | `/api/reportes/:id/votos` | Autenticado | "Também me afeta": vota ou, se já votou, retira o voto |
+| PUT / DELETE | `/api/reportes/:id/guardar` | Autenticado | Guarda ou retira o reporte dos guardados do utilizador. Responde `{ guardado }` |
 | PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota opcional. Fica registado no histórico |
 
-Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Pendente|Em Análise|Resolvido`,
-`?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. Paginação: `?pagina=1&limite=20` (máx. 100).
+Filtros da lista (todos opcionais, combináveis): `?bloco=A`, `?piso=2`, `?estado=Em Revisão|Pendente|Em Curso|Resolvido|Rejeitado`,
+`?categoria=Projetor`. Os blocos, pisos e categorias possíveis vêm de `GET /api/campus`. `estado` e `categoria` podem repetir-se para pedir vários (`?estado=Pendente&estado=Em Curso`). Ordem: `?ordem=votos|recentes|antigos` (por omissão `votos`). Paginação: `?pagina=1&limite=20` (máx. 100).
 A resposta é `{ total, pagina, limite, reportes }`.
 
 **O reporte é anónimo**, como foi dito no pitch: a lista e o detalhe públicas não devolvem o `autor`, e no histórico só aparece o nome de quem é técnico. Para o ecrã "Os meus" usar `/api/reportes/meus`.
@@ -76,7 +80,18 @@ Corpo do `POST` (JSON, sem foto):
 }
 ```
 
-`local.sala` é opcional. `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados.
+`descricao` e `local.sala` são opcionais. `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados.
+
+### Campus (categorias, blocos, pisos e salas)
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/campus` | Público | Devolve `{ campus: { categorias, blocos, pisos, salas } }` |
+| POST | `/api/campus/:tipo` | Técnico | Adiciona. Corpo: categorias `nome`; blocos `nome` e `pisos` (quantos tem, a contar do R/C); pisos `numero` e `bloco`; salas `nome`, `bloco` e `piso` |
+| PATCH | `/api/campus/:tipo/:id` | Técnico | Muda o `nome` ou o `numero`. Os reportes que o usam mudam também. Nos blocos aceita também `pisos` (quantos tem): acrescenta ou remove os de cima |
+| DELETE | `/api/campus/:tipo/:id` | Técnico | Remove. Os reportes que o usam ficam como estão |
+
+`:tipo` é `categorias`, `blocos`, `pisos` ou `salas`. Cada bloco tem os seus pisos, e pelo menos um. As salas são só sugestões: `local.sala` aceita qualquer texto. Na primeira utilização o campus é criado com os valores iniciais e com as salas dos reportes já publicados.
 
 ### Votos ("Também me afeta")
 
@@ -85,17 +100,49 @@ Corpo do `POST` (JSON, sem foto):
 - Não se vota em reportes `Resolvido` (409). Se o reporte for reaberto, volta a aceitar votos.
 - A lista de quem votou nunca sai da API. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem `jaVotei: true|false` em cada reporte, para o frontend mostrar o botão no estado certo. Sem sessão (ou com um token expirado) o campo não vem.
 
+### Guardados
+
+Cada utilizador tem a sua lista de guardados e só ele a vê. O número de pessoas que guardaram cada reporte (`totalGuardados`) só vem para os técnicos. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem também `guardado: true|false` em cada reporte.
+
 ### Estados (só técnicos)
 
-`PATCH /api/reportes/:id/estado` com o corpo `{ "estado": "Em Análise", "nota": "A verificar" }`. A nota é opcional (até 300 caracteres).
+`PATCH /api/reportes/:id/estado` com o corpo `{ "estado": "Em Curso", "nota": "A verificar" }`. A nota é opcional (até 300 caracteres).
 
 | De | Para | Notas |
 |---|---|---|
-| Pendente | Em Análise | |
-| Em Análise | Resolvido | |
-| Resolvido | Em Análise | Reabrir: a nota com o motivo é obrigatória |
+| Em Revisão | Pendente | Aprovar: o reporte passa a público |
+| Em Revisão, Pendente | Rejeitado | O reporte é falso: deixa de ser público |
+| Pendente | Em Curso | |
+| Em Curso | Resolvido | |
+| Resolvido | Em Curso | Reabrir: a nota com o motivo é obrigatória |
+
+Um reporte `Em Revisão` ou `Rejeitado` só o veem o autor (em `/meus` e no detalhe) e os técnicos (com `?estado=`); para os outros não existe (404) e não aparece na lista nem nos semelhantes. Os técnicos não criam nem guardam reportes (403).
 
 Qualquer outra mudança (saltar passos, voltar a `Pendente`, repetir o estado) responde 400. Cada mudança fica no `historico` com o estado, o técnico, a data e a nota. A resposta é o detalhe do reporte já atualizado.
+
+### Notificações
+
+Quando um técnico muda o estado de um reporte, o autor e os membros que o têm nos guardados recebem uma notificação (uma só, mesmo que o autor também o tenha guardado). Fica na base de dados, para quem não tem a app aberta a ver depois.
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/notificacoes` | Autenticado | As 50 mais recentes do utilizador |
+| PATCH | `/api/notificacoes/:id/lida` | Autenticado | Marca uma como lida |
+| PATCH | `/api/notificacoes/lidas` | Autenticado | Marca todas como lidas |
+
+As novas chegam também em tempo real pelo **Socket.IO** (`src/config/tempoReal.js`), no caminho `/api/socket.io`, com o token da sessão em `auth.token`. O evento é `notificacao` e traz `{ id, reporte, titulo, estado, lida, data, podeAbrir }`.
+
+`podeAbrir` é `false` quando o reporte foi rejeitado e quem recebe não é o autor: fica a saber, mas não pode ver o reporte.
+
+### Verificação com IA (flags)
+
+Ao criar, o reporte (com a foto, se houver) é enviado a um modelo do OpenRouter (`src/config/verificacao.js`):
+
+- **Sem suspeitas:** passa logo a `Pendente`, com a nota "Aprovado automaticamente" no histórico.
+- **Com suspeitas:** fica `Em Revisão` com `flags`, e um técnico aprova ou rejeita.
+- **Sem chave, erro ou mais de 15 segundos:** fica `Em Revisão` sem `flags`, e decide um técnico.
+
+Cada flag é `{ motivo, descricao }`. A `descricao` é opcional (até 200 caracteres) e o `motivo` é um destes: `BAD_TITLE`, `BAD_DESCRIPTION`, `BAD_PHOTO`, `BAD_CATEGORY`, `BAD_LOCATION`, `INAPPROPRIATE`. As `flags` só saem na API para os técnicos.
 
 ### Evitar duplicados
 

@@ -1,12 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt">
   <head>
     <meta charset="utf-8" />
-    <title>Ionic App</title>
+    <title>FixMyCampus</title>
+    <meta name="description" content="Reporta avarias no campus e vota nas que também te afetam." />
 
     <base href="/" />
 
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <!-- Aplica o tema guardado antes do Angular arrancar (sem "flash" branco). Lógica completa: TemaService. -->
+    <script>
+      (function () {
+        try {
+          var tema = localStorage.getItem('fmc-tema');
+          if (tema === 'claro' || tema === 'escuro') document.documentElement.classList.add('fmc-tema-' + tema);
+          var escuro = tema === 'escuro' || (tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+          if (escuro) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#09090b');
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="viewport"
       content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
@@ -14,11 +28,32 @@
     <meta name="format-detection" content="telephone=no" />
     <meta name="msapplication-tap-highlight" content="no" />
 
-    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <!-- Ícone no separador: logo azul no modo claro, logo branco no modo escuro -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon/favicon-192.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="assets/icon/favicon-escuro-32.png"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="assets/icon/favicon-escuro-192.png"
+      media="(prefers-color-scheme: dark)"
+    />
+
+    <!-- Ícone ao instalar no ecrã principal (iPhone e Android) -->
+    <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
 
     <!-- add to homescreen for ios -->
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="FixMyCampus" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
 
   <body>

@@ -1,5 +1,7 @@
 import type { Routes } from '@angular/router';
 
+import { exigirMembro, exigirSessao, exigirTecnico } from '../core/auth.guard';
+
 import { TabsPage } from './tabs.page';
 
 export const routes: Routes = [
@@ -8,27 +10,34 @@ export const routes: Routes = [
     component: TabsPage,
     children: [
       {
-        path: 'tab1',
-        loadComponent: () => import('../tab1/tab1.page').then((m) => m.Tab1Page),
+        path: 'avarias',
+        loadComponent: () => import('../avarias/avarias.page').then((m) => m.AvariasPage),
       },
       {
-        path: 'tab2',
-        loadComponent: () => import('../tab2/tab2.page').then((m) => m.Tab2Page),
+        path: 'reportar',
+        // Para reportar é preciso conta: sem sessão vai para o /login e volta aqui depois de entrar.
+        canActivate: [exigirSessao, exigirMembro],
+        loadComponent: () => import('../reportar/reportar.page').then((m) => m.ReportarPage),
       },
       {
-        path: 'tab3',
-        loadComponent: () => import('../tab3/tab3.page').then((m) => m.Tab3Page),
+        path: 'aprovar',
+        canActivate: [exigirSessao, exigirTecnico],
+        loadComponent: () => import('../aprovar/aprovar.page').then((m) => m.AprovarPage),
+      },
+      {
+        path: 'definicoes',
+        loadComponent: () => import('../definicoes/definicoes.page').then((m) => m.DefinicoesPage),
       },
       {
         path: '',
-        redirectTo: '/tabs/tab1',
+        redirectTo: '/tabs/avarias',
         pathMatch: 'full',
       },
     ],
   },
   {
     path: '',
-    redirectTo: '/tabs/tab1',
+    redirectTo: '/tabs/avarias',
     pathMatch: 'full',
   },
 ];

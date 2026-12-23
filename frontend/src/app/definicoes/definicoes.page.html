@@ -1,0 +1,89 @@
+<app-header />
+
+<ion-content>
+  <div class="fmc-page">
+    <header class="fmc-page-header">
+      <h1>{{ 'definicoes.titulo' | translate }}</h1>
+    </header>
+
+    <ion-list-header id="definicoes-interface" role="heading" aria-level="2"
+      >{{ 'definicoes.interface' | translate }}</ion-list-header
+    >
+    <ion-list inset lines="full" aria-labelledby="definicoes-interface">
+      <ion-item>
+        <ng-icon slot="start" name="lucidePalette" size="20" aria-hidden="true" />
+        <ion-select
+          [label]="'definicoes.tema' | translate"
+          interface="popover"
+          [value]="tema()"
+          [selectedText]="'definicoes.temas.' + tema() | translate"
+          (ionChange)="mudarTema($event.detail.value)"
+        >
+          <ion-select-option value="sistema">{{ 'definicoes.temas.sistema' | translate }}</ion-select-option>
+          <ion-select-option value="claro">{{ 'definicoes.temas.claro' | translate }}</ion-select-option>
+          <ion-select-option value="escuro">{{ 'definicoes.temas.escuro' | translate }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item lines="none">
+        <ng-icon slot="start" name="lucideLanguages" size="20" aria-hidden="true" />
+        <ion-select
+          [label]="'definicoes.idioma' | translate"
+          interface="popover"
+          [value]="idioma()"
+          (ionChange)="mudarIdioma($event.detail.value)"
+        >
+          @for (i of idiomas; track i.codigo) {
+          <ion-select-option [value]="i.codigo">{{ i.nome }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+    </ion-list>
+
+    <ion-list-header id="definicoes-conta" role="heading" aria-level="2"
+      >{{ 'definicoes.conta' | translate }}</ion-list-header
+    >
+    <ion-list inset lines="full" aria-labelledby="definicoes-conta">
+      @if (auth.autenticado()) {
+      <ion-item
+        button
+        [detail]="true"
+        [lines]="auth.tecnico() ? 'none' : 'full'"
+        routerLink="/definicoes/palavra-passe"
+      >
+        <ng-icon slot="start" name="lucideKeyRound" size="20" aria-hidden="true" />
+        <ion-label>{{ 'definicoes.mudarPassword' | translate }}</ion-label>
+      </ion-item>
+      } @if (!auth.tecnico()) {
+      <ion-item button [detail]="true" routerLink="/definicoes/meus-reportes">
+        <ng-icon slot="start" name="lucideClipboardList" size="20" aria-hidden="true" />
+        <ion-label>{{ 'definicoes.meusReportes' | translate }}</ion-label>
+      </ion-item>
+      <ion-item button [detail]="true" lines="none" routerLink="/definicoes/guardados">
+        <ng-icon slot="start" name="lucideBookmark" size="20" aria-hidden="true" />
+        <ion-label>{{ 'definicoes.guardados' | translate }}</ion-label>
+      </ion-item>
+      }
+    </ion-list>
+
+    @if (auth.tecnico()) {
+    <ion-list-header id="definicoes-campus" role="heading" aria-level="2"
+      >{{ 'campus.titulo' | translate }}</ion-list-header
+    >
+    <ion-list inset lines="full" aria-labelledby="definicoes-campus">
+      @for (o of opcoesCampus; track o.tipo; let ultima = $last) {
+      <ion-item button [detail]="true" [lines]="ultima ? 'none' : 'full'" [routerLink]="'/definicoes/' + o.tipo">
+        <ng-icon slot="start" [name]="o.icone" size="20" aria-hidden="true" />
+        <ion-label>{{ 'campus.tipos.' + o.tipo | translate }}</ion-label>
+      </ion-item>
+      }
+    </ion-list>
+    } @if (auth.autenticado()) {
+    <ion-list class="sessao" inset lines="none">
+      <ion-item button (click)="auth.sair()">
+        <ng-icon slot="start" name="lucideLogOut" size="20" aria-hidden="true" />
+        <ion-label>{{ 'definicoes.terminarSessao' | translate }}</ion-label>
+      </ion-item>
+    </ion-list>
+    }
+  </div>
+</ion-content>

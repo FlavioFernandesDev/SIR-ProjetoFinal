@@ -1,37 +1,684 @@
 /*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
+ * Estilos globais da app.
  * https://ionicframework.com/docs/layout/global-stylesheets
+ *
+ * As cores, cantos e espaçamentos vêm de src/theme/variables.scss.
+ * Aqui só se aplicam aos componentes do Ionic e às classes partilhadas (.fmc-*).
  */
 
-/* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+/* Fonte Inter (vem no build da app, funciona offline) */
+@import '@fontsource-variable/inter/index.css';
 
-/* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+/* CSS obrigatório para os componentes do Ionic */
+@import '@ionic/angular/css/core.css';
 
-/* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+/* CSS base das apps Ionic */
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+/* Utilitários opcionais */
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* Modo escuro: definido em src/theme/variables.scss (não se usa a paleta escura do Ionic). */
+
+/* ==========================================================================
+ * Base
+ * ======================================================================== */
+body {
+  font-size: var(--fmc-text-sm);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01'; // formas mais limpas do Inter
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--fmc-text);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: var(--fmc-text-xl);
+}
+h2 {
+  font-size: var(--fmc-text-lg);
+}
+h3 {
+  font-size: var(--fmc-text-base);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--fmc-text);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fmc-text);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * Barras: cabeçalho e tabs (linha fina, sem sombra)
+ * ======================================================================== */
+ion-header.header-md,
+ion-header {
+  box-shadow: none;
+}
+
+ion-toolbar {
+  --min-height: 56px;
+  --padding-start: var(--fmc-space-2);
+  --padding-end: var(--fmc-space-2);
+  --border-width: 0 0 1px 0;
+  --border-style: solid;
+}
+
+ion-title {
+  font-size: var(--fmc-text-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+ion-tab-bar {
+  --border: 1px solid var(--fmc-border);
+  height: 60px;
+}
+
+ion-tab-button {
+  --ripple-color: transparent;
+  font-size: 12px;
+  font-weight: 500;
+
+  ion-label {
+    margin-top: 4px;
+    letter-spacing: 0;
+  }
+}
+
+/* ==========================================================================
+ * Botões
+ * ======================================================================== */
+ion-button {
+  --border-radius: var(--fmc-radius);
+  --box-shadow: none;
+  --padding-start: var(--fmc-space-4);
+  --padding-end: var(--fmc-space-4);
+  min-height: 40px;
+  font-size: var(--fmc-text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+
+  &.button-large {
+    min-height: 48px;
+    font-size: var(--fmc-text-base);
+  }
+
+  &.button-small {
+    min-height: 32px;
+    --padding-start: var(--fmc-space-3);
+    --padding-end: var(--fmc-space-3);
+    font-size: var(--fmc-text-xs);
+  }
+
+  // fill="outline": borda cinzenta e texto escuro, em vez da cor primária.
+  &.button-outline {
+    --border-width: 1px;
+    --border-color: var(--fmc-border-strong);
+    --background: var(--fmc-surface);
+    --background-hover: var(--fmc-muted);
+    --background-hover-opacity: 1;
+    --color: var(--fmc-text);
+  }
+
+  // fill="clear": hover e foco com um véu suave da cor do texto. Usa-se opacidade baixa porque
+  // dentro de toolbars o Ionic troca a cor do hover por currentColor (com opacidade 1 ficava preto).
+  &.button-clear {
+    --background-hover: var(--fmc-text);
+    --background-hover-opacity: 0.06;
+    --background-focused: var(--fmc-text);
+    --background-focused-opacity: 0.1;
+  }
+}
+
+ion-fab-button {
+  --box-shadow: var(--fmc-shadow-float);
+  --border-radius: var(--fmc-radius-lg);
+}
+
+/* ==========================================================================
+ * Cartões e listas
+ * ======================================================================== */
+ion-card {
+  --background: var(--fmc-surface);
+  --color: var(--fmc-text);
+  margin: 0;
+  border: 1px solid var(--fmc-border);
+  border-radius: var(--fmc-radius-lg);
+  box-shadow: none;
+}
+
+ion-card-header {
+  padding: var(--fmc-space-4) var(--fmc-space-4) var(--fmc-space-2);
+}
+
+ion-card-title {
+  font-size: var(--fmc-text-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+ion-card-subtitle {
+  font-size: var(--fmc-text-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fmc-text-muted);
+}
+
+ion-card-content {
+  padding: 0 var(--fmc-space-4) var(--fmc-space-4);
+  font-size: var(--fmc-text-sm);
+  color: var(--fmc-text-muted);
+}
+
+ion-list {
+  --ion-item-background: var(--fmc-surface);
+  padding: 0 !important;
+  background: transparent;
+
+  // <ion-list inset> vira uma superfície com borda. O .md é preciso para ganhar ao estilo do Ionic.
+  &.list-inset.md {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--fmc-border);
+    border-radius: var(--fmc-radius-lg);
+  }
+}
+
+ion-item {
+  --padding-start: var(--fmc-space-4);
+  --inner-padding-end: var(--fmc-space-4);
+  --min-height: 52px;
+  --background-hover: var(--fmc-muted);
+  --background-hover-opacity: 1;
+  --border-color: var(--fmc-border);
+  font-size: var(--fmc-text-sm);
+}
+
+ion-list-header {
+  padding-inline-start: var(--fmc-space-1);
+  min-height: 32px;
+  font-size: var(--fmc-text-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fmc-text-muted);
+}
+
+ion-note {
+  color: var(--fmc-text-muted);
+  font-size: var(--fmc-text-xs);
+}
+
+/* ==========================================================================
+ * Campos de formulário
+ * Usar: <ion-input fill="outline" labelPlacement="stacked" label="...">
+ * ======================================================================== */
+ion-input,
+ion-textarea,
+ion-select {
+  --background: var(--fmc-surface);
+  --border-color: var(--fmc-border-strong);
+  --border-radius: var(--fmc-radius);
+  --border-width: 1px;
+  --highlight-color-focused: var(--fmc-text);
+  --highlight-color-valid: var(--fmc-text);
+  --highlight-color-invalid: var(--ion-color-danger);
+  --placeholder-color: var(--fmc-gray-400);
+  --placeholder-opacity: 1;
+  font-size: var(--fmc-text-base); // 16px+ evita o zoom automático no iOS
+}
+
+// O Ionic define as cores de destaque com uma classe (ex.: .sc-ion-textarea-md-h), que ganha ao
+// seletor acima; com .md (todos os componentes têm, por causa do mode: 'md') o tema ganha.
+// Sem isto, um campo válido com foco ficava verde.
+ion-input.md,
+ion-textarea.md,
+ion-select.md {
+  --highlight-color-focused: var(--fmc-text);
+  --highlight-color-valid: var(--fmc-text);
+  --highlight-color-invalid: var(--ion-color-danger);
+}
+
+ion-input.input-fill-outline,
+ion-textarea.textarea-fill-outline,
+ion-select.select-fill-outline {
+  --padding-start: var(--fmc-space-3);
+  --padding-end: var(--fmc-space-3);
+  min-height: 48px;
+}
+
+ion-searchbar,
+ion-searchbar.sc-ion-searchbar-md-h {
+  --background: var(--fmc-surface);
+  --border-radius: var(--fmc-radius);
+  --box-shadow: inset 0 0 0 1px var(--fmc-border-strong);
+  --icon-color: var(--fmc-gray-400);
+  --placeholder-color: var(--fmc-gray-400);
+  --placeholder-opacity: 1;
+  padding: 0 !important;
+
+  /* A lupa fica no fim. Com texto escrito, o botão de limpar ocupa o lugar dela. */
+  .searchbar-search-icon.sc-ion-searchbar-md {
+    inset-inline: auto 16px;
+  }
+
+  &.searchbar-has-value .searchbar-search-icon.sc-ion-searchbar-md {
+    display: none;
+  }
+
+  .searchbar-input.sc-ion-searchbar-md {
+    padding-inline-start: var(--fmc-space-4);
+  }
+}
+
+ion-checkbox {
+  --border-radius: 4px;
+  --border-color: var(--fmc-border-strong);
+  --checkbox-background-checked: var(--fmc-text);
+  --border-color-checked: var(--fmc-text);
+  --checkmark-color: var(--fmc-on-accent);
+}
+
+ion-toggle {
+  --track-background: var(--fmc-gray-200);
+  --track-background-checked: var(--fmc-text);
+  --handle-background: #ffffff;
+  --handle-background-checked: var(--fmc-on-accent);
+  --handle-box-shadow: none;
+}
+
+/* ==========================================================================
+ * Segment (filtros tipo "tabs" dentro do ecrã)
+ * ======================================================================== */
+ion-segment {
+  --background: var(--fmc-muted);
+  padding: 3px;
+  border-radius: var(--fmc-radius);
+}
+
+// A seleção é o indicador do Ionic em forma de "pílula" (altura toda), que desliza de um
+// botão para o outro. Não se usa --background-checked, que mudava a cor sem animação.
+ion-segment-button {
+  --indicator-color: var(--fmc-segmento-ativo);
+  --indicator-height: 100%;
+  --indicator-box-shadow: var(--fmc-shadow-sm);
+  --ripple-color: transparent; // sem a "onda" do Material por cima da pílula a deslizar
+  --color: var(--fmc-text-muted);
+  --color-checked: var(--fmc-text);
+  --border-radius: var(--fmc-radius-sm);
+  --padding-start: var(--fmc-space-2);
+  --padding-end: var(--fmc-space-2);
+  min-width: 0;
+  min-height: 34px;
+  font-size: var(--fmc-text-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+
+  // O contentor do indicador está preso ao fundo do botão e tem altura 0: estica-se ao botão todo,
+  // senão a "pílula" (100% dessa altura) ficava com 0px e não se via.
+  &::part(indicator) {
+    top: 0;
+    height: 100%;
+  }
+
+  &::part(indicator-background) {
+    border-radius: var(--fmc-radius-sm);
+  }
+}
+
+/* Chips: filtros simples (ex.: bloco A / B / C) */
+ion-chip {
+  --background: var(--fmc-surface);
+  --color: var(--fmc-text);
+  margin: 0;
+  height: 32px;
+  border: 1px solid var(--fmc-border-strong);
+  border-radius: var(--fmc-radius-full);
+  flex-shrink: 0;
+  gap: 6px; // espaço entre o ícone e o texto
+  padding-inline: 12px;
+  white-space: nowrap;
+  font-size: var(--fmc-text-xs);
+  font-weight: 500;
+
+  &.chip-selected,
+  &[aria-pressed='true'] {
+    --background: var(--fmc-text);
+    --color: var(--fmc-on-accent);
+    border-color: var(--fmc-text);
+  }
+}
+
+/* ==========================================================================
+ * Camadas flutuantes: modais, sheets, popovers, toasts, alerts
+ * ======================================================================== */
+ion-modal {
+  --border-radius: var(--fmc-radius-lg);
+  --box-shadow: var(--fmc-shadow-float);
+  --backdrop-opacity: 0.4;
+}
+
+ion-modal.modal-sheet-modal,
+ion-modal[initial-breakpoint] {
+  --border-radius: 16px;
+}
+
+ion-popover {
+  --border-radius: var(--fmc-radius);
+  --box-shadow: var(--fmc-shadow-float);
+}
+
+// Menu de um ion-select: ao abrir, o Ionic foca a opção atual e ela acendia logo a seguir, como se
+// tivesse sido tocada. Fica só o fundo suave que marca a escolha atual.
+ion-select-popover ion-item.item-radio-checked.md {
+  --background-focused-opacity: 0;
+}
+
+ion-toast {
+  --background: var(--fmc-text);
+  --color: var(--fmc-on-accent);
+  --border-radius: var(--fmc-radius);
+  --box-shadow: var(--fmc-shadow-float);
+  font-size: var(--fmc-text-sm);
+}
+
+ion-alert {
+  --border-radius: var(--fmc-radius-lg);
+
+  .alert-wrapper {
+    border-radius: var(--fmc-radius-lg) !important;
+  }
+
+  .alert-button {
+    text-transform: none !important;
+    font-weight: 500;
+  }
+}
+
+ion-action-sheet {
+  .action-sheet-button {
+    font-size: var(--fmc-text-sm);
+  }
+}
+
+ion-skeleton-text {
+  --background: var(--fmc-gray-200);
+  --border-radius: var(--fmc-radius-sm);
+}
+
+ion-spinner {
+  color: var(--fmc-text-muted);
+}
+
+/* ==========================================================================
+ * Classes partilhadas da app (.fmc-*)
+ * ======================================================================== */
+
+/* Contentor de página: largura máxima e centrado no desktop. */
+.fmc-page {
+  width: 100%;
+  max-width: var(--fmc-content-max);
+  margin: 0 auto;
+  padding: var(--fmc-space-6) var(--fmc-space-4) var(--fmc-space-10);
+}
+
+/* Cabeçalho de página: título + descrição curta. */
+.fmc-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-1);
+  margin-bottom: var(--fmc-space-6);
+}
+
+/* Escondido no ecrã, mas lido pelos leitores de ecrã (ex.: título da página). */
+.fmc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fmc-muted {
+  color: var(--fmc-text-muted);
+}
+
+.fmc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-3);
+}
+
+/* Superfície genérica (quando não se quer um ion-card). */
+.fmc-surface {
+  background: var(--fmc-surface);
+  border: 1px solid var(--fmc-border);
+  border-radius: var(--fmc-radius-lg);
+}
+
+/* Badge de estado do reporte: <span class="fmc-badge" data-estado="Pendente">Pendente</span> */
+.fmc-badge {
+  // As cores vêm de variáveis para se poderem reutilizar (ex.: badge por cima de uma foto).
+  --fmc-badge-bg: var(--fmc-muted);
+  --fmc-badge-fg: var(--fmc-text-muted);
+  --fmc-badge-dot: currentColor;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--fmc-radius-full);
+  background: var(--fmc-badge-bg);
+  color: var(--fmc-badge-fg);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--fmc-badge-dot);
+  }
+
+  &[data-estado='Pendente'] {
+    --fmc-badge-bg: var(--fmc-pendente-bg);
+    --fmc-badge-fg: var(--fmc-pendente-fg);
+    --fmc-badge-dot: var(--fmc-pendente-dot);
+  }
+
+  &[data-estado='Em Revisão'] {
+    --fmc-badge-bg: var(--fmc-revisao-bg);
+    --fmc-badge-fg: var(--fmc-revisao-fg);
+    --fmc-badge-dot: var(--fmc-revisao-dot);
+  }
+
+  &[data-estado='Em Curso'] {
+    --fmc-badge-bg: var(--fmc-analise-bg);
+    --fmc-badge-fg: var(--fmc-analise-fg);
+    --fmc-badge-dot: var(--fmc-analise-dot);
+  }
+
+  &[data-estado='Resolvido'] {
+    --fmc-badge-bg: var(--fmc-resolvido-bg);
+    --fmc-badge-fg: var(--fmc-resolvido-fg);
+    --fmc-badge-dot: var(--fmc-resolvido-dot);
+  }
+}
+
+/* Etiqueta neutra (categoria, sala…). */
+.fmc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--fmc-border);
+  border-radius: var(--fmc-radius-sm);
+  background: var(--fmc-surface);
+  color: var(--fmc-gray-600);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Cartão de um reporte com um botão por baixo (ações dos técnicos): os botões de cada linha ficam alinhados. */
+.fmc-cartao-acao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-2);
+  min-width: 0;
+
+  > app-reporte-card {
+    flex: 1;
+    height: auto;
+  }
+}
+
+/* Mensagem de erro (ex.: resposta da API a um formulário). */
+.fmc-erro {
+  margin: 0;
+  padding: var(--fmc-space-3) var(--fmc-space-4);
+  border-radius: var(--fmc-radius);
+  background: var(--fmc-pendente-bg);
+  color: var(--fmc-pendente-fg);
+  font-size: var(--fmc-text-sm);
+}
+
+/* Estado vazio. */
+.fmc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fmc-space-2);
+  padding: var(--fmc-space-10) var(--fmc-space-4);
+  text-align: center;
+  color: var(--fmc-text-muted);
+}
+
+/* Desktop: um pouco mais de ar à volta do conteúdo. */
+@media (min-width: 768px) {
+  .fmc-page {
+    padding-top: var(--fmc-space-10);
+  }
+}
+
+/* Desktop: a navegação está na barra do topo (app-barra), fixa por cima de todas as páginas. */
+@media (min-width: 992px) {
+  ion-app > ion-router-outlet {
+    top: var(--fmc-barra-altura);
+  }
+
+  ion-tab-bar {
+    display: none;
+  }
+
+  /* Páginas que usam a largura toda. */
+  app-aprovar,
+  app-detalhe,
+  app-guardados,
+  app-meus-reportes {
+    --fmc-content-max: var(--fmc-desktop-max);
+  }
+
+  /* O cabeçalho de cada página passa a ser só o título, alinhado com o conteúdo. */
+  ion-router-outlet ion-header {
+    background: var(--fmc-bg);
+
+    ion-toolbar {
+      --background: transparent;
+      --border-width: 0;
+      max-width: var(--fmc-content-max);
+      margin: 0 auto;
+      padding-top: var(--fmc-space-4);
+    }
+
+    ion-title {
+      padding-inline: var(--fmc-space-2);
+      font-size: var(--fmc-text-lg);
+    }
+  }
+
+  ion-header + ion-content .fmc-page {
+    padding-top: var(--fmc-space-4);
+  }
+
+  app-login {
+    --fmc-content-max: 436px;
+  }
+
+  /* Os avisos do topo aparecem por baixo da barra, sem tapar a navegação. */
+  ion-toast {
+    top: var(--fmc-barra-altura);
+    height: calc(100% - var(--fmc-barra-altura));
+  }
+
+  /* Os menus abrem sem escurecer a página; a borda separa-os do fundo. */
+  ion-popover {
+    --backdrop-opacity: 0;
+
+    &::part(content) {
+      border: 1px solid var(--fmc-border-strong);
+    }
+  }
+
+  /* Estão na barra do topo: não precisam de seta para voltar. */
+  app-guardados ion-back-button,
+  app-meus-reportes ion-back-button {
+    display: none;
+  }
+
+  app-guardados ion-title,
+  app-meus-reportes ion-title {
+    padding-inline-start: var(--fmc-space-1);
+  }
+}
+
+/* Transição entre páginas no Firefox: sem isto, a página antiga voltava a aparecer por cima durante alguns
+   frames no fim do fade. Com will-change a página nova mantém a sua camada até a animação acabar mesmo. */
+ion-router-outlet > .ion-page {
+  will-change: opacity, transform;
+}
+
+/* Firefox com zoom (ex.: 110% na vista de telemóvel): ao recarregar ficava uma linha escura de 1px de cima a baixo,
+   uma falha entre os blocos em que ele desenha a zona de scroll. Numa camada própria deixa de acontecer. */
+ion-router-outlet ion-content::part(scroll) {
+  will-change: transform;
+}
+
+/* Marcador cheio quando a avaria está guardada (o svg vem do ng-icon, por isso a regra é global). */
+app-guardar .guardado svg {
+  fill: var(--fmc-guardado);
+}

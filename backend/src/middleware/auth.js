@@ -51,4 +51,4 @@ function exigirPerfil(...perfis) {
   };
 }
 
-module.exports = { autenticar, autenticarOpcional, exigirPerfil };
+module.exports = { utilizadorDoToken, autenticar, autenticarOpcional, exigirPerfil };

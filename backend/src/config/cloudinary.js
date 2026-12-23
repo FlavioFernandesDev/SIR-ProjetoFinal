@@ -1,7 +1,8 @@
 const { v2: cloudinary } = require("cloudinary");
 const ErroApi = require("../utils/ErroApi");
 
-const PASTA = "fixmycampus/reportes";
+const PASTA_REPORTES = "fixmycampus/reportes";
+const PASTA_PERFIS = "fixmycampus/perfis";
 const FORMATOS = ["jpg", "png", "webp"];
 
 // Aceita CLOUDINARY_URL (cloudinary://chave:segredo@nome) ou as três variáveis separadas.
@@ -21,7 +22,7 @@ function configurar() {
 }
 
 // Envia a imagem para o Cloudinary e devolve { url, publicId }.
-async function enviarFoto(buffer) {
+async function enviarFoto(buffer, pasta = PASTA_REPORTES) {
   if (!estaConfigurado()) {
     throw new ErroApi(503, "O envio de fotos não está configurado no servidor");
   }
@@ -29,14 +30,14 @@ async function enviarFoto(buffer) {
 
   return new Promise((resolve, reject) => {
     const destino = cloudinary.uploader.upload_stream(
-      { folder: PASTA, resource_type: "image", allowed_formats: FORMATOS },
+      { folder: pasta, resource_type: "image", allowed_formats: FORMATOS },
       (erro, resultado) => (erro ? reject(erro) : resolve({ url: resultado.secure_url, publicId: resultado.public_id }))
     );
     destino.end(buffer);
   });
 }
 
-// Usado para não deixar fotos órfãs se o reporte não chegar a ser guardado.
+// Usado para não deixar fotos órfãs (o reporte ou o perfil não chegou a ser guardado, ou a foto foi trocada).
 async function apagarFoto(publicId) {
   try {
     configurar();
@@ -46,4 +47,4 @@ async function apagarFoto(publicId) {
   }
 }
 
-module.exports = { enviarFoto, apagarFoto, estaConfigurado };
+module.exports = { enviarFoto, apagarFoto, estaConfigurado, PASTA_PERFIS };
