@@ -124,6 +124,23 @@ describe("campus", () => {
     assert.equal((await pedir("delete", `pisos/${doD[0].id}`)).status, 409);
   });
 
+  it("mudar o número de pisos de um bloco acrescenta ou remove os de cima, com as suas salas", async () => {
+    await pedir("post", "pisos", { numero: -1, bloco: "A" });
+    await pedir("post", "salas", { nome: "A.3.1", bloco: "A", piso: 3 });
+    await pedir("post", "salas", { nome: "B.3.1", bloco: "B", piso: 3 });
+    const { id } = (await ler()).blocos[0];
+    const mudar = (corpo) => pedir("patch", `blocos/${id}`, corpo);
+    const mais = (await mudar({ nome: "Central", pisos: 6 })).body.campus;
+    assert.deepEqual(pisosDe(mais, "Central").sort((a, b) => a - b), [-1, 0, 1, 2, 3, 4]);
+    assert.equal(mais.salas.length, 2);
+    const menos = (await mudar({ nome: "Central", pisos: 2 })).body.campus;
+    assert.deepEqual(pisosDe(menos, "Central").sort((a, b) => a - b), [-1, 0]);
+    assert.deepEqual(pisosDe(menos, "B"), [0, 1, 2, 3]);
+    assert.deepEqual(menos.salas.map((s) => s.nome), ["B.3.1"]);
+    for (const pisos of [0, 1.5, "3", 56, 57]) assert.equal((await mudar({ nome: "Central", pisos })).status, 400);
+    assert.equal(pisosDe(await ler(), "Central").length, 2);
+  });
+
   it("os pisos antes comuns a todos os blocos passam para cada um", async () => {
     await Campus.collection.insertOne({
       _id: "campus",

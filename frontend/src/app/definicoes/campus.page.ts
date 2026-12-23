@@ -35,6 +35,8 @@ interface Opcao {
   texto: string;
   /** Texto pequeno por baixo. */
   nota?: string;
+  /** Quantos pisos tem (só nos blocos). */
+  pisos?: string;
 }
 
 /** Os campos do alerta. */
@@ -130,6 +132,7 @@ export class CampusPage {
           id,
           valor: nome,
           texto: this.idioma.t('local.bloco', { bloco: nome }),
+          pisos: String(this.servico.pisosDe(nome).length),
           nota: this.idioma.plural('campus.totalPisos', this.servico.pisosDe(nome).length),
         }));
       case 'pisos':
@@ -159,9 +162,13 @@ export class CampusPage {
   }
 
   protected async mudar(opcao: Opcao): Promise<void> {
-    const valor = (await this.pedirValores(`campus.mudar.${this.tipo}`, opcao.valor))?.valor;
-    if (valor === undefined || valor === opcao.valor) return;
-    await this.guardar(() => this.servico.alterar(this.tipo, opcao.id, this.dados(valor)), 'campus.alterada');
+    const valores = await this.pedirValores(`campus.mudar.${this.tipo}`, opcao);
+    if (!valores) return;
+    const mudouPisos = this.tipo === 'blocos' && Number(valores.pisos) !== Number(opcao.pisos);
+    if (valores.valor === opcao.valor && !mudouPisos) return;
+    const dados = this.dados(valores.valor);
+    if (mudouPisos) dados.pisos = Number(valores.pisos);
+    await this.guardar(() => this.servico.alterar(this.tipo, opcao.id, dados), 'campus.alterada');
   }
 
   protected async remover(opcao: Opcao): Promise<void> {
@@ -184,36 +191,35 @@ export class CampusPage {
 
   /**
    * Devolve o que se escreveu, ou null se desistir. Não fecha enquanto não for válido.
-   * Um bloco novo pede também quantos pisos tem.
+   * Um bloco pede também quantos pisos tem.
    */
-  private async pedirValores(titulo: string, atual = ''): Promise<{ valor: string; pisos: string } | null> {
+  private async pedirValores(titulo: string, atual?: Opcao): Promise<{ valor: string; pisos: string } | null> {
     const pisos = this.tipo === 'pisos';
-    const blocoNovo = this.tipo === 'blocos' && !atual;
+    const bloco = this.tipo === 'blocos';
     const { min, max } = LIMITES.piso;
     const limpar = (v?: Valores) => ({ valor: (v?.valor ?? '').trim(), pisos: (v?.pisos ?? '').trim() });
     const valido = (v: { valor: string; pisos: string }) =>
       (pisos ? inteiroEntre(v.valor, LIMITES.piso) : v.valor !== '') &&
-      (!blocoNovo || inteiroEntre(v.pisos, LIMITES.totalPisos));
+      (!bloco || v.pisos === atual?.pisos || inteiroEntre(v.pisos, LIMITES.totalPisos));
+    let texto = atual ? 'campus.mudarTexto' : undefined;
+    if (bloco) texto = atual ? 'campus.mudarBlocoTexto' : 'campus.novoBlocoTexto';
     const alerta = await this.alertas.create({
       header: this.idioma.t(titulo),
-      message: atual
-        ? this.idioma.t('campus.mudarTexto')
-        : blocoNovo
-          ? this.idioma.t('campus.novoBlocoTexto')
-          : undefined,
+      message: texto && this.idioma.t(texto),
       inputs: [
         {
           name: 'valor',
           type: pisos ? 'number' : 'text',
-          value: atual,
+          value: atual?.valor ?? '',
           placeholder: this.idioma.t(`campus.exemplo.${this.tipo}`),
           attributes: pisos ? { min, max, step: 1 } : { maxlength: LIMITES.opcao.max },
         },
-        ...(blocoNovo
+        ...(bloco
           ? [
               {
                 name: 'pisos',
                 type: 'number' as const,
+                value: atual?.pisos ?? '',
                 placeholder: this.idioma.t('campus.exemplo.totalPisos'),
                 attributes: { ...LIMITES.totalPisos, step: 1 },
               },

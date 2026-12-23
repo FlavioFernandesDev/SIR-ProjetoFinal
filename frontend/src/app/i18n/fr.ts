@@ -254,6 +254,8 @@ export const fr: Textos = {
     totalPisos: { one: '{{n}} étage', other: '{{n}} étages' },
     adicionar: 'Ajouter',
     novoBlocoTexto: 'Écris le nom et le nombre d’étages, RDC compris. Tu pourras les modifier ensuite dans Étages.',
+    mudarBlocoTexto:
+      'Nom et nombre d’étages. Un nombre plus grand ajoute des étages en haut ; un plus petit supprime ceux du haut et leurs salles. Le nom change aussi dans les pannes déjà signalées.',
     mudarTexto: 'Les pannes déjà signalées changent aussi.',
     mudarOpcao: 'Modifier : {{nome}}',
     removerOpcao: 'Supprimer : {{nome}}',

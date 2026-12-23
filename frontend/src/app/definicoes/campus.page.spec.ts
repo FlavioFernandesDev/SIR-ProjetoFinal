@@ -112,6 +112,21 @@ describe('CampusPage', () => {
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ message: 'Alterado com sucesso.' }));
   });
 
+  it('ao mudar um bloco pode mudar-se o número de pisos', async () => {
+    await abrir('blocos');
+    const mudar = () => el().querySelector<HTMLElement>('.mudar')?.click();
+    responder('confirm', 'A', '2'); // tudo igual: não pede nada
+    mudar();
+    await esperar();
+    http.expectNone(`${url}/blocos/b1`);
+    responder('confirm', 'A', '5');
+    mudar();
+    await esperar();
+    const pedido = http.expectOne(`${url}/blocos/b1`);
+    expect(pedido.request.body).toEqual({ nome: 'A', pisos: 5 });
+    pedido.flush({ campus: CAMPUS });
+  });
+
   it('as salas são as do bloco e do piso escolhidos, e as novas ficam aí', async () => {
     await abrir('salas');
     expect(linhas()).toEqual(['A.0.1']);

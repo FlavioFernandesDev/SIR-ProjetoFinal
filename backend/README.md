@@ -88,7 +88,7 @@ Corpo do `POST` (JSON, sem foto):
 |---|---|---|---|
 | GET | `/api/campus` | Público | Devolve `{ campus: { categorias, blocos, pisos, salas } }` |
 | POST | `/api/campus/:tipo` | Técnico | Adiciona. Corpo: categorias `nome`; blocos `nome` e `pisos` (quantos tem, a contar do R/C); pisos `numero` e `bloco`; salas `nome`, `bloco` e `piso` |
-| PATCH | `/api/campus/:tipo/:id` | Técnico | Muda o `nome` ou o `numero`. Os reportes que o usam mudam também |
+| PATCH | `/api/campus/:tipo/:id` | Técnico | Muda o `nome` ou o `numero`. Os reportes que o usam mudam também. Nos blocos aceita também `pisos` (quantos tem): acrescenta ou remove os de cima |
 | DELETE | `/api/campus/:tipo/:id` | Técnico | Remove. Os reportes que o usam ficam como estão |
 
 `:tipo` é `categorias`, `blocos`, `pisos` ou `salas`. Cada bloco tem os seus pisos, e pelo menos um. As salas são só sugestões: `local.sala` aceita qualquer texto. Na primeira utilização o campus é criado com os valores iniciais e com as salas dos reportes já publicados.

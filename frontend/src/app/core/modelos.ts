@@ -116,11 +116,11 @@ export interface Campus {
   salas: Sala[];
 }
 
-/** Corpo para adicionar ou mudar uma opção: número nos pisos, nome nas outras. O resto só ao adicionar. */
+/** Corpo para adicionar ou mudar uma opção: número nos pisos, nome nas outras. O bloco e o piso só ao adicionar. */
 export interface DadosOpcao {
   nome?: string;
   numero?: number;
-  /** Quantos pisos tem um bloco novo, a contar do R/C. */
+  /** Quantos pisos tem um bloco. Num novo contam do R/C; ao mudar, acrescentam-se ou removem-se os de cima. */
   pisos?: number;
   bloco?: string;
   piso?: number;

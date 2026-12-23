@@ -244,6 +244,8 @@ export const en: Textos = {
     adicionar: 'Add',
     novoBlocoTexto:
       'Enter the name and how many floors it has, including the ground floor. You can change them later in Floors.',
+    mudarBlocoTexto:
+      'Name and number of floors. A higher number adds floors at the top; a lower one removes the top floors and their rooms. The name also changes in issues already reported.',
     mudarTexto: 'Issues already reported change too.',
     mudarOpcao: 'Edit: {{nome}}',
     removerOpcao: 'Remove: {{nome}}',

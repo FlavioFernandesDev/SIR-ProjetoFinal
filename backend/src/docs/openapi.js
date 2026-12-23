@@ -221,8 +221,9 @@ module.exports = {
           pisos: {
             type: "integer",
             minimum: 1,
-            maximum: Campus.PISO_MAX + 1,
-            description: "Quantos pisos tem o bloco novo, a contar do R/C (0)",
+            maximum: Campus.PISO_MAX - Campus.PISO_MIN + 1,
+            description:
+              "Quantos pisos tem o bloco. Num novo contam do R/C (0); ao mudar, acrescentam-se ou removem-se os de cima",
           },
           bloco: { type: "string", example: "A" },
           piso: { type: "integer", example: 2 },
@@ -767,7 +768,7 @@ module.exports = {
       patch: {
         tags: ["Campus"],
         summary: "Muda uma opção (só técnicos)",
-        description: "Os reportes que a usam passam a ter o valor novo.",
+        description: "Os reportes que a usam passam a ter o valor novo. Num bloco, `pisos` é opcional.",
         security: seguranca,
         parameters: [parametroTipo, parametroId("Id da opção")],
         requestBody: corpoOpcao,

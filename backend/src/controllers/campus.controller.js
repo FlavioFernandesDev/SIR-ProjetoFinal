@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { obterCampus, iguais, PISO_MAX } = require("../models/Campus");
+const { obterCampus, iguais, PISO_MIN, PISO_MAX } = require("../models/Campus");
 const Reporte = require("../models/Reporte");
 const ErroApi = require("../utils/ErroApi");
 
@@ -20,9 +20,7 @@ function lerNumero(corpo) {
   return corpo.numero;
 }
 
-// Um bloco novo diz quantos pisos tem, a contar do R/C (0).
-function lerTotalPisos(corpo) {
-  const maximo = PISO_MAX + 1;
+function lerTotalPisos(corpo, maximo) {
   if (!Number.isInteger(corpo.pisos) || corpo.pisos < 1 || corpo.pisos > maximo) {
     throw new ErroApi(400, `O número de pisos tem de estar entre 1 e ${maximo}`);
   }
@@ -76,13 +74,25 @@ async function adicionar(req, res) {
     if (!campus.blocos.some((b) => b.nome === corpo.bloco)) throw new ErroApi(400, "O bloco não existe");
     novo.bloco = corpo.bloco;
   }
-  const totalPisos = tipo === "blocos" ? lerTotalPisos(corpo) : 0;
+  const totalPisos = tipo === "blocos" ? lerTotalPisos(corpo, PISO_MAX + 1) : 0; // a contar do R/C (0)
   impedirRepetido(campus, tipo, novo);
 
   campus[tipo].push(novo);
   for (let numero = 0; numero < totalPisos; numero++) campus.pisos.push({ numero, bloco: novo.nome });
   await guardar(campus);
   res.status(201).json({ campus });
+}
+
+// Acrescenta pisos por cima do último, ou remove os de cima e as suas salas.
+function mudarTotalPisos(campus, bloco, total) {
+  const numeros = campus.pisos.filter((p) => p.bloco === bloco).map((p) => p.numero).sort((a, b) => a - b);
+  const ultimo = numeros.at(-1) ?? -1;
+  for (let i = 1; i <= total - numeros.length; i++) campus.pisos.push({ numero: ultimo + i, bloco });
+  const aMais = numeros.slice(total);
+  if (aMais.length) {
+    campus.pisos = campus.pisos.filter((p) => p.bloco !== bloco || !aMais.includes(p.numero));
+    campus.salas = campus.salas.filter((s) => s.bloco !== bloco || !aMais.includes(s.piso));
+  }
 }
 
 // Os reportes que usavam o valor antigo passam a ter o novo, sem contar como alteração do reporte.
@@ -115,6 +125,8 @@ async function alterar(req, res) {
     item.nome = nome;
     if (tipo === "blocos") {
       for (const filho of [...campus.pisos, ...campus.salas]) if (filho.bloco === antigo) filho.bloco = nome;
+      // O número de pisos é opcional: sem ele só muda o nome.
+      if (corpo.pisos !== undefined) mudarTotalPisos(campus, nome, lerTotalPisos(corpo, PISO_MAX - PISO_MIN + 1));
     }
     await guardar(campus);
     if (tipo === "categorias") {

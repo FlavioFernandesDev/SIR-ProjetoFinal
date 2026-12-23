@@ -246,6 +246,8 @@ export const pt = {
     totalPisos: { one: '{{n}} piso', other: '{{n}} pisos' },
     adicionar: 'Adicionar',
     novoBlocoTexto: 'Escreve o nome e quantos pisos tem, a contar com o R/C. Depois podes mudá-los em Pisos.',
+    mudarBlocoTexto:
+      'Nome e número de pisos. Se aumentares, acrescentam-se pisos em cima; se diminuíres, os de cima são removidos com as suas salas. O nome muda também nas avarias já reportadas.',
     mudarTexto: 'As avarias já reportadas mudam também.',
     mudarOpcao: 'Mudar: {{nome}}',
     removerOpcao: 'Remover: {{nome}}',
