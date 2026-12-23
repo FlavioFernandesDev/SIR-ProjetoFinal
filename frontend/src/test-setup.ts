@@ -15,6 +15,13 @@ if (!window.matchMedia) {
     }) as MediaQueryList;
 }
 
+// Used by the navigation indicator to follow size changes; jsdom has no layout, so it never fires.
+window.ResizeObserver ??= class implements ResizeObserver {
+  observe = () => undefined;
+  unobserve = () => undefined;
+  disconnect = () => undefined;
+};
+
 // ion-segment-view slides its content with `scrollTo`, which jsdom does not implement on elements.
 if (!Element.prototype.scrollTo) {
   Element.prototype.scrollTo = () => undefined;

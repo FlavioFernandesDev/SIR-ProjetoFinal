@@ -1,4 +1,4 @@
-<ion-tabs>
+<ion-tabs (ionTabsWillChange)="tab.set($event.tab)">
   <ion-tab-bar slot="bottom">
     @if (auth.tecnico()) {
     <ion-tab-button tab="aprovar" href="/tabs/aprovar">
@@ -26,5 +26,7 @@
       <ng-icon aria-hidden="true" name="lucideSettings" size="24" />
       <ion-label>{{ 'tabs.definicoes' | translate }}</ion-label>
     </ion-tab-button>
+
+    <span class="indicador" aria-hidden="true" [appIndicador]="'ion-tab-button[tab=' + tab() + ']'"></span>
   </ion-tab-bar>
 </ion-tabs>

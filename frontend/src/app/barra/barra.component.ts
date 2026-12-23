@@ -22,6 +22,7 @@ import { AuthService } from '../core/auth.service';
 import { PesquisaService } from '../core/pesquisa.service';
 import { ReportesService } from '../core/reportes.service';
 import { AvatarComponent } from '../shared/avatar.component';
+import { IndicadorDirective } from '../shared/indicador.directive';
 import { MarcaComponent } from '../shared/marca.component';
 import { NotificacoesComponent } from '../shared/notificacoes.component';
 
@@ -53,6 +54,7 @@ interface Ligacao {
     NgIcon,
     TranslatePipe,
     AvatarComponent,
+    IndicadorDirective,
     MarcaComponent,
     NotificacoesComponent,
   ],

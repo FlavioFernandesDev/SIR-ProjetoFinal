@@ -24,12 +24,13 @@
 }
 
 nav {
+  position: relative;
   display: flex;
   gap: var(--fmc-space-5);
   height: 100%;
 }
 
-/* Página atual: texto forte e uma linha encostada ao fundo da barra, que cresce a partir do centro. */
+/* Página atual: texto forte e uma linha encostada ao fundo da barra, que desliza (.indicador). */
 .ligacao {
   position: relative;
   display: flex;
@@ -49,31 +50,28 @@ nav {
     color: var(--fmc-text);
   }
 
-  &::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: -1px;
-    left: 0;
-    height: 2px;
-    background: var(--fmc-text);
-    transform: scaleX(0);
-  }
-
-  &[aria-current]::after {
-    transform: none;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     transition: color 0.2s ease;
-
-    &::after {
-      transition: transform 0.25s ease;
-    }
   }
 
   &:focus-visible {
     outline-offset: -2px;
+  }
+}
+
+/* A posição e a largura vêm da diretiva appIndicador. */
+.indicador {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--fmc-text);
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 

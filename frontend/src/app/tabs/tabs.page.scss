@@ -1,35 +1,40 @@
-ion-tab-button ng-icon {
-  position: relative;
-  isolation: isolate;
-  margin-bottom: 2px;
-  overflow: visible;
+ion-tab-button {
+  --background: transparent; /* deixa ver o indicador, que está por trás */
 
-  /* Tab escolhida: uma "pílula" atrás do ícone, que cresce a partir do centro. */
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -3px -16px;
-    border-radius: var(--fmc-radius-full);
-    background: var(--fmc-gray-200);
-    opacity: 0;
-    transform: scaleX(0.4);
+  ng-icon {
+    margin-bottom: 2px;
   }
 }
 
-ion-tab-button.tab-selected ng-icon::before {
-  opacity: 1;
-  transform: none;
+/* Tab escolhida: uma "pílula" atrás do ícone, que desliza de uma tab para a outra.
+   A posição e a largura (a da tab inteira) vêm da diretiva appIndicador. */
+.indicador {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  left: 0;
+  height: 30px;
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 56px;
+    height: 100%;
+    margin: 0 auto;
+    border-radius: var(--fmc-radius-full);
+    background: var(--fmc-gray-200);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   ion-tab-button {
     transition: color 0.2s ease;
+  }
 
-    ng-icon::before {
-      transition:
-        opacity 0.2s ease,
-        transform 0.25s ease;
-    }
+  .indicador {
+    transition:
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
