@@ -58,6 +58,15 @@ function inteiroEntre(texto: string, { min, max }: { min: number; max: number })
       font-size: var(--fmc-text-sm);
     }
 
+    /* O ion-buttons muda os cantos e o espaço dos botões: volta a pôr os dos outros botões da app. */
+    ion-toolbar ion-buttons ion-button.adicionar.button-solid {
+      --border-radius: var(--fmc-radius);
+      --padding-start: var(--fmc-space-4);
+      --padding-end: var(--fmc-space-4);
+      min-height: 40px;
+      margin-inline-end: var(--fmc-space-2);
+    }
+
     ion-button [slot='end'] {
       margin-inline-start: var(--fmc-space-1);
     }

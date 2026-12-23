@@ -5,7 +5,13 @@
     </ion-buttons>
     <ion-title>{{ 'campus.tipos.' + tipo | translate }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button [disabled]="aGuardar() || !servico.campus()" (click)="adicionar()">
+      <ion-button
+        class="adicionar"
+        fill="solid"
+        color="primary"
+        [disabled]="aGuardar() || !servico.campus()"
+        (click)="adicionar()"
+      >
         {{ 'campus.adicionar' | translate }}
         <ng-icon slot="end" name="lucidePlus" size="20" aria-hidden="true" />
       </ion-button>
