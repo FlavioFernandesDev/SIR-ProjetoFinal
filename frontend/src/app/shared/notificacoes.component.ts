@@ -70,9 +70,10 @@ export class NotificacoesComponent {
   /** No desktop o sino não está sempre no mesmo sítio: o painel alinha-se com ele ao abrir. */
   protected readonly margem = signal<number | null>(null);
 
-  /** Abre a página da avaria. O painel fecha-se antes: ao sair da página o Ionic congela-a e ele ficava aberto. */
+  /** Marca como lida e abre a página da avaria, se a puder ver. O painel fecha-se antes: ao sair da página o Ionic congela-a e ele ficava aberto. */
   protected async verAvaria(notificacao: Notificacao, painel: IonPopover): Promise<void> {
     this.notificacoes.marcarLida(notificacao.id);
+    if (!this.notificacoes.podeAbrir(notificacao)) return;
     await painel.dismiss();
     void this.nav.navigateForward(['/avarias', notificacao.reporte]);
   }

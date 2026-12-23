@@ -1,4 +1,5 @@
 const Notificacao = require("../models/Notificacao");
+const Reporte = require("../models/Reporte");
 const User = require("../models/User");
 const { enviarAoUtilizador } = require("../config/tempoReal");
 
@@ -19,7 +20,12 @@ async function notificarMudancaDeEstado(reporte) {
         estado: reporte.estado,
       }))
     );
-    for (const n of notificacoes) enviarAoUtilizador(n.utilizador, "notificacao", n.toJSON());
+    // Um reporte rejeitado só o autor o pode abrir; quem o guardou é avisado na mesma.
+    const publico = !Reporte.ESTADOS_PRIVADOS.includes(reporte.estado);
+    for (const n of notificacoes) {
+      const podeAbrir = publico || n.utilizador.equals(reporte.autor);
+      enviarAoUtilizador(n.utilizador, "notificacao", { ...n.toJSON(), podeAbrir });
+    }
   } catch (erro) {
     console.error("Falha ao notificar a mudança de estado:", erro.message);
   }

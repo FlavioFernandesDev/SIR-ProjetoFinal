@@ -35,6 +35,29 @@ describe('NotificacoesComponent', () => {
     expect(notificacoes.naoLidas()).toBe(0);
   });
 
+  it('a de uma avaria rejeitada de outra pessoa só fica lida: não abre nada, nem as anteriores', () => {
+    const fixture = criar();
+    const notificacoes = TestBed.inject(NotificacoesService);
+    const navegar = vi.spyOn(TestBed.inject(NavController), 'navigateForward').mockResolvedValue(true);
+    const base = { reporte: 'r7', titulo: 't', lida: false };
+    notificacoes.adicionar({ ...base, id: 'n1', estado: 'Pendente', data: '2026-12-01', podeAbrir: true });
+    notificacoes.adicionar({ ...base, id: 'n2', estado: 'Rejeitado', data: '2026-12-02', podeAbrir: false });
+    const popover: HTMLIonPopoverElement = fixture.nativeElement.querySelector('ion-popover');
+    const fechar = vi.fn().mockResolvedValue(true);
+    popover.dismiss = fechar;
+    popover.dispatchEvent(new CustomEvent('ionMount'));
+    fixture.detectChanges();
+    const itens = popover.querySelectorAll<HTMLIonItemElement>('ion-item');
+    expect(itens).toHaveLength(2);
+    itens.forEach((i) => {
+      expect(i.button).toBe(false);
+      i.click();
+    });
+    expect(notificacoes.naoLidas()).toBe(0);
+    expect(fechar).not.toHaveBeenCalled();
+    expect(navegar).not.toHaveBeenCalled();
+  });
+
   it('mostra quantas notificações há por ler (no máximo "9+")', () => {
     const fixture = criar();
     const notificacoes = TestBed.inject(NotificacoesService);

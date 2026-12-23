@@ -1,4 +1,5 @@
 const Notificacao = require("../models/Notificacao");
+const Reporte = require("../models/Reporte");
 const ErroApi = require("../utils/ErroApi");
 
 const LIMITE = 50;
@@ -8,7 +9,13 @@ async function listar(req, res) {
   const notificacoes = await Notificacao.find({ utilizador: req.utilizador._id })
     .sort({ data: -1, _id: -1 })
     .limit(LIMITE);
-  res.json({ notificacoes });
+  // Conta o estado de agora: também as notificações antigas de um reporte entretanto rejeitado deixam de abrir.
+  const visiveis = await Reporte.find({
+    _id: { $in: notificacoes.map((n) => n.reporte) },
+    $or: [{ estado: { $nin: Reporte.ESTADOS_PRIVADOS } }, { autor: req.utilizador._id }],
+  }).distinct("_id");
+  const ids = new Set(visiveis.map(String));
+  res.json({ notificacoes: notificacoes.map((n) => ({ ...n.toJSON(), podeAbrir: ids.has(String(n.reporte)) })) });
 }
 
 async function marcarLida(req, res) {

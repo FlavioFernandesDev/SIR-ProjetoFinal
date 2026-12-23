@@ -20,6 +20,8 @@ export interface Notificacao {
   /** Data em ISO. */
   data: string;
   lida: boolean;
+  /** `false` se a avaria foi rejeitada e não é do utilizador: fica a saber, mas não a pode ver. */
+  podeAbrir?: boolean;
 }
 
 /** Abre a ligação em tempo real (os testes trocam-na por uma falsa). */
@@ -69,6 +71,11 @@ export class NotificacoesService {
       socket.on('notificacao', (n: Notificacao) => this.adicionar(n));
       aoLimpar(() => socket.disconnect());
     });
+  }
+
+  /** Se a avaria foi rejeitada, as notificações anteriores dela também deixam de abrir. */
+  podeAbrir({ reporte }: Notificacao): boolean {
+    return !this._lista().some((n) => n.reporte === reporte && n.podeAbrir === false);
   }
 
   adicionar(notificacao: Notificacao): void {

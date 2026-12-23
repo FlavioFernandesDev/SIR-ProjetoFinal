@@ -137,6 +137,32 @@ describe("notificações", () => {
     }
   });
 
+  it("ao rejeitar todos são avisados, mas só o autor pode abrir (também as notificações antigas)", async () => {
+    await Reporte.updateOne({ _id: reporte._id }, { estado: "Em Revisão" });
+    await mudar("Pendente");
+    assert.equal((await lista("guardou"))[0].podeAbrir, true);
+
+    const opcoes = { path: "/api/socket.io", forceNew: true, reconnection: false };
+    const sockets = ["autor", "guardou"].map((quem) => ligar(url, { ...opcoes, auth: { token: tokens[quem] } }));
+    try {
+      await Promise.all(sockets.map((s) => once(s, "connect")));
+      const chegaram = Promise.all(sockets.map((s) => once(s, "notificacao")));
+      await mudar("Rejeitado");
+      assert.deepEqual(
+        (await chegaram).map(([n]) => [n.estado, n.podeAbrir]),
+        [
+          ["Rejeitado", true],
+          ["Rejeitado", false],
+        ]
+      );
+    } finally {
+      sockets.forEach((s) => s.close());
+    }
+    const resumo = async (quem) => (await lista(quem)).map((n) => [n.estado, n.podeAbrir]);
+    assert.deepEqual(await resumo("autor"), [["Rejeitado", true], ["Pendente", true]]);
+    assert.deepEqual(await resumo("guardou"), [["Rejeitado", false], ["Pendente", false]]);
+  });
+
   it("a ligação em tempo real recusa um token inválido", async () => {
     const socket = ligar(url, { path: "/api/socket.io", auth: { token: "x" }, forceNew: true, reconnection: false });
     const [erro] = await once(socket, "connect_error");

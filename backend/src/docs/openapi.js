@@ -200,6 +200,7 @@ module.exports = {
           estado: { type: "string", enum: Reporte.ESTADOS, description: "O estado para que passou" },
           lida: { type: "boolean" },
           data: { type: "string", format: "date-time" },
+          podeAbrir: { type: "boolean", description: "`false` se o reporte foi rejeitado e não é do utilizador" },
         },
       },
       NovoReporte: {

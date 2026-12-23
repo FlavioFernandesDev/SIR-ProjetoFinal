@@ -119,7 +119,9 @@ Quando um técnico muda o estado de um reporte, o autor e os membros que o têm 
 | PATCH | `/api/notificacoes/:id/lida` | Autenticado | Marca uma como lida |
 | PATCH | `/api/notificacoes/lidas` | Autenticado | Marca todas como lidas |
 
-As novas chegam também em tempo real pelo **Socket.IO** (`src/config/tempoReal.js`), no caminho `/api/socket.io`, com o token da sessão em `auth.token`. O evento é `notificacao` e traz `{ id, reporte, titulo, estado, lida, data }`.
+As novas chegam também em tempo real pelo **Socket.IO** (`src/config/tempoReal.js`), no caminho `/api/socket.io`, com o token da sessão em `auth.token`. O evento é `notificacao` e traz `{ id, reporte, titulo, estado, lida, data, podeAbrir }`.
+
+`podeAbrir` é `false` quando o reporte foi rejeitado e quem recebe não é o autor: fica a saber, mas não pode ver o reporte.
 
 ### Verificação com IA (flags)
 
