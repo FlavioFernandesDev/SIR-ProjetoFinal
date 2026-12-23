@@ -29,7 +29,7 @@ nav {
   height: 100%;
 }
 
-/* Página atual: texto forte e uma linha encostada ao fundo da barra. */
+/* Página atual: texto forte e uma linha encostada ao fundo da barra, que cresce a partir do centro. */
 .ligacao {
   position: relative;
   display: flex;
@@ -49,7 +49,7 @@ nav {
     color: var(--fmc-text);
   }
 
-  &[aria-current]::after {
+  &::after {
     content: '';
     position: absolute;
     right: 0;
@@ -57,6 +57,19 @@ nav {
     left: 0;
     height: 2px;
     background: var(--fmc-text);
+    transform: scaleX(0);
+  }
+
+  &[aria-current]::after {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: color 0.2s ease;
+
+    &::after {
+      transition: transform 0.25s ease;
+    }
   }
 
   &:focus-visible {
