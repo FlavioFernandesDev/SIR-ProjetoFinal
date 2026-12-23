@@ -84,4 +84,18 @@ describe('DefinicoesPage', () => {
     select.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'escuro' } }));
     expect(TestBed.inject(TemaService).tema()).toBe('escuro');
   });
+
+  it('os técnicos podem mudar as categorias, os blocos, os pisos e as salas', () => {
+    expect(fixture.nativeElement.querySelector('#definicoes-campus')).toBeNull();
+    const utilizador = { id: '1', nome: 'João', email: 'joao@ipvc.pt', perfil: 'tecnico' };
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    fixture = TestBed.createComponent(DefinicoesPage);
+    fixture.detectChanges();
+    const linhas = [
+      ...fixture.nativeElement.querySelectorAll('ion-list[aria-labelledby="definicoes-campus"] ion-item'),
+    ];
+    expect(linhas.map((l: HTMLElement) => l.textContent?.trim())).toEqual(['Categorias', 'Blocos', 'Pisos', 'Salas']);
+  });
 });

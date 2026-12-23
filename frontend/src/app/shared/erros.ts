@@ -18,6 +18,10 @@ const MENSAGENS_API: Record<string, string> = {
   'O ficheiro enviado não é uma imagem JPG, PNG ou WebP válida': 'erros.fotoInvalida',
   'Não foi possível guardar a foto. Tente novamente': 'erros.fotoFalhou',
   'O envio de fotos não está configurado no servidor': 'erros.fotoIndisponivel',
+  'Esta opção já existe': 'erros.opcaoRepetida',
+  'Esta opção já não existe': 'erros.opcoesMudaram',
+  'As opções mudaram entretanto. Atualize e tente novamente': 'erros.opcoesMudaram',
+  'Tem de ficar pelo menos uma opção': 'erros.ultimaOpcao',
   'Erro interno do servidor': 'erros.generico',
 };
 
@@ -29,6 +33,7 @@ export function mensagemDeErro(erro: unknown, t: Traduzir): string {
     if (typeof mensagem === 'string' && mensagem) {
       const chave = MENSAGENS_API[mensagem];
       if (/^O reporte já está |^Não é possível passar de /.test(mensagem)) return t('erros.estadoMudou');
+      if (/^(A categoria|O bloco|O piso) tem de ser um/.test(mensagem)) return t('erros.opcoesMudaram');
       return chave ? t(chave) : mensagem;
     }
     if (erro.status === 401) return t('erros.sessao');

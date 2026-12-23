@@ -61,7 +61,7 @@
         />
         } @else {
         <div class="foto sem-foto" aria-hidden="true">
-          <ng-icon [name]="iconeCategoria[r.categoria]" size="36" />
+          <ng-icon [name]="campus.icone(r.categoria)" size="36" />
           <span>{{ 'cartao.semFoto' | translate }}</span>
         </div>
         }
@@ -71,8 +71,8 @@
         <div class="etiquetas">
           <span class="fmc-badge" [attr.data-estado]="r.estado">{{ 'estados.' + r.estado | translate }}</span>
           <span class="fmc-tag">
-            <ng-icon [name]="iconeCategoria[r.categoria]" size="14" aria-hidden="true" />
-            {{ 'categorias.' + r.categoria | translate }}
+            <ng-icon [name]="campus.icone(r.categoria)" size="14" aria-hidden="true" />
+            {{ idioma.categoria(r.categoria) }}
           </span>
         </div>
 

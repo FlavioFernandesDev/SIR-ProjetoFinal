@@ -63,8 +63,8 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 | PUT / DELETE | `/api/reportes/:id/guardar` | Autenticado | Guarda ou retira o reporte dos guardados do utilizador. Responde `{ guardado }` |
 | PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota opcional. Fica registado no histórico |
 
-Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Em Revisão|Pendente|Em Curso|Resolvido|Rejeitado`,
-`?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. `estado` e `categoria` podem repetir-se para pedir vários (`?estado=Pendente&estado=Em Curso`). Ordem: `?ordem=votos|recentes|antigos` (por omissão `votos`). Paginação: `?pagina=1&limite=20` (máx. 100).
+Filtros da lista (todos opcionais, combináveis): `?bloco=A`, `?piso=2`, `?estado=Em Revisão|Pendente|Em Curso|Resolvido|Rejeitado`,
+`?categoria=Projetor`. Os blocos, pisos e categorias possíveis vêm de `GET /api/campus`. `estado` e `categoria` podem repetir-se para pedir vários (`?estado=Pendente&estado=Em Curso`). Ordem: `?ordem=votos|recentes|antigos` (por omissão `votos`). Paginação: `?pagina=1&limite=20` (máx. 100).
 A resposta é `{ total, pagina, limite, reportes }`.
 
 **O reporte é anónimo**, como foi dito no pitch: a lista e o detalhe públicas não devolvem o `autor`, e no histórico só aparece o nome de quem é técnico. Para o ecrã "Os meus" usar `/api/reportes/meus`.
@@ -81,6 +81,17 @@ Corpo do `POST` (JSON, sem foto):
 ```
 
 `descricao` e `local.sala` são opcionais. `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados.
+
+### Campus (categorias, blocos, pisos e salas)
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/campus` | Público | Devolve `{ campus: { categorias, blocos, pisos, salas } }` |
+| POST | `/api/campus/:tipo` | Técnico | Adiciona. Corpo: `nome` (nos pisos, `numero`; nas salas também `bloco` e `piso`) |
+| PATCH | `/api/campus/:tipo/:id` | Técnico | Muda o `nome` ou o `numero`. Os reportes que o usam mudam também |
+| DELETE | `/api/campus/:tipo/:id` | Técnico | Remove. Os reportes que o usam ficam como estão |
+
+`:tipo` é `categorias`, `blocos`, `pisos` ou `salas`. As salas são só sugestões: `local.sala` aceita qualquer texto. Na primeira utilização o campus é criado com os valores iniciais e com as salas dos reportes já publicados.
 
 ### Votos ("Também me afeta")
 

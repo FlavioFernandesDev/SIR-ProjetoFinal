@@ -1,4 +1,5 @@
 const Reporte = require("../models/Reporte");
+const Campus = require("../models/Campus");
 const { PERFIS } = require("../models/User");
 
 const erro = (descricao) => ({
@@ -26,11 +27,9 @@ const filtro = (name, description, schema) => ({ name, in: "query", required: fa
 // Filtros, paginação e resposta partilhados pela lista pública
 // e por "os meus reportes".
 const parametrosLista = [
-  filtro("bloco", "Filtra por bloco", { type: "string", enum: Reporte.BLOCOS }),
+  filtro("bloco", "Filtra por bloco", { type: "string", example: "A" }),
   filtro("piso", "Filtra por piso", {
     type: "integer",
-    minimum: Reporte.PISO_MIN,
-    maximum: Reporte.PISO_MAX,
   }),
   filtro("estado", "Filtra por estado (pode repetir-se)", {
     type: "array",
@@ -38,7 +37,7 @@ const parametrosLista = [
   }),
   filtro("categoria", "Filtra por categoria (pode repetir-se)", {
     type: "array",
-    items: { type: "string", enum: Reporte.CATEGORIAS },
+    items: { type: "string", example: "Projetor" },
   }),
   filtro("ordem", "Ordem da lista", { type: "string", enum: ["votos", "recentes", "antigos"], default: "votos" }),
   filtro("pagina", "Número da página (a começar em 1)", { type: "integer", minimum: 1, default: 1 }),
@@ -74,6 +73,27 @@ const respostaReporte = (descricao) => ({
   },
 });
 
+const respostaCampus = (descricao) => ({
+  description: descricao,
+  content: {
+    "application/json": {
+      schema: { type: "object", properties: { campus: { $ref: "#/components/schemas/Campus" } } },
+    },
+  },
+});
+
+const parametroTipo = {
+  name: "tipo",
+  in: "path",
+  required: true,
+  schema: { type: "string", enum: ["categorias", "blocos", "pisos", "salas"] },
+};
+
+const corpoOpcao = {
+  required: true,
+  content: { "application/json": { schema: { $ref: "#/components/schemas/OpcaoCampus" } } },
+};
+
 const segurancaOpcional = [{}, { bearerAuth: [] }];
 
 module.exports = {
@@ -89,6 +109,7 @@ module.exports = {
     { name: "Autenticação", description: "Registo, login e perfil" },
     { name: "Utilizadores", description: "Gestão de utilizadores (só técnicos)" },
     { name: "Reportes", description: "Avarias reportadas pela comunidade" },
+    { name: "Campus", description: "Categorias, blocos, pisos e salas, geridos pelos técnicos" },
     { name: "Notificações", description: "Mudanças de estado das avarias do utilizador e das que guardou" },
   ],
   components: {
@@ -122,8 +143,8 @@ module.exports = {
         type: "object",
         required: ["bloco", "piso"],
         properties: {
-          bloco: { type: "string", enum: Reporte.BLOCOS },
-          piso: { type: "integer", minimum: Reporte.PISO_MIN, maximum: Reporte.PISO_MAX, example: 2 },
+          bloco: { type: "string", example: "A" },
+          piso: { type: "integer", example: 2 },
           sala: { type: "string", example: "A.2.5" },
         },
       },
@@ -160,7 +181,7 @@ module.exports = {
           descricao: { type: "string", example: "O cabo HDMI da sala não funciona há duas semanas." },
           foto: { type: "string", example: "/uploads/projetor.jpg" },
           local: { $ref: "#/components/schemas/Local" },
-          categoria: { type: "string", enum: Reporte.CATEGORIAS },
+          categoria: { type: "string", example: "Projetor" },
           estado: { type: "string", enum: Reporte.ESTADOS },
           autor: { $ref: "#/components/schemas/AutorResumo" },
           totalVotos: { type: "integer", example: 23, description: "Inclui o voto do autor" },
@@ -191,6 +212,49 @@ module.exports = {
           updatedAt: { type: "string", format: "date-time" },
         },
       },
+      OpcaoCampus: {
+        type: "object",
+        description: "`numero` nos pisos e `nome` nos outros. `bloco` e `piso` só ao adicionar uma sala.",
+        properties: {
+          nome: { type: "string", maxLength: Campus.NOME_MAX, example: "A.2.5" },
+          numero: { type: "integer", minimum: Campus.PISO_MIN, maximum: Campus.PISO_MAX },
+          bloco: { type: "string", example: "A" },
+          piso: { type: "integer", example: 2 },
+        },
+      },
+      Campus: {
+        type: "object",
+        properties: {
+          categorias: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { id: { type: "string" }, nome: { type: "string" }, icone: { type: "string" } },
+            },
+          },
+          blocos: {
+            type: "array",
+            items: { type: "object", properties: { id: { type: "string" }, nome: { type: "string" } } },
+          },
+          pisos: {
+            type: "array",
+            items: { type: "object", properties: { id: { type: "string" }, numero: { type: "integer" } } },
+          },
+          salas: {
+            type: "array",
+            description: "Sugestões para o campo sala, que aceita qualquer texto",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string" },
+                nome: { type: "string" },
+                bloco: { type: "string" },
+                piso: { type: "integer" },
+              },
+            },
+          },
+        },
+      },
       Notificacao: {
         type: "object",
         properties: {
@@ -209,7 +273,7 @@ module.exports = {
         properties: {
           titulo: { type: "string", minLength: 3, maxLength: 100, example: "Projetor sem HDMI" },
           descricao: { type: "string", maxLength: 1000, example: "O cabo HDMI da sala não funciona." },
-          categoria: { type: "string", enum: Reporte.CATEGORIAS },
+          categoria: { type: "string", example: "Projetor" },
           local: { $ref: "#/components/schemas/Local" },
         },
       },
@@ -220,9 +284,9 @@ module.exports = {
         properties: {
           titulo: { type: "string", minLength: 3, maxLength: 100 },
           descricao: { type: "string", maxLength: 1000 },
-          categoria: { type: "string", enum: Reporte.CATEGORIAS },
-          "local[bloco]": { type: "string", enum: Reporte.BLOCOS },
-          "local[piso]": { type: "integer", minimum: Reporte.PISO_MIN, maximum: Reporte.PISO_MAX },
+          categoria: { type: "string", example: "Projetor" },
+          "local[bloco]": { type: "string", example: "A" },
+          "local[piso]": { type: "integer" },
           "local[sala]": { type: "string", example: "A.2.5" },
           foto: { type: "string", format: "binary", description: "JPG, PNG ou WebP, até 5 MB" },
         },
@@ -537,7 +601,7 @@ module.exports = {
         parameters: [
           { ...parametrosLista[0], required: true },
           { ...parametrosLista[1], required: true },
-          { ...filtro("categoria", "Categoria", { type: "string", enum: Reporte.CATEGORIAS }), required: true },
+          { ...filtro("categoria", "Categoria", { type: "string", example: "Projetor" }), required: true },
           filtro("sala", "Sala (opcional)", { type: "string", example: "A.2.5" }),
         ],
         responses: {
@@ -662,6 +726,62 @@ module.exports = {
           403: semPermissao,
           404: naoEncontrado,
           409: erro("O estado mudou entretanto"),
+        },
+      },
+    },
+    "/api/campus": {
+      get: {
+        tags: ["Campus"],
+        summary: "Categorias, blocos, pisos e salas",
+        responses: { 200: respostaCampus("Opções do campus") },
+      },
+    },
+    "/api/campus/{tipo}": {
+      post: {
+        tags: ["Campus"],
+        summary: "Adiciona uma opção (só técnicos)",
+        security: seguranca,
+        parameters: [parametroTipo],
+        requestBody: corpoOpcao,
+        responses: {
+          201: respostaCampus("Opção adicionada"),
+          400: dadosInvalidos,
+          401: semSessao,
+          403: semPermissao,
+          404: naoEncontrado,
+          409: erro("A opção já existe"),
+        },
+      },
+    },
+    "/api/campus/{tipo}/{id}": {
+      patch: {
+        tags: ["Campus"],
+        summary: "Muda uma opção (só técnicos)",
+        description: "Os reportes que a usam passam a ter o valor novo.",
+        security: seguranca,
+        parameters: [parametroTipo, parametroId("Id da opção")],
+        requestBody: corpoOpcao,
+        responses: {
+          200: respostaCampus("Opção alterada"),
+          400: dadosInvalidos,
+          401: semSessao,
+          403: semPermissao,
+          404: naoEncontrado,
+          409: erro("A opção já existe"),
+        },
+      },
+      delete: {
+        tags: ["Campus"],
+        summary: "Remove uma opção (só técnicos)",
+        description: "Os reportes que a usam ficam como estão. Remover um bloco ou um piso remove também as suas salas.",
+        security: seguranca,
+        parameters: [parametroTipo, parametroId("Id da opção")],
+        responses: {
+          200: respostaCampus("Opção removida"),
+          401: semSessao,
+          403: semPermissao,
+          404: naoEncontrado,
+          409: erro("É a última categoria, bloco ou piso"),
         },
       },
     },

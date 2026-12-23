@@ -1,7 +1,5 @@
 const mongoose = require("mongoose");
 
-// Valores usados nos wireframes do pitch (docs/pitch/PROMPT_FIGMA.md).
-const CATEGORIAS = ["Wi-Fi", "Projetor", "Tomada", "Casa de banho", "Ar condicionado", "Porta", "Outro"];
 // "Em Revisão": à espera de aprovação (da IA ou de um técnico). "Rejeitado": um técnico viu que era falso.
 const ESTADOS = ["Em Revisão", "Pendente", "Em Curso", "Resolvido", "Rejeitado"];
 // Nestes estados só o autor e os técnicos veem o reporte.
@@ -9,9 +7,6 @@ const ESTADOS_PRIVADOS = ["Em Revisão", "Rejeitado"];
 // O que pode estar mal num reporte: um motivo por campo e um para conteúdo impróprio.
 const MOTIVOS_FLAG = ["BAD_TITLE", "BAD_DESCRIPTION", "BAD_PHOTO", "BAD_CATEGORY", "BAD_LOCATION", "INAPPROPRIATE"];
 const FLAG_DESCRICAO_MAX = 200;
-const BLOCOS = ["A", "B", "C"];
-const PISO_MIN = 0;
-const PISO_MAX = 3;
 
 const historicoSchema = new mongoose.Schema(
   {
@@ -50,27 +45,18 @@ const reporteSchema = new mongoose.Schema(
     // URL da foto no Cloudinary e o id público dela (para a poder apagar).
     foto: { type: String, trim: true, maxlength: [500, "O URL da foto é demasiado longo"] },
     fotoId: { type: String, trim: true, maxlength: 300 },
+    // As categorias, os blocos e os pisos possíveis são geridos pelos técnicos (ver Campus.js) e confirmados ao criar.
     local: {
-      bloco: {
-        type: String,
-        required: [true, "O bloco é obrigatório"],
-        enum: { values: BLOCOS, message: `O bloco tem de ser um destes: ${BLOCOS.join(", ")}` },
-      },
+      bloco: { type: String, required: [true, "O bloco é obrigatório"] },
       piso: {
         type: Number,
         required: [true, "O piso é obrigatório"],
-        min: [PISO_MIN, `O piso tem de estar entre ${PISO_MIN} e ${PISO_MAX}`],
-        max: [PISO_MAX, `O piso tem de estar entre ${PISO_MIN} e ${PISO_MAX}`],
         validate: { validator: Number.isInteger, message: "O piso tem de ser um número inteiro" },
         cast: "O piso tem de ser um número",
       },
       sala: { type: String, trim: true, maxlength: [30, "A sala não pode ter mais de 30 caracteres"] },
     },
-    categoria: {
-      type: String,
-      required: [true, "A categoria é obrigatória"],
-      enum: { values: CATEGORIAS, message: `A categoria tem de ser uma destas: ${CATEGORIAS.join(", ")}` },
-    },
+    categoria: { type: String, required: [true, "A categoria é obrigatória"] },
     estado: {
       type: String,
       enum: { values: ESTADOS, message: `O estado tem de ser um destes: ${ESTADOS.join(", ")}` },
@@ -111,11 +97,7 @@ reporteSchema.index({ "local.bloco": 1, "local.piso": 1, estado: 1, categoria: 1
 const Reporte = mongoose.model("Reporte", reporteSchema);
 
 module.exports = Reporte;
-module.exports.CATEGORIAS = CATEGORIAS;
 module.exports.ESTADOS = ESTADOS;
 module.exports.ESTADOS_PRIVADOS = ESTADOS_PRIVADOS;
 module.exports.MOTIVOS_FLAG = MOTIVOS_FLAG;
 module.exports.FLAG_DESCRICAO_MAX = FLAG_DESCRICAO_MAX;
-module.exports.BLOCOS = BLOCOS;
-module.exports.PISO_MIN = PISO_MIN;
-module.exports.PISO_MAX = PISO_MAX;

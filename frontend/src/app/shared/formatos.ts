@@ -22,10 +22,14 @@ export function haQuantoTempo(data: string | Date, locale: string, agora: Date =
   return tempoRelativo.format(0, 'second');
 }
 
-/** "Bloco A, Piso 2, A.2.1" (o piso 0 é o "R/C"). */
+/** "Piso 2" (o piso 0 é o "R/C"). */
+export function textoPiso(piso: number, t: Traduzir): string {
+  return piso === 0 ? t('local.rc') : t('local.piso', { piso });
+}
+
+/** "Bloco A, Piso 2, A.2.1" */
 export function textoLocal(local: Local, t: Traduzir): string {
-  const piso = local.piso === 0 ? t('local.rc') : t('local.piso', { piso: local.piso });
-  return [t('local.bloco', { bloco: local.bloco }), piso, local.sala].filter(Boolean).join(', ');
+  return [t('local.bloco', { bloco: local.bloco }), textoPiso(local.piso, t), local.sala].filter(Boolean).join(', ');
 }
 
 /**

@@ -65,7 +65,19 @@
       }
     </ion-list>
 
-    @if (auth.autenticado()) {
+    @if (auth.tecnico()) {
+    <ion-list-header id="definicoes-campus" role="heading" aria-level="2"
+      >{{ 'campus.titulo' | translate }}</ion-list-header
+    >
+    <ion-list inset lines="full" aria-labelledby="definicoes-campus">
+      @for (o of opcoesCampus; track o.tipo; let ultima = $last) {
+      <ion-item button [detail]="true" [lines]="ultima ? 'none' : 'full'" [routerLink]="'/definicoes/' + o.tipo">
+        <ng-icon slot="start" [name]="o.icone" size="20" aria-hidden="true" />
+        <ion-label>{{ 'campus.tipos.' + o.tipo | translate }}</ion-label>
+      </ion-item>
+      }
+    </ion-list>
+    } @if (auth.autenticado()) {
     <ion-list class="sessao" inset lines="none">
       <ion-item button (click)="auth.sair()">
         <ng-icon slot="start" name="lucideLogOut" size="20" aria-hidden="true" />

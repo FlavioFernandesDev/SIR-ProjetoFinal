@@ -5,7 +5,7 @@ import { firstValueFrom, map, type Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 import { AuthService } from './auth.service';
-import type { Categoria, Estado, Filtros, ListaReportes, Local, NovoReporte, Reporte, ReporteDetalhe } from './modelos';
+import type { Estado, Filtros, ListaReportes, Local, NovoReporte, Reporte, ReporteDetalhe } from './modelos';
 
 /** A API devolve no máximo 100 por página. */
 export const LIMITE_LISTA = 100;
@@ -24,6 +24,12 @@ export class ReportesService {
     source: () => this.auth.utilizador()?.id, // outra conta tem outros guardados
     computation: () => new Map(),
   });
+
+  /** Volta a pedir as listas (ex.: quando um técnico muda o nome de uma categoria). */
+  atualizarListas(): void {
+    this.versao.update((v) => v + 1);
+    this.porAprovar.reload();
+  }
 
   /**
    * Lista de reportes que se volta a pedir sozinha quando os filtros ou a ordem mudam
@@ -134,7 +140,7 @@ export class ReportesService {
   }
 
   /** Reportes abertos no mesmo local e categoria (para votar em vez de duplicar). */
-  semelhantes(local: Local, categoria: Categoria): Observable<Reporte[]> {
+  semelhantes(local: Local, categoria: string): Observable<Reporte[]> {
     const params: Record<string, string | number> = { bloco: local.bloco, piso: local.piso, categoria };
     if (local.sala) params['sala'] = local.sala;
     return this.http

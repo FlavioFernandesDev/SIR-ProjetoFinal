@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FormControl,
@@ -31,23 +31,18 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 import { ReporteCardComponent } from '../avarias/reporte-card.component';
+import { CampusService } from '../core/campus.service';
 import { IdiomaService } from '../core/idioma.service';
-import {
-  BLOCOS,
-  CATEGORIAS,
-  LIMITES,
-  PISOS,
-  type Bloco,
-  type Categoria,
-  type NovoReporte,
-  type Reporte,
-} from '../core/modelos';
+import { LIMITES, type NovoReporte, type Reporte, type Sala } from '../core/modelos';
 import { ReportesService } from '../core/reportes.service';
-import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
+import { ICONES_CATEGORIAS } from '../shared/categorias';
 import { mensagemDeErro } from '../shared/erros';
-import { textoLocal } from '../shared/formatos';
+import { normalizar, textoLocal, textoPiso } from '../shared/formatos';
 import { erroTamanhoFoto, erroTipoFoto, reduzirFoto } from '../shared/foto';
 import { HeaderComponent } from '../shared/header.component';
+
+/** Quantas salas se sugerem de cada vez. */
+const MAXIMO_SUGESTOES = 5;
 
 /** Tamanho do texto sem contar espaços no início e no fim (o backend faz trim antes de validar). */
 function tamanhoTexto(min: number, max: number): ValidatorFn {
@@ -92,11 +87,8 @@ export class ReportarPage {
   private readonly nav = inject(NavController);
   private readonly conteudo = viewChild.required(IonContent);
 
-  protected readonly categorias = CATEGORIAS;
-  protected readonly blocos = BLOCOS;
-  protected readonly pisos = PISOS;
+  protected readonly campus = inject(CampusService);
   protected readonly limites = LIMITES;
-  protected readonly iconeCategoria = ICONE_CATEGORIA;
   protected readonly textoLocal = textoLocal;
 
   protected readonly form = new FormGroup({
@@ -108,15 +100,14 @@ export class ReportarPage {
       nonNullable: true,
       validators: [tamanhoTexto(0, LIMITES.descricao.max)],
     }),
-    categoria: new FormControl<Categoria | null>(null, Validators.required),
-    bloco: new FormControl<Bloco | null>(null, Validators.required),
+    categoria: new FormControl<string | null>(null, Validators.required),
+    bloco: new FormControl<string | null>(null, Validators.required),
     piso: new FormControl<number | null>(null, Validators.required),
     sala: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(LIMITES.sala.max)] }),
   });
 
   protected textoPiso(piso: number | null): string | null {
-    if (piso === null) return null;
-    return piso === 0 ? this.idioma.t('local.rc') : this.idioma.t('local.piso', { piso });
+    return piso === null ? null : textoPiso(piso, this.idioma.t);
   }
 
   /** Foto escolhida (já reduzida) e o URL para a pré-visualização. */
@@ -145,11 +136,38 @@ export class ReportarPage {
       campos.filter((nome) => c[nome].invalid).map((nome) => this.idioma.t(`reportar.campos.${nome}`)),
     );
   });
+  /** Salas conhecidas que combinam com o que já se escreveu e com o bloco e o piso escolhidos. */
+  protected readonly sugestoes = computed(() => {
+    this.valoresForm();
+    const { bloco, piso, sala } = this.form.getRawValue();
+    const termo = normalizar(sala);
+    return this.campus
+      .salas()
+      .filter(
+        (s) =>
+          (!bloco || s.bloco === bloco) &&
+          (piso === null || s.piso === piso) &&
+          s.nome !== sala.trim() &&
+          normalizar(s.nome).includes(termo),
+      )
+      .slice(0, MAXIMO_SUGESTOES);
+  });
+  protected readonly aSugerir = signal(false);
   protected readonly enviado = signal<Reporte | null>(null);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => this.trocarPreVisualizacao(null));
+
+    // Um técnico pode mudar as opções com o formulário aberto: o que já não existe tem de se escolher outra vez.
+    effect(() => {
+      // Lidos sempre, mesmo com o formulário vazio, para o effect voltar a correr quando mudarem.
+      const [categorias, blocos, pisos] = [this.campus.categorias(), this.campus.blocos(), this.campus.pisos()];
+      const { categoria, bloco, piso } = this.form.controls;
+      if (categoria.value && !categorias.includes(categoria.value)) categoria.reset();
+      if (bloco.value && !blocos.includes(bloco.value)) bloco.reset();
+      if (piso.value !== null && !pisos.includes(piso.value)) piso.reset();
+    });
 
     // Procura semelhantes quando o local ou a categoria mudam (com uma pausa para não pedir a cada tecla).
     this.form.valueChanges
@@ -165,7 +183,23 @@ export class ReportarPage {
       .subscribe((lista) => this.semelhantes.set(lista));
   }
 
-  protected escolherCategoria(categoria: Categoria): void {
+  ionViewWillEnter(): void {
+    this.campus.atualizar();
+  }
+
+  /** A sala diz também o bloco e o piso, se ainda não estiverem escolhidos. */
+  protected escolherSala(sala: Sala): void {
+    this.form.patchValue({ bloco: sala.bloco, piso: sala.piso, sala: sala.nome });
+    this.aSugerir.set(false);
+  }
+
+  /** Fecha as sugestões ao sair do campo, mas não ao passar do campo para elas. */
+  protected sairDaSala(evento: FocusEvent): void {
+    const grupo = evento.currentTarget as HTMLElement;
+    if (!grupo.contains(evento.relatedTarget as Node | null)) this.aSugerir.set(false);
+  }
+
+  protected escolherCategoria(categoria: string): void {
     const controlo = this.form.controls.categoria;
     controlo.setValue(categoria);
     controlo.markAsTouched();
@@ -221,8 +255,8 @@ export class ReportarPage {
     const dados: NovoReporte = {
       titulo: v.titulo.trim(),
       descricao: v.descricao.trim() || undefined,
-      categoria: v.categoria as Categoria,
-      local: { bloco: v.bloco as Bloco, piso: v.piso as number, sala: v.sala.trim() || undefined },
+      categoria: v.categoria as string,
+      local: { bloco: v.bloco as string, piso: v.piso as number, sala: v.sala.trim() || undefined },
     };
 
     this.aEnviar.set(true);
@@ -237,6 +271,8 @@ export class ReportarPage {
       // que continua preenchido.
       if (erro instanceof HttpErrorResponse && erro.status === 401) {
         void this.nav.navigateForward(['/login'], { queryParams: { voltar: '/tabs/reportar' } });
+      } else {
+        this.campus.atualizar(); // o erro pode ser de uma opção que já não existe
       }
     } finally {
       this.aEnviar.set(false);
@@ -253,7 +289,7 @@ export class ReportarPage {
     void this.nav.navigateForward('/definicoes/meus-reportes');
   }
 
-  private localECategoria(): { local: NovoReporte['local']; categoria: Categoria } | null {
+  private localECategoria(): { local: NovoReporte['local']; categoria: string } | null {
     const { bloco, piso, categoria, sala } = this.form.getRawValue();
     if (!bloco || piso === null || !categoria) return null;
     return { local: { bloco, piso, sala: sala.trim() || undefined }, categoria };

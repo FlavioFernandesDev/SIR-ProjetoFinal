@@ -70,7 +70,7 @@
               </ion-item>
               }
               <ion-list-header>{{ 'avarias.categoria' | translate }}</ion-list-header>
-              @for (c of opcoesCategoria; track c) {
+              @for (c of opcoesCategoria(); track c) {
               <ion-item>
                 <ion-checkbox
                   labelPlacement="end"
@@ -78,7 +78,7 @@
                   [checked]="categorias().includes(c)"
                   (ionChange)="alternarCategoria(c)"
                 >
-                  {{ 'categorias.' + c | translate }}
+                  {{ idioma.categoria(c) }}
                 </ion-checkbox>
               </ion-item>
               }
@@ -125,7 +125,7 @@
       <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
       <h2>{{ 'avarias.erro' | translate }}</h2>
       <p>{{ 'comum.verificaLigacao' | translate }}</p>
-      <ion-button fill="outline" (click)="lista.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+      <ion-button fill="outline" (click)="recarregar()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
     </div>
     } @else if (primeiraCarga()) {
     <div class="grelha" aria-busy="true" [attr.aria-label]="'avarias.aCarregarLista' | translate">

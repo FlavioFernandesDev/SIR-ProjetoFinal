@@ -61,6 +61,13 @@ export class IdiomaService {
     return this.translate.instant(chave, valores);
   };
 
+  /** As categorias iniciais têm tradução; as que os técnicos criam aparecem como foram escritas. */
+  categoria(nome: string): string {
+    const chave = `categorias.${nome}`;
+    const texto = this.t(chave);
+    return texto === chave ? nome : texto;
+  }
+
   /** Escolhe entre `chave.one` e `chave.other` segundo as regras do idioma. */
   plural(chave: string, n: number): string {
     const forma = new Intl.PluralRules(this.locale()).select(n) === 'one' ? 'one' : 'other';

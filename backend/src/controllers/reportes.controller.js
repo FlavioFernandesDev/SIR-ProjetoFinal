@@ -1,3 +1,4 @@
+const { obterCampus } = require("../models/Campus");
 const Reporte = require("../models/Reporte");
 const User = require("../models/User");
 const ErroApi = require("../utils/ErroApi");
@@ -41,6 +42,25 @@ function inteiro(valor, nome, minimo, maximo) {
     throw new ErroApi(400, `${nome} tem de ser um número inteiro entre ${minimo} e ${maximo}`);
   }
   return numero;
+}
+
+// O piso tem de ser um dos que existem no campus.
+function pisoDaQuery(valor, pisos) {
+  const numero = typeof valor === "string" && valor.trim() !== "" ? Number(valor) : NaN;
+  if (!pisos.includes(numero)) {
+    throw new ErroApi(400, `piso inválido. Valores possíveis: ${pisos.join(", ")}`);
+  }
+  return numero;
+}
+
+// Os valores que os técnicos definiram para as categorias, os blocos e os pisos.
+async function valoresDoCampus() {
+  const campus = await obterCampus();
+  return {
+    categorias: campus.categorias.map((c) => c.nome),
+    blocos: campus.blocos.map((b) => b.nome),
+    pisos: campus.pisos.map((p) => p.numero),
+  };
 }
 
 function textoOpcional(valor, nome) {
@@ -98,18 +118,19 @@ function podeVer(reporte, utilizador) {
 // A lista pública e "os meus" são iguais; só muda o filtro extra.
 async function listarReportes(req, res, filtroExtra = {}) {
   const filtro = { ...filtroExtra };
+  const campus = await valoresDoCampus();
 
-  const bloco = filtroDeLista(req.query, "bloco", Reporte.BLOCOS);
+  const bloco = filtroDeLista(req.query, "bloco", campus.blocos);
   if (bloco) filtro["local.bloco"] = bloco;
 
   if (req.query.piso !== undefined) {
-    filtro["local.piso"] = inteiro(req.query.piso, "piso", Reporte.PISO_MIN, Reporte.PISO_MAX);
+    filtro["local.piso"] = pisoDaQuery(req.query.piso, campus.pisos);
   }
 
   const estados = filtroDeVarios(req.query, "estado", Reporte.ESTADOS);
   if (estados) filtro.estado = { $in: estados };
 
-  const categorias = filtroDeVarios(req.query, "categoria", Reporte.CATEGORIAS);
+  const categorias = filtroDeVarios(req.query, "categoria", campus.categorias);
   if (categorias) filtro.categoria = { $in: categorias };
 
   const ordem = filtroDeLista(req.query, "ordem", Object.keys(ORDENS)) ?? "votos";
@@ -229,6 +250,16 @@ async function criar(req, res) {
 
   // Valida antes de enviar a foto, para não deixar imagens sem reporte.
   await reporte.validate();
+  const campus = await valoresDoCampus();
+  if (!campus.categorias.includes(reporte.categoria)) {
+    throw new ErroApi(400, `A categoria tem de ser uma destas: ${campus.categorias.join(", ")}`);
+  }
+  if (!campus.blocos.includes(reporte.local.bloco)) {
+    throw new ErroApi(400, `O bloco tem de ser um destes: ${campus.blocos.join(", ")}`);
+  }
+  if (!campus.pisos.includes(reporte.local.piso)) {
+    throw new ErroApi(400, `O piso tem de ser um destes: ${campus.pisos.join(", ")}`);
+  }
 
   // Ao mesmo tempo, para quem reporta esperar menos. A verificação nunca falha: devolve null.
   const [foto, flags] = await Promise.all([
@@ -377,11 +408,12 @@ async function semelhantes(req, res) {
     }
   }
 
+  const campus = await valoresDoCampus();
   const filtro = {
     estado: { $nin: [...Reporte.ESTADOS_PRIVADOS, "Resolvido"] },
-    "local.bloco": filtroDeLista(req.query, "bloco", Reporte.BLOCOS),
-    "local.piso": inteiro(req.query.piso, "piso", Reporte.PISO_MIN, Reporte.PISO_MAX),
-    categoria: filtroDeLista(req.query, "categoria", Reporte.CATEGORIAS),
+    "local.bloco": filtroDeLista(req.query, "bloco", campus.blocos),
+    "local.piso": pisoDaQuery(req.query.piso, campus.pisos),
+    categoria: filtroDeLista(req.query, "categoria", campus.categorias),
   };
 
   // A sala é opcional; se vier, compara-se sem distinguir maiúsculas ("a.2.5" = "A.2.5").

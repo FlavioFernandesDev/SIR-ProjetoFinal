@@ -22,12 +22,13 @@ import { lucideArrowUp, lucideClock, lucideMapPin, lucideTriangleAlert } from '@
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
+import { CampusService } from '../core/campus.service';
 import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte, ReporteDetalhe } from '../core/modelos';
 import { NotificacoesService } from '../core/notificacoes.service';
 import { ReportesService } from '../core/reportes.service';
-import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
+import { ICONES_CATEGORIAS } from '../shared/categorias';
 import { mensagemDeErro } from '../shared/erros';
 import { FlagsComponent } from '../shared/flags.component';
 import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
@@ -77,7 +78,7 @@ export class DetalhePage {
   protected readonly idioma = inject(IdiomaService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
-  protected readonly iconeCategoria = ICONE_CATEGORIA;
+  protected readonly campus = inject(CampusService);
   /** Notas que a API escreve e a sua tradução (as outras são escritas pelos técnicos e ficam como estão). */
   protected readonly notasDaApi: Record<string, string> = {
     'Reporte criado': 'detalhe.criado',

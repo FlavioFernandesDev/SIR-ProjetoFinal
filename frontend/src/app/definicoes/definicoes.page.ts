@@ -13,16 +13,21 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBookmark,
+  lucideBuilding2,
   lucideClipboardList,
+  lucideDoorOpen,
   lucideKeyRound,
   lucideLanguages,
+  lucideLayers,
   lucideLogOut,
   lucidePalette,
+  lucideTags,
 } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
 import { IDIOMAS, IdiomaService, type Idioma } from '../core/idioma.service';
+import type { TipoOpcao } from '../core/modelos';
 import { TemaService } from '../core/tema.service';
 import { HeaderComponent } from '../shared/header.component';
 
@@ -75,7 +80,18 @@ import { HeaderComponent } from '../shared/header.component';
     HeaderComponent,
   ],
   viewProviders: [
-    provideIcons({ lucideBookmark, lucideClipboardList, lucideKeyRound, lucideLanguages, lucideLogOut, lucidePalette }),
+    provideIcons({
+      lucideBookmark,
+      lucideBuilding2,
+      lucideClipboardList,
+      lucideDoorOpen,
+      lucideKeyRound,
+      lucideLanguages,
+      lucideLayers,
+      lucideLogOut,
+      lucidePalette,
+      lucideTags,
+    }),
   ],
 })
 export class DefinicoesPage {
@@ -87,6 +103,13 @@ export class DefinicoesPage {
   protected readonly tema = this.temaService.tema;
   protected readonly idioma = this.idiomaService.idioma;
   protected readonly idiomas = IDIOMAS;
+  /** Só para técnicos: as opções do formulário "Reportar". */
+  protected readonly opcoesCampus: readonly { tipo: TipoOpcao; icone: string }[] = [
+    { tipo: 'categorias', icone: 'lucideTags' },
+    { tipo: 'blocos', icone: 'lucideBuilding2' },
+    { tipo: 'pisos', icone: 'lucideLayers' },
+    { tipo: 'salas', icone: 'lucideDoorOpen' },
+  ];
 
   protected mudarTema(valor: unknown): void {
     this.temaService.definir(valor === 'claro' || valor === 'escuro' ? valor : 'sistema');

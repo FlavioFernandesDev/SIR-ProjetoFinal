@@ -29,7 +29,7 @@
   <div class="corpo">
     <span class="fmc-tag categoria">
       <ng-icon [name]="iconeCategoria()" size="14" aria-hidden="true" />
-      {{ 'categorias.' + reporte().categoria | translate }}
+      {{ idioma.categoria(reporte().categoria) }}
     </span>
 
     <h2 class="titulo">{{ reporte().titulo }}</h2>

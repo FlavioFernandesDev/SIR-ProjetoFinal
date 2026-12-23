@@ -6,9 +6,10 @@ import { lucideClock, lucideImageOff, lucideMapPin } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
+import { CampusService } from '../core/campus.service';
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte } from '../core/modelos';
-import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
+import { ICONES_CATEGORIAS } from '../shared/categorias';
 import { ContadoresComponent } from '../shared/contadores.component';
 import { fotoParaCartao, haQuantoTempo, textoLocal } from '../shared/formatos';
 import { GuardarComponent } from '../shared/guardar.component';
@@ -34,7 +35,8 @@ import { MudarEstadoComponent, seguinte } from '../shared/mudar-estado.component
 })
 export class ReporteCardComponent {
   protected readonly auth = inject(AuthService);
-  private readonly idioma = inject(IdiomaService);
+  private readonly campus = inject(CampusService);
+  protected readonly idioma = inject(IdiomaService);
   readonly reporte = input.required<Reporte>();
   /** Mostra aos técnicos o menu para mudar o estado. */
   readonly acoes = input(false);
@@ -53,7 +55,7 @@ export class ReporteCardComponent {
     const url = this.reporte().foto;
     return url && !this.fotoFalhou() ? fotoParaCartao(url) : null;
   });
-  protected readonly iconeCategoria = computed(() => ICONE_CATEGORIA[this.reporte().categoria]);
+  protected readonly iconeCategoria = computed(() => this.campus.icone(this.reporte().categoria));
   protected readonly local = computed(() => textoLocal(this.reporte().local, this.idioma.t));
   protected readonly quando = computed(() => haQuantoTempo(this.reporte().createdAt, this.idioma.locale()));
 }

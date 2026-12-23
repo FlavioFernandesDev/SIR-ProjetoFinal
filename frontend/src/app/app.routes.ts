@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 
-import { exigirMembro, exigirSessao } from './core/auth.guard';
+import { exigirMembro, exigirSessao, exigirTecnico } from './core/auth.guard';
+import { TIPOS_OPCAO } from './core/modelos';
 
 export const routes: Routes = [
   {
@@ -33,6 +34,12 @@ export const routes: Routes = [
     canActivate: [exigirSessao, exigirMembro],
     loadComponent: () => import('./definicoes/guardados.page').then((m) => m.GuardadosPage),
   },
+  ...TIPOS_OPCAO.map((tipo) => ({
+    path: `definicoes/${tipo}`,
+    canActivate: [exigirSessao, exigirTecnico],
+    data: { tipo },
+    loadComponent: () => import('./definicoes/campus.page').then((m) => m.CampusPage),
+  })),
   {
     path: '',
     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),

@@ -26,9 +26,10 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
+import { CampusService } from '../core/campus.service';
 import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
-import { CATEGORIAS, ORDENS, type Categoria, type Estado, type Ordem, type Reporte } from '../core/modelos';
+import { ORDENS, type Estado, type Ordem, type Reporte } from '../core/modelos';
 import { PesquisaService } from '../core/pesquisa.service';
 import { ReportesService } from '../core/reportes.service';
 import { AcoesSelecaoComponent } from '../shared/acoes-selecao.component';
@@ -70,10 +71,11 @@ import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
   ],
 })
 export class AvariasPage {
-  private readonly idioma = inject(IdiomaService);
+  protected readonly idioma = inject(IdiomaService);
   protected readonly auth = inject(AuthService);
 
-  protected readonly opcoesCategoria = CATEGORIAS;
+  private readonly campus = inject(CampusService);
+  protected readonly opcoesCategoria = this.campus.categorias;
   /** Os rejeitados só os técnicos os podem pedir (quem os criou vê-os em "Meus reportes"). Os por aprovar têm a sua página. */
   protected readonly opcoesEstado = computed<Estado[]>(() => [
     'Pendente',
@@ -85,7 +87,15 @@ export class AvariasPage {
   protected readonly esqueletos = [1, 2, 3, 4, 5, 6];
 
   /** Os filtros e a ordem são feitos pela API. Sem nada escolhido mostra tudo. */
-  protected readonly categorias = signal<readonly Categoria[]>([]);
+  protected readonly categorias = linkedSignal<readonly string[], readonly string[]>({
+    source: this.opcoesCategoria,
+    // Um técnico pode ter mudado as categorias: as que já não existem saem do filtro, senão a API recusava o pedido.
+    computation: (opcoes, anterior) => {
+      const escolhidas = anterior?.value ?? [];
+      const validas = escolhidas.filter((c) => opcoes.includes(c));
+      return validas.length === escolhidas.length ? escolhidas : validas; // a mesma lista não volta a fazer o pedido
+    },
+  });
   /** Ao sair da conta de técnico perde-se o filtro que só ele pode usar, senão a API recusava o pedido. */
   protected readonly estados = linkedSignal<Estado[], readonly Estado[]>({
     source: this.opcoesEstado,
@@ -124,7 +134,7 @@ export class AvariasPage {
         [
           r.titulo,
           r.descricao,
-          this.idioma.t(`categorias.${r.categoria}`),
+          this.idioma.categoria(r.categoria),
           r.local.sala ?? '',
           this.idioma.t('local.bloco', { bloco: r.local.bloco }),
         ].join(' '),
@@ -176,7 +186,7 @@ export class AvariasPage {
     this.selecao.update((ids) => (selecionado ? [...ids, id] : ids.filter((i) => i !== id)));
   }
 
-  protected alternarCategoria(categoria: Categoria): void {
+  protected alternarCategoria(categoria: string): void {
     this.categorias.update((lista) => alternar(lista, categoria));
   }
 
@@ -198,9 +208,14 @@ export class AvariasPage {
     this.pesquisa.set('');
   }
 
+  protected recarregar(): void {
+    this.campus.atualizar();
+    this.lista.reload();
+  }
+
   protected atualizar(evento: CustomEvent): void {
     this.refresher = evento.target as HTMLIonRefresherElement;
-    this.lista.reload();
+    this.recarregar();
   }
 }
 

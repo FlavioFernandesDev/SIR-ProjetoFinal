@@ -1,5 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import type { WritableSignal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -8,6 +9,7 @@ import { NavController, ToastController } from '@ionic/angular';
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { authInterceptor } from '../core/auth.interceptor';
 import { CHAVE_SESSAO } from '../core/auth.service';
+import { CampusService } from '../core/campus.service';
 import { ReportesService } from '../core/reportes.service';
 
 import { ReportarPage } from './reportar.page';
@@ -18,7 +20,7 @@ describe('ReportarPage', () => {
   let url: string;
   // Acesso ao formulário e aos métodos protegidos, só para os testes.
   let pagina: {
-    form: { setValue(valor: unknown): void; patchValue(valor: unknown): void };
+    form: { setValue(valor: unknown): void; patchValue(valor: unknown): void; value: unknown };
     enviar(): Promise<void>;
     semelhantes(): unknown[];
   };
@@ -173,5 +175,40 @@ describe('ReportarPage', () => {
     expect(el().textContent).toContain('Já existe um reporte parecido aqui');
     expect(el().textContent).toContain('Projetor sem HDMI');
     expect(el().textContent).toContain('Também me afeta');
+  });
+
+  it('sugere as salas do bloco e piso escolhidos; escolher uma preenche o local', () => {
+    criar();
+    const campus = TestBed.inject(CampusService);
+    (campus.salas as unknown as WritableSignal<unknown>).set([
+      { id: '1', nome: 'A.2.5', bloco: 'A', piso: 2 },
+      { id: '2', nome: 'Auditório', bloco: 'A', piso: 2 },
+      { id: '3', nome: 'Auditório B', bloco: 'B', piso: 1 },
+    ]);
+    const sugestoes = () => [...el().querySelectorAll<HTMLElement>('.sugestoes ion-item')];
+    fixture.detectChanges();
+    expect(sugestoes()).toHaveLength(0);
+
+    el().querySelector('.sala')?.dispatchEvent(new FocusEvent('focusin'));
+    pagina.form.patchValue({ sala: 'audito' });
+    fixture.detectChanges();
+    expect(sugestoes()).toHaveLength(2);
+
+    pagina.form.patchValue({ bloco: 'A' });
+    fixture.detectChanges();
+    expect(sugestoes()).toHaveLength(1);
+    sugestoes()[0].click();
+    fixture.detectChanges();
+    expect(pagina.form.value).toMatchObject({ bloco: 'A', piso: 2, sala: 'Auditório' });
+    expect(sugestoes()).toHaveLength(0);
+  });
+
+  it('se um técnico remover o bloco escolhido, tem de se escolher outra vez', () => {
+    criar();
+    preencher();
+    const campus = TestBed.inject(CampusService);
+    (campus.blocos as unknown as WritableSignal<string[]>).set(['B']);
+    fixture.detectChanges();
+    expect(pagina.form.value).toMatchObject({ bloco: null, piso: 2 });
   });
 });

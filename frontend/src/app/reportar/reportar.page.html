@@ -41,7 +41,7 @@
         {{ 'reportar.categoria' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
       </p>
       <div class="categorias" role="group" aria-labelledby="rotulo-categoria" aria-required="true">
-        @for (c of categorias; track c) {
+        @for (c of campus.categorias(); track c) {
         <ion-chip
           role="button"
           tabindex="0"
@@ -50,8 +50,8 @@
           (keydown.enter)="escolherCategoria(c)"
           (keydown.space)="$event.preventDefault(); escolherCategoria(c)"
         >
-          <ng-icon [name]="iconeCategoria[c]" size="16" aria-hidden="true" />
-          {{ 'categorias.' + c | translate }}
+          <ng-icon [name]="campus.icone(c)" size="16" aria-hidden="true" />
+          {{ idioma.categoria(c) }}
         </ion-chip>
         }
       </div>
@@ -133,7 +133,7 @@
           <div slot="label">
             {{ 'reportar.bloco' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
           </div>
-          @for (b of blocos; track b) {
+          @for (b of campus.blocos(); track b) {
           <ion-select-option [value]="b">{{ 'local.bloco' | translate: { bloco: b } }}</ion-select-option>
           }
         </ion-select>
@@ -150,7 +150,7 @@
           <div slot="label">
             {{ 'reportar.piso' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
           </div>
-          @for (p of pisos; track p) {
+          @for (p of campus.pisos(); track p) {
           <ion-select-option [value]="p">{{ textoPiso(p) }}</ion-select-option>
           }
         </ion-select>
@@ -159,15 +159,40 @@
       form.controls.piso.invalid)) {
       <p class="erro-campo">{{ 'reportar.blocoPisoErro' | translate }}</p>
       }
-      <ion-input
-        formControlName="sala"
-        [label]="'reportar.sala' | translate"
-        labelPlacement="stacked"
-        fill="outline"
-        [placeholder]="'reportar.salaDica' | translate"
-        [maxlength]="limites.sala.max"
-        [errorText]="'reportar.salaErro' | translate"
-      />
+      <!-- Texto livre, com sugestões das salas que os técnicos registaram -->
+      <div class="sala" (focusin)="aSugerir.set(true)" (focusout)="sairDaSala($event)">
+        <ion-input
+          formControlName="sala"
+          [label]="'reportar.sala' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          autocomplete="off"
+          [placeholder]="'reportar.salaDica' | translate"
+          [maxlength]="limites.sala.max"
+          [errorText]="'reportar.salaErro' | translate"
+          (ionInput)="aSugerir.set(true)"
+          (keydown.escape)="aSugerir.set(false)"
+        />
+        @if (aSugerir() && sugestoes().length) {
+        <!-- O mousedown não tira o foco ao campo, senão a lista fechava antes do clique. -->
+        <ion-list
+          class="sugestoes"
+          lines="none"
+          [attr.aria-label]="'reportar.salaSugestoes' | translate"
+          (mousedown)="$event.preventDefault()"
+          (keydown.escape)="aSugerir.set(false)"
+        >
+          @for (s of sugestoes(); track s.id) {
+          <ion-item button [detail]="false" (click)="escolherSala(s)">
+            <ion-label>
+              {{ s.nome }}
+              <p>{{ textoLocal({ bloco: s.bloco, piso: s.piso }, idioma.t) }}</p>
+            </ion-label>
+          </ion-item>
+          }
+        </ion-list>
+        }
+      </div>
 
       <!-- Avarias parecidas no mesmo sítio: votar em vez de duplicar -->
       @if (semelhantes().length > 0) {

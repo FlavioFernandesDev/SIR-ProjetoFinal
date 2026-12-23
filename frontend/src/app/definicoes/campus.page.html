@@ -1,0 +1,95 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/definicoes" text="" [attr.aria-label]="'comum.voltar' | translate" />
+    </ion-buttons>
+    <ion-title>{{ 'campus.tipos.' + tipo | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        [disabled]="aGuardar() || !servico.campus()"
+        [attr.aria-label]="'campus.novo.' + tipo | translate"
+        (click)="adicionar()"
+      >
+        <ng-icon slot="icon-only" name="lucidePlus" size="22" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="fmc-page">
+    @if (servico.campus()) {
+    <p class="fmc-muted intro">{{ 'campus.intro.' + tipo | translate }}</p>
+
+    @if (tipo === 'salas') {
+    <div class="onde">
+      <ion-select
+        [label]="'reportar.bloco' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="bloco()"
+        (ionChange)="bloco.set($event.detail.value)"
+      >
+        @for (b of servico.blocos(); track b) {
+        <ion-select-option [value]="b">{{ 'local.bloco' | translate: { bloco: b } }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-select
+        [label]="'reportar.piso' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        interface="popover"
+        [value]="piso()"
+        (ionChange)="piso.set($event.detail.value)"
+      >
+        @for (p of servico.pisos(); track p) {
+        <ion-select-option [value]="p">{{ textoPiso(p, idioma.t) }}</ion-select-option>
+        }
+      </ion-select>
+    </div>
+    } @if (opcoes().length) {
+    <ion-list inset lines="full" [attr.aria-label]="'campus.tipos.' + tipo | translate">
+      @for (o of opcoes(); track o.id; let ultima = $last) {
+      <ion-item [lines]="ultima ? 'none' : 'full'">
+        <ion-label class="ion-text-wrap">{{ o.texto }}</ion-label>
+        <ion-buttons slot="end">
+          <ion-button
+            class="mudar"
+            [disabled]="aGuardar()"
+            [attr.aria-label]="'campus.mudarOpcao' | translate: { nome: o.texto }"
+            (click)="mudar(o)"
+          >
+            <ng-icon slot="icon-only" name="lucidePencil" size="18" aria-hidden="true" />
+          </ion-button>
+          <ion-button
+            class="remover"
+            color="danger"
+            [disabled]="aGuardar() || (tipo !== 'salas' && opcoes().length === 1)"
+            [attr.aria-label]="'campus.removerOpcao' | translate: { nome: o.texto }"
+            (click)="remover(o)"
+          >
+            <ng-icon slot="icon-only" name="lucideTrash2" size="18" aria-hidden="true" />
+          </ion-button>
+        </ion-buttons>
+      </ion-item>
+      }
+    </ion-list>
+    } @else {
+    <div class="fmc-empty">
+      <ng-icon name="lucideDoorOpen" size="32" aria-hidden="true" />
+      <h3>{{ 'campus.semSalas' | translate }}</h3>
+      <p>{{ 'campus.semSalasTexto' | translate }}</p>
+    </div>
+    } } @else if (servico.falhou()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      <h3>{{ 'campus.erro' | translate }}</h3>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="servico.atualizar()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+    </div>
+    } @else {
+    <div class="fmc-empty" role="status" [attr.aria-label]="'avarias.aCarregar' | translate"><ion-spinner /></div>
+    }
+  </div>
+</ion-content>

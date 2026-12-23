@@ -8,17 +8,14 @@ import {
   lucideWrench,
 } from '@ng-icons/lucide';
 
-import type { Categoria } from '../core/modelos';
-
-/** Ícone Lucide de cada categoria (nome usado no <ng-icon name="...">). */
-export const ICONE_CATEGORIA: Record<Categoria, string> = {
-  'Wi-Fi': 'lucideWifi',
-  Projetor: 'lucideProjector',
-  Tomada: 'lucidePlug',
-  'Casa de banho': 'lucideToilet',
-  'Ar condicionado': 'lucideAirVent',
-  Porta: 'lucideDoorOpen',
-  Outro: 'lucideWrench',
+/** Nome Lucide (usado no <ng-icon name="...">) de cada `icone` que a API dá às categorias. */
+export const ICONES_POR_CHAVE: Partial<Record<string, string>> = {
+  wifi: 'lucideWifi',
+  projetor: 'lucideProjector',
+  tomada: 'lucidePlug',
+  wc: 'lucideToilet',
+  ar: 'lucideAirVent',
+  porta: 'lucideDoorOpen',
 };
 
 /** Para registar com provideIcons(...) nos componentes que mostram categorias. */
