@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ActionSheetController, AlertController, ToastController } from '@ionic/angular';
 
+import { semNotificacoes } from '../../testing/notificacoes-falsas';
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
 import type { Reporte } from '../core/modelos';
@@ -48,7 +49,9 @@ describe('AvariasPage', () => {
   }
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), semNotificacoes],
+    });
     http = TestBed.inject(HttpTestingController);
     url = TestBed.inject(ReportesService).url;
     fixture = TestBed.createComponent(AvariasPage);
@@ -85,6 +88,7 @@ describe('AvariasPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        semNotificacoes,
         {
           provide: ActionSheetController,
           useValue: {

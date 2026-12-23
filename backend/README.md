@@ -109,6 +109,18 @@ Um reporte `Em Revisão` ou `Rejeitado` só o veem o autor (em `/meus` e no deta
 
 Qualquer outra mudança (saltar passos, voltar a `Pendente`, repetir o estado) responde 400. Cada mudança fica no `historico` com o estado, o técnico, a data e a nota. A resposta é o detalhe do reporte já atualizado.
 
+### Notificações
+
+Quando um técnico muda o estado de um reporte, o autor e os membros que o têm nos guardados recebem uma notificação (uma só, mesmo que o autor também o tenha guardado). Fica na base de dados, para quem não tem a app aberta a ver depois.
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/notificacoes` | Autenticado | As 50 mais recentes do utilizador |
+| PATCH | `/api/notificacoes/:id/lida` | Autenticado | Marca uma como lida |
+| PATCH | `/api/notificacoes/lidas` | Autenticado | Marca todas como lidas |
+
+As novas chegam também em tempo real pelo **Socket.IO** (`src/config/tempoReal.js`), no caminho `/api/socket.io`, com o token da sessão em `auth.token`. O evento é `notificacao` e traz `{ id, reporte, titulo, estado, lida, data }`.
+
 ### Verificação com IA (flags)
 
 Ao criar, o reporte (com a foto, se houver) é enviado a um modelo do OpenRouter (`src/config/verificacao.js`):

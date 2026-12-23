@@ -89,6 +89,7 @@ module.exports = {
     { name: "Autenticação", description: "Registo, login e perfil" },
     { name: "Utilizadores", description: "Gestão de utilizadores (só técnicos)" },
     { name: "Reportes", description: "Avarias reportadas pela comunidade" },
+    { name: "Notificações", description: "Mudanças de estado das avarias do utilizador e das que guardou" },
   ],
   components: {
     securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } },
@@ -188,6 +189,17 @@ module.exports = {
           },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+      Notificacao: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          reporte: { type: "string", description: "Id do reporte" },
+          titulo: { type: "string", example: "Projetor sem HDMI" },
+          estado: { type: "string", enum: Reporte.ESTADOS, description: "O estado para que passou" },
+          lida: { type: "boolean" },
+          data: { type: "string", format: "date-time" },
         },
       },
       NovoReporte: {
@@ -649,6 +661,59 @@ module.exports = {
           403: semPermissao,
           404: naoEncontrado,
           409: erro("O estado mudou entretanto"),
+        },
+      },
+    },
+    "/api/notificacoes": {
+      get: {
+        tags: ["Notificações"],
+        summary: "As 50 notificações mais recentes do utilizador",
+        description: "As novas chegam também em tempo real, pelo Socket.IO (evento `notificacao`).",
+        security: seguranca,
+        responses: {
+          200: {
+            description: "Notificações, da mais recente para a mais antiga",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    notificacoes: { type: "array", items: { $ref: "#/components/schemas/Notificacao" } },
+                  },
+                },
+              },
+            },
+          },
+          401: semSessao,
+        },
+      },
+    },
+    "/api/notificacoes/lidas": {
+      patch: {
+        tags: ["Notificações"],
+        summary: "Marca todas as notificações do utilizador como lidas",
+        security: seguranca,
+        responses: { 204: { description: "Marcadas como lidas" }, 401: semSessao },
+      },
+    },
+    "/api/notificacoes/{id}/lida": {
+      patch: {
+        tags: ["Notificações"],
+        summary: "Marca uma notificação como lida",
+        security: seguranca,
+        parameters: [parametroId("Id da notificação")],
+        responses: {
+          200: {
+            description: "Notificação marcada como lida",
+            content: {
+              "application/json": {
+                schema: { type: "object", properties: { notificacao: { $ref: "#/components/schemas/Notificacao" } } },
+              },
+            },
+          },
+          400: erro("Identificador inválido"),
+          401: semSessao,
+          404: erro("Notificação não encontrada"),
         },
       },
     },

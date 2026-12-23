@@ -21,7 +21,14 @@ describe('NotificacoesComponent', () => {
     const fixture = criar();
     const notificacoes = TestBed.inject(NotificacoesService);
     for (let i = 0; i < 12; i++) {
-      notificacoes.adicionar({ id: String(i), titulo: 't', texto: 'x', data: new Date().toISOString() });
+      notificacoes.adicionar({
+        id: String(i),
+        reporte: 'r',
+        titulo: 't',
+        estado: 'Em Curso',
+        lida: false,
+        data: new Date().toISOString(),
+      });
     }
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;

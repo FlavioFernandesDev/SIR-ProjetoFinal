@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 
+import { semNotificacoes } from '../../testing/notificacoes-falsas';
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { CHAVE_SESSAO } from '../core/auth.service';
 import type { Estado, Reporte } from '../core/modelos';
@@ -26,6 +27,7 @@ describe('aprovar e mudar o estado', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        semNotificacoes,
         {
           provide: ToastController,
           useValue: { create: (o: { message: string }) => ({ present: () => toast(o.message) }) },

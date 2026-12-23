@@ -210,8 +210,9 @@ export const fr: Textos = {
     porLer: 'Notifications, {{n}} non lues',
     marcarLidas: 'Marquer comme lues',
     nova: 'Nouveau',
+    mudouEstado: 'Nouvel état : {{estado}}',
     vazio: 'Aucune notification',
-    vazioTexto: 'Quand une panne que tu as signalée ou votée changera d’état, nous te préviendrons ici.',
+    vazioTexto: 'Quand une panne que tu as signalée ou enregistrée changera d’état, nous te préviendrons ici.',
   },
   definicoes: {
     titulo: 'Paramètres',

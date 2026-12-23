@@ -3,6 +3,7 @@ const User = require("../models/User");
 const ErroApi = require("../utils/ErroApi");
 const cloudinary = require("../config/cloudinary");
 const verificacao = require("../config/verificacao");
+const { notificarMudancaDeEstado } = require("../utils/notificar");
 
 const LIMITE_POR_OMISSAO = 20;
 const LIMITE_MAXIMO = 100;
@@ -356,6 +357,7 @@ async function mudarEstado(req, res) {
   if (!atualizado) {
     throw new ErroApi(409, "O estado do reporte mudou entretanto. Atualize e tente novamente");
   }
+  await notificarMudancaDeEstado(atualizado);
 
   res.json({ reporte: await respostaDetalhe(atualizado, req.utilizador) });
 }

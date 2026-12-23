@@ -32,7 +32,7 @@
           <ion-item button [detail]="false" [class.por-ler]="!n.lida" (click)="notificacoes.marcarLida(n.id)">
             <ion-label class="ion-text-wrap">
               <h3>{{ n.titulo }}</h3>
-              <p>{{ n.texto }}</p>
+              <p>{{ 'notificacoes.mudouEstado' | translate: { estado: ('estados.' + n.estado | translate) } }}</p>
               <ion-note>
                 <time [attr.datetime]="n.data">{{ haQuantoTempo(n.data, idioma.locale()) }}</time>
               </ion-note>

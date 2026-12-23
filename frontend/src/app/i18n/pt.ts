@@ -207,8 +207,9 @@ export const pt = {
     porLer: 'Notificações, {{n}} por ler',
     marcarLidas: 'Marcar como lidas',
     nova: 'Nova',
+    mudouEstado: 'Passou a {{estado}}',
     vazio: 'Sem notificações',
-    vazioTexto: 'Quando uma avaria que reportaste ou em que votaste mudar de estado, avisamos-te aqui.',
+    vazioTexto: 'Quando uma avaria que reportaste ou guardaste mudar de estado, avisamos-te aqui.',
   },
   definicoes: {
     titulo: 'Definições',

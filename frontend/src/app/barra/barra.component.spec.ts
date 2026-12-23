@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular';
 
+import { semNotificacoes } from '../../testing/notificacoes-falsas';
 import { CHAVE_SESSAO } from '../core/auth.service';
 import { PesquisaService } from '../core/pesquisa.service';
 
@@ -14,7 +15,7 @@ describe('BarraComponent', () => {
       const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil };
       localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
     }
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), semNotificacoes] });
     const fixture = TestBed.createComponent(BarraComponent);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;

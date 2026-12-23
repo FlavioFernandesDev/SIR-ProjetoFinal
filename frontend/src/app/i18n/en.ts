@@ -204,8 +204,9 @@ export const en: Textos = {
     porLer: 'Notifications, {{n}} unread',
     marcarLidas: 'Mark as read',
     nova: 'New',
+    mudouEstado: 'Status changed to {{estado}}',
     vazio: 'No notifications',
-    vazioTexto: 'When an issue you reported or voted for changes status, we will let you know here.',
+    vazioTexto: 'When an issue you reported or saved changes status, we will let you know here.',
   },
   definicoes: {
     titulo: 'Settings',
