@@ -49,8 +49,8 @@ beforeEach(async () => {
   tokens.tecnico = `Bearer ${gerarToken(tecnico)}`;
 });
 
-// Cria o reporte pela API, como na aplicação: começa com o voto do autor.
-async function criarReporte(extra = {}) {
+// Cria o reporte pela API, como na aplicação: começa com o voto do autor e por aprovar.
+async function criarPorAprovar(extra = {}) {
   const res = await request(app)
     .post("/api/reportes")
     .set("Authorization", tokens.autor)
@@ -63,6 +63,13 @@ async function criarReporte(extra = {}) {
     });
   assert.equal(res.status, 201);
   return res.body.reporte;
+}
+
+// Já aprovado por um técnico: é público e está Pendente.
+async function criarReporte(extra) {
+  const reporte = await criarPorAprovar(extra);
+  await porEstado(reporte.id, "Pendente");
+  return reporte;
 }
 
 const votar = (id, token) => request(app).post(`/api/reportes/${id}/votos`).set("Authorization", token);
@@ -135,13 +142,13 @@ describe("POST /api/reportes/:id/votos", () => {
   it("não aceita votos num reporte resolvido, e volta a aceitar se for reaberto", async () => {
     const reporte = await criarReporte();
     await votar(reporte.id, tokens.membro);
-    await porEstado(reporte.id, "Em Análise", "Resolvido");
+    await porEstado(reporte.id, "Em Curso", "Resolvido");
 
     const fechado = await votar(reporte.id, tokens.membro);
     assert.equal(fechado.status, 409);
     assert.equal((await Reporte.findById(reporte.id)).totalVotos, 2);
 
-    await porEstado(reporte.id, "Em Análise");
+    await porEstado(reporte.id, "Em Curso");
     const reaberto = await votar(reporte.id, tokens.membro);
     assert.equal(reaberto.status, 200);
     assert.deepEqual(reaberto.body, { totalVotos: 1, jaVotei: false });
@@ -207,22 +214,22 @@ describe("PATCH /api/reportes/:id/estado", () => {
   it("exige sessão e perfil de técnico: um membro não muda o estado", async () => {
     const reporte = await criarReporte();
 
-    const semSessao = await request(app).patch(`/api/reportes/${reporte.id}/estado`).send({ estado: "Em Análise" });
+    const semSessao = await request(app).patch(`/api/reportes/${reporte.id}/estado`).send({ estado: "Em Curso" });
     assert.equal(semSessao.status, 401);
 
     for (const token of [tokens.membro, tokens.autor]) {
-      const res = await mudarEstado(reporte.id, token, { estado: "Em Análise" });
+      const res = await mudarEstado(reporte.id, token, { estado: "Em Curso" });
       assert.equal(res.status, 403);
     }
     assert.equal((await Reporte.findById(reporte.id)).estado, "Pendente");
   });
 
-  it("avança Pendente → Em Análise → Resolvido e regista cada passo no histórico", async () => {
+  it("avança Pendente → Em Curso → Resolvido e regista cada passo no histórico", async () => {
     const reporte = await criarReporte();
 
-    const analise = await mudarEstado(reporte.id, tokens.tecnico, { estado: "Em Análise", nota: "  A verificar  " });
+    const analise = await mudarEstado(reporte.id, tokens.tecnico, { estado: "Em Curso", nota: "  A verificar  " });
     assert.equal(analise.status, 200);
-    assert.equal(analise.body.reporte.estado, "Em Análise");
+    assert.equal(analise.body.reporte.estado, "Em Curso");
 
     const resolvido = await mudarEstado(reporte.id, tokens.tecnico, { estado: "Resolvido" });
     assert.equal(resolvido.status, 200);
@@ -230,30 +237,30 @@ describe("PATCH /api/reportes/:id/estado", () => {
     const { historico } = resolvido.body.reporte;
     assert.deepEqual(
       historico.map((h) => h.estado),
-      ["Pendente", "Em Análise", "Resolvido"]
+      ["Em Revisão", "Pendente", "Em Curso", "Resolvido"]
     );
     // O autor continua anónimo; os técnicos aparecem pelo nome.
     assert.equal(historico[0].por, undefined);
-    assert.equal(historico[1].por, "João Técnico");
-    assert.equal(historico[1].nota, "A verificar");
-    assert.equal(historico[2].nota, undefined);
+    assert.equal(historico[2].por, "João Técnico");
+    assert.equal(historico[2].nota, "A verificar");
+    assert.equal(historico[3].nota, undefined);
     assert.ok(historico.every((h) => h.data));
     assert.equal(resolvido.body.reporte.autor, undefined);
   });
 
   it("reabre um reporte resolvido, mas só com o motivo na nota", async () => {
     const reporte = await criarReporte();
-    await porEstado(reporte.id, "Em Análise", "Resolvido");
+    await porEstado(reporte.id, "Em Curso", "Resolvido");
 
-    for (const corpo of [{ estado: "Em Análise" }, { estado: "Em Análise", nota: "   " }]) {
+    for (const corpo of [{ estado: "Em Curso" }, { estado: "Em Curso", nota: "   " }]) {
       const semMotivo = await mudarEstado(reporte.id, tokens.tecnico, corpo);
       assert.equal(semMotivo.status, 400);
       assert.match(semMotivo.body.erro, /motivo/);
     }
 
-    const reaberto = await mudarEstado(reporte.id, tokens.tecnico, { estado: "Em Análise", nota: "A avaria voltou" });
+    const reaberto = await mudarEstado(reporte.id, tokens.tecnico, { estado: "Em Curso", nota: "A avaria voltou" });
     assert.equal(reaberto.status, 200);
-    assert.equal(reaberto.body.reporte.estado, "Em Análise");
+    assert.equal(reaberto.body.reporte.estado, "Em Curso");
     assert.equal(reaberto.body.reporte.historico.at(-1).nota, "A avaria voltou");
   });
 
@@ -270,7 +277,7 @@ describe("PATCH /api/reportes/:id/estado", () => {
       assert.match(res.body.erro, esperado);
     }
 
-    await porEstado(reporte.id, "Em Análise");
+    await porEstado(reporte.id, "Em Curso");
     const voltar = await mudarEstado(reporte.id, tokens.tecnico, { estado: "Pendente" });
     assert.equal(voltar.status, 400);
 
@@ -280,7 +287,7 @@ describe("PATCH /api/reportes/:id/estado", () => {
 
     const guardado = await Reporte.findById(reporte.id);
     assert.equal(guardado.estado, "Resolvido");
-    assert.equal(guardado.historico.length, 3);
+    assert.equal(guardado.historico.length, 4);
   });
 
   it("valida o estado e a nota", async () => {
@@ -288,9 +295,9 @@ describe("PATCH /api/reportes/:id/estado", () => {
     const casos = [
       [{}, /estado/],
       [{ estado: "Fechado" }, /estado/],
-      [{ estado: ["Em Análise"] }, /estado/],
-      [{ estado: "Em Análise", nota: 5 }, /nota/],
-      [{ estado: "Em Análise", nota: "x".repeat(301) }, /300/],
+      [{ estado: ["Em Curso"] }, /estado/],
+      [{ estado: "Em Curso", nota: 5 }, /nota/],
+      [{ estado: "Em Curso", nota: "x".repeat(301) }, /300/],
     ];
     for (const [corpo, esperado] of casos) {
       const res = await mudarEstado(reporte.id, tokens.tecnico, corpo);
@@ -302,8 +309,8 @@ describe("PATCH /api/reportes/:id/estado", () => {
   it("dois técnicos ao mesmo tempo: só uma mudança fica registada", async () => {
     const reporte = await criarReporte();
     const respostas = await Promise.all([
-      mudarEstado(reporte.id, tokens.tecnico, { estado: "Em Análise" }),
-      mudarEstado(reporte.id, tokens.tecnico, { estado: "Em Análise" }),
+      mudarEstado(reporte.id, tokens.tecnico, { estado: "Em Curso" }),
+      mudarEstado(reporte.id, tokens.tecnico, { estado: "Em Curso" }),
     ]);
 
     // Um passa; o outro é recusado (409 se chegou a meio, 400 se já viu o estado novo).
@@ -311,12 +318,62 @@ describe("PATCH /api/reportes/:id/estado", () => {
     assert.equal(estados[0], 200);
     assert.ok([400, 409].includes(estados[1]), String(estados[1]));
     const guardado = await Reporte.findById(reporte.id);
-    assert.equal(guardado.historico.length, 2);
+    assert.equal(guardado.historico.length, 3);
   });
 
   it("devolve 404 para um reporte que não existe", async () => {
-    const res = await mudarEstado(new mongoose.Types.ObjectId(), tokens.tecnico, { estado: "Em Análise" });
+    const res = await mudarEstado(new mongoose.Types.ObjectId(), tokens.tecnico, { estado: "Em Curso" });
     assert.equal(res.status, 404);
+  });
+});
+
+describe("aprovação pelos técnicos", () => {
+  const ver = (caminho, token) => {
+    const pedido = request(app).get(`/api/reportes${caminho}`);
+    return token ? pedido.set("Authorization", token) : pedido;
+  };
+  const POR_APROVAR = `?estado=${encodeURIComponent("Em Revisão")}`;
+
+  it("por aprovar só o veem o autor e os técnicos; depois de aprovado é público", async () => {
+    const reporte = await criarPorAprovar();
+    assert.equal(reporte.estado, "Em Revisão");
+    const semelhantes = "/semelhantes?bloco=A&piso=2&categoria=Projetor";
+
+    for (const token of [undefined, tokens.membro]) {
+      assert.equal((await ver(`/${reporte.id}`, token)).status, 404);
+      assert.equal((await ver(POR_APROVAR, token)).status, 403);
+    }
+    for (const token of [undefined, tokens.membro, tokens.autor, tokens.tecnico]) {
+      assert.equal((await ver("", token)).body.total, 0);
+      assert.equal((await ver(semelhantes, token)).body.total, 0);
+    }
+    assert.equal((await ver("/meus", tokens.autor)).body.reportes[0].estado, "Em Revisão");
+    assert.equal((await ver(`/${reporte.id}`, tokens.autor)).status, 200);
+    assert.equal((await ver(`/${reporte.id}`, tokens.tecnico)).status, 200);
+    assert.equal((await ver(POR_APROVAR, tokens.tecnico)).body.total, 1);
+
+    await porEstado(reporte.id, "Pendente");
+    assert.equal((await ver("")).body.reportes[0].estado, "Pendente");
+    assert.equal((await ver(`/${reporte.id}`)).status, 200);
+    assert.equal((await ver(POR_APROVAR, tokens.tecnico)).body.total, 0);
+  });
+
+  it("por aprovar não aceita votos nem guardados de outros, e não salta a aprovação", async () => {
+    const reporte = await criarPorAprovar();
+    assert.equal((await votar(reporte.id, tokens.membro)).status, 404);
+    assert.equal((await votar(reporte.id, tokens.tecnico)).status, 404);
+    const guardar = await request(app).put(`/api/reportes/${reporte.id}/guardar`).set("Authorization", tokens.membro);
+    assert.equal(guardar.status, 404);
+    for (const estado of ["Em Curso", "Resolvido"]) {
+      assert.equal((await mudarEstado(reporte.id, tokens.tecnico, { estado })).status, 400);
+    }
+    assert.equal((await mudarEstado(reporte.id, tokens.autor, { estado: "Pendente" })).status, 403);
+  });
+
+  it("um técnico não cria reportes", async () => {
+    const res = await request(app).post("/api/reportes").set("Authorization", tokens.tecnico).send({});
+    assert.equal(res.status, 403);
+    assert.equal(await Reporte.countDocuments(), 0);
   });
 });
 
@@ -332,7 +389,7 @@ describe("GET /api/reportes/semelhantes", () => {
     await criarReporte({ titulo: "Outra categoria", categoria: "Wi-Fi" });
     await criarReporte({ titulo: "Outro piso", local: { bloco: "A", piso: 1, sala: "A.2.5" } });
     const resolvido = await criarReporte({ titulo: "Já resolvido" });
-    await porEstado(resolvido.id, "Em Análise", "Resolvido");
+    await porEstado(resolvido.id, "Em Curso", "Resolvido");
 
     const comSala = await procurar({ bloco: "A", piso: "2", categoria: "Projetor", sala: "a.2.5" });
     assert.equal(comSala.status, 200);

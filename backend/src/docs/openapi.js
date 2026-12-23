@@ -415,7 +415,7 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Cria um reporte (qualquer utilizador autenticado)",
         description:
-          "O autor é o utilizador autenticado e o estado inicial é `Pendente`. " +
+          "O autor é o utilizador autenticado e o estado inicial é `Em Revisão` (só fica público depois de um técnico o aprovar). Os técnicos não criam reportes (403). " +
           "Os campos `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados: " +
           "para anexar uma foto usar `multipart/form-data` com o ficheiro no campo `foto` (JPG, PNG ou WebP, até 5 MB).",
         security: seguranca,
@@ -595,7 +595,7 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Muda o estado de um reporte (só técnicos)",
         description:
-          "Mudanças permitidas: Pendente → Em Análise, Em Análise → Resolvido e Resolvido → Em Análise (reabrir). " +
+          "Mudanças permitidas: Em Revisão → Pendente (aprovar), Pendente → Em Curso, Em Curso → Resolvido e Resolvido → Em Curso (reabrir). " +
           "Para reabrir, a `nota` com o motivo é obrigatória. Cada mudança fica registada no histórico.",
         security: seguranca,
         parameters: [parametroId("Id do reporte")],

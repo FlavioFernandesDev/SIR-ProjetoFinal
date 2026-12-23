@@ -6,7 +6,7 @@ describe('NotificacoesService', () => {
   const nova = (id: string) => ({
     id,
     titulo: 'Estado alterado',
-    texto: 'Passou a Em Análise',
+    texto: 'Passou a Em Curso',
     data: new Date().toISOString(),
   });
 

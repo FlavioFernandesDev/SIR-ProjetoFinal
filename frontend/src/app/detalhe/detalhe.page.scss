@@ -95,7 +95,8 @@ ion-label p {
   padding-bottom: calc(var(--fmc-space-4) + env(safe-area-inset-bottom));
   pointer-events: none; /* à volta do botão continua a tocar-se na página */
 
-  ion-button {
+  ion-button,
+  app-mudar-estado {
     flex: 1;
     margin: 0;
     border-radius: var(--fmc-radius);
@@ -163,7 +164,8 @@ ion-label p {
     gap: var(--fmc-space-2);
     margin-top: var(--fmc-space-4);
 
-    ion-button {
+    ion-button,
+    app-mudar-estado {
       flex: 1;
       margin: 0;
     }

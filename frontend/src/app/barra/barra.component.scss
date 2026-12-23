@@ -39,6 +39,11 @@ nav {
   text-decoration: none;
   white-space: nowrap;
 
+  ion-badge {
+    margin-inline-start: 6px;
+    border-radius: var(--fmc-radius-full);
+  }
+
   &:hover,
   &[aria-current] {
     color: var(--fmc-text);

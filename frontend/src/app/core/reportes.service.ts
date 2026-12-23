@@ -1,11 +1,11 @@
 import { HttpClient, httpResource, type HttpResourceRef } from '@angular/common/http';
-import { Injectable, inject, linkedSignal, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { firstValueFrom, map, type Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
 import { AuthService } from './auth.service';
-import type { Categoria, ListaReportes, Local, NovoReporte, Reporte, ReporteDetalhe } from './modelos';
+import type { Categoria, Estado, ListaReportes, Local, NovoReporte, Reporte, ReporteDetalhe } from './modelos';
 
 /** A API devolve no máximo 100 por página. */
 export const LIMITE_LISTA = 100;
@@ -29,15 +29,42 @@ export class ReportesService {
    * Lista de reportes que se volta a pedir sozinha quando a categoria muda
    * (ou depois de criar/votar, ou de entrar/sair: o "já votei" depende da sessão). Tem de ser criada num campo de um componente.
    */
-  lista(categoria: () => Categoria | null): HttpResourceRef<ListaReportes | undefined> {
+  lista(
+    categoria: () => Categoria | null,
+    estado: () => Estado | null = () => null,
+  ): HttpResourceRef<ListaReportes | undefined> {
     return httpResource<ListaReportes>(() => {
       this.versao();
       this.auth.utilizador();
       const params: Record<string, string | number> = { limite: LIMITE_LISTA };
       const escolhida = categoria();
       if (escolhida) params['categoria'] = escolhida;
+      const doEstado = estado();
+      if (doEstado) params['estado'] = doEstado;
       return { url: this.url, params };
     });
+  }
+
+  /** Reportes à espera de aprovação; só se pede para os técnicos. É um só para a página e para os contadores. */
+  readonly porAprovar = httpResource<ListaReportes>(() => {
+    this.auth.utilizador();
+    const params = { limite: LIMITE_LISTA, estado: 'Em Revisão' satisfies Estado };
+    return this.auth.tecnico() ? { url: this.url, params } : undefined;
+  });
+  readonly totalPorAprovar = computed(() => (this.porAprovar.hasValue() ? this.porAprovar.value().total : 0));
+
+  /** Só técnicos: aprova, começa ou resolve (a API só aceita o passo seguinte). */
+  async mudarEstado(id: string, estado: Estado, nota?: string): Promise<ReporteDetalhe> {
+    try {
+      const resposta = await firstValueFrom(
+        this.http.patch<{ reporte: ReporteDetalhe }>(`${this.url}/${id}/estado`, { estado, nota }),
+      );
+      return resposta.reporte;
+    } finally {
+      // Também se falhar: o mais provável é outro técnico já o ter mudado.
+      this.versao.update((v) => v + 1);
+      this.porAprovar.reload();
+    }
   }
 
   /** Reportes criados por quem tem sessão iniciada (sem sessão não faz o pedido). */

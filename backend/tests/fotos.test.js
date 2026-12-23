@@ -88,6 +88,9 @@ describe("POST /api/reportes com foto", () => {
     mock.method(cloudinary, "enviarFoto", async () => FOTO_FALSA);
     const criado = await enviar({ foto: PNG });
 
+    // Só é público depois de aprovado.
+    await Reporte.updateOne({ _id: criado.body.reporte.id }, { estado: "Pendente" });
+
     const detalhe = await request(app).get(`/api/reportes/${criado.body.reporte.id}`);
     assert.equal(detalhe.body.reporte.foto, FOTO_FALSA.url);
     const lista = await request(app).get("/api/reportes");

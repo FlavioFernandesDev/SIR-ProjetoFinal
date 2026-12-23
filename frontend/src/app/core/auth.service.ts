@@ -51,6 +51,8 @@ export class AuthService {
   readonly utilizador = computed(() => this.sessao()?.utilizador ?? null);
   readonly autenticado = computed(() => this.sessao() !== null);
 
+  readonly tecnico = computed(() => this.utilizador()?.perfil === 'tecnico');
+
   /** Token atual (para o interceptor). */
   token(): string | null {
     return this.sessao()?.token ?? null;

@@ -57,12 +57,12 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 | GET | `/api/reportes/guardados` | Autenticado | Os reportes que o utilizador guardou (aceita os mesmos filtros) |
 | GET | `/api/reportes/semelhantes` | Público | Reportes abertos no mesmo local e categoria (para sugerir votar em vez de duplicar) |
 | GET | `/api/reportes/:id` | Público | Detalhe, com o histórico de estados |
-| POST | `/api/reportes` | Autenticado | Cria um reporte. O autor é o utilizador autenticado, o estado inicial é `Pendente` e começa com 1 voto (o do autor) |
+| POST | `/api/reportes` | Membro | Cria um reporte. O autor é o utilizador autenticado, o estado inicial é `Em Revisão` e começa com 1 voto (o do autor) |
 | POST | `/api/reportes/:id/votos` | Autenticado | "Também me afeta": vota ou, se já votou, retira o voto |
 | PUT / DELETE | `/api/reportes/:id/guardar` | Autenticado | Guarda ou retira o reporte dos guardados do utilizador. Responde `{ guardado }` |
 | PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota opcional. Fica registado no histórico |
 
-Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Pendente|Em Análise|Resolvido`,
+Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Em Revisão|Pendente|Em Curso|Resolvido`,
 `?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. Paginação: `?pagina=1&limite=20` (máx. 100).
 A resposta é `{ total, pagina, limite, reportes }`.
 
@@ -94,13 +94,16 @@ Cada utilizador tem a sua lista de guardados e só ele a vê; o que é público 
 
 ### Estados (só técnicos)
 
-`PATCH /api/reportes/:id/estado` com o corpo `{ "estado": "Em Análise", "nota": "A verificar" }`. A nota é opcional (até 300 caracteres).
+`PATCH /api/reportes/:id/estado` com o corpo `{ "estado": "Em Curso", "nota": "A verificar" }`. A nota é opcional (até 300 caracteres).
 
 | De | Para | Notas |
 |---|---|---|
-| Pendente | Em Análise | |
-| Em Análise | Resolvido | |
-| Resolvido | Em Análise | Reabrir: a nota com o motivo é obrigatória |
+| Em Revisão | Pendente | Aprovar: o reporte passa a público |
+| Pendente | Em Curso | |
+| Em Curso | Resolvido | |
+| Resolvido | Em Curso | Reabrir: a nota com o motivo é obrigatória |
+
+Um reporte `Em Revisão` só o veem o autor (em `/meus` e no detalhe) e os técnicos (com `?estado=Em Revisão`); para os outros não existe (404) e não aparece na lista nem nos semelhantes. Os técnicos não criam reportes (403).
 
 Qualquer outra mudança (saltar passos, voltar a `Pendente`, repetir o estado) responde 400. Cada mudança fica no `historico` com o estado, o técnico, a data e a nota. A resposta é o detalhe do reporte já atualizado.
 

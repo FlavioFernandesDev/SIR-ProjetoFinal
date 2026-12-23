@@ -11,6 +11,7 @@ const MENSAGENS_API: Record<string, string> = {
   'Tem de iniciar sessão': 'erros.sessao',
   'O autor já conta como afetado e não pode votar no próprio reporte': 'erros.votoProprio',
   'Não é possível votar num reporte resolvido': 'erros.votoResolvido',
+  'O estado do reporte mudou entretanto. Atualize e tente novamente': 'erros.estadoMudou',
   'Reporte não encontrado': 'erros.reporteNaoEncontrado',
   'A foto tem de ser JPG, PNG ou WebP': 'reportar.fotoTipo',
   'A foto não pode ter mais de 5 MB': 'reportar.fotoTamanho',
@@ -27,6 +28,7 @@ export function mensagemDeErro(erro: unknown, t: Traduzir): string {
     const mensagem = (erro.error as { erro?: unknown } | null)?.erro;
     if (typeof mensagem === 'string' && mensagem) {
       const chave = MENSAGENS_API[mensagem];
+      if (/^O reporte já está |^Não é possível passar de /.test(mensagem)) return t('erros.estadoMudou');
       return chave ? t(chave) : mensagem;
     }
     if (erro.status === 401) return t('erros.sessao');

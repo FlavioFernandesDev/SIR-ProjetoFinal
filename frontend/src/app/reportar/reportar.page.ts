@@ -10,7 +10,6 @@ import {
   type ValidationErrors,
   type ValidatorFn,
 } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
   IonButton,
   IonChip,
@@ -90,7 +89,6 @@ export class ReportarPage {
   protected readonly idioma = inject(IdiomaService);
   private readonly reportes = inject(ReportesService);
   private readonly toasts = inject(ToastController);
-  private readonly router = inject(Router);
   private readonly nav = inject(NavController);
   private readonly conteudo = viewChild.required(IonContent);
 
@@ -249,9 +247,10 @@ export class ReportarPage {
     this.enviado.set(null);
   }
 
-  protected verAvarias(): void {
+  /** Ainda não está nas avarias (falta a aprovação), mas já está nos reportes de quem o criou. */
+  protected verMeusReportes(): void {
     this.enviado.set(null);
-    void this.router.navigateByUrl('/tabs/avarias');
+    void this.nav.navigateForward('/definicoes/meus-reportes');
   }
 
   private localECategoria(): { local: NovoReporte['local']; categoria: Categoria } | null {

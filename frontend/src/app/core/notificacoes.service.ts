@@ -10,7 +10,7 @@ export interface Notificacao {
 }
 
 /**
- * Notificações do utilizador (ex.: "A avaria que reportaste passou a Em Análise").
+ * Notificações do utilizador (ex.: "A avaria que reportaste passou a Em Curso").
  * Para já a lista começa vazia; a componente de tempo real (Socket.IO) vai chamar `adicionar`.
  */
 @Injectable({ providedIn: 'root' })

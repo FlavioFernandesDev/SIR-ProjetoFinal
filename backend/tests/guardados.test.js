@@ -37,6 +37,7 @@ after(async () => {
 const criarReporte = (titulo) =>
   Reporte.create({
     titulo,
+    estado: "Pendente",
     descricao: "Não funciona desde ontem.",
     categoria: "Projetor",
     local: { bloco: "A", piso: 2 },

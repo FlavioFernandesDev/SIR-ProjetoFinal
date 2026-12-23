@@ -23,6 +23,21 @@
         (ionInput)="pesquisar($event)"
         [attr.aria-label]="'avarias.procurar' | translate"
       />
+      } @if (auth.tecnico()) {
+      <ion-segment
+        [value]="estado() ?? 'todos'"
+        [attr.aria-label]="'tecnico.filtrar' | translate"
+        (ionChange)="escolherEstado($event.detail.value)"
+      >
+        <ion-segment-button value="todos">
+          <ion-label>{{ 'tecnico.todos' | translate }}</ion-label>
+        </ion-segment-button>
+        @for (e of estados; track e) {
+        <ion-segment-button [value]="e">
+          <ion-label>{{ 'estados.' + e | translate }}</ion-label>
+        </ion-segment-button>
+        }
+      </ion-segment>
       }
 
       <div class="categorias" role="group" [attr.aria-label]="'avarias.filtrar' | translate">
@@ -82,7 +97,12 @@
     } @else {
     <div class="grelha" [class.a-atualizar]="aCarregar()">
       @for (reporte of reportes(); track reporte.id) {
-      <app-reporte-card [reporte]="reporte" />
+      <div class="fmc-cartao-acao">
+        <app-reporte-card [reporte]="reporte" />
+        @if (auth.tecnico()) {
+        <app-mudar-estado [reporte]="reporte" />
+        }
+      </div>
       }
     </div>
     }

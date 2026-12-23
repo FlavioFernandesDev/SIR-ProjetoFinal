@@ -2,7 +2,8 @@ const mongoose = require("mongoose");
 
 // Valores usados nos wireframes do pitch (docs/pitch/PROMPT_FIGMA.md).
 const CATEGORIAS = ["Wi-Fi", "Projetor", "Tomada", "Casa de banho", "Ar condicionado", "Porta", "Outro"];
-const ESTADOS = ["Pendente", "Em Análise", "Resolvido"];
+// "Em Revisão": à espera que um técnico aprove; até lá só o veem o autor e os técnicos.
+const ESTADOS = ["Em Revisão", "Pendente", "Em Curso", "Resolvido"];
 const BLOCOS = ["A", "B", "C"];
 const PISO_MIN = 0;
 const PISO_MAX = 3;
@@ -59,7 +60,7 @@ const reporteSchema = new mongoose.Schema(
     estado: {
       type: String,
       enum: { values: ESTADOS, message: `O estado tem de ser um destes: ${ESTADOS.join(", ")}` },
-      default: "Pendente",
+      default: "Em Revisão",
     },
     autor: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     // Quem votou (um voto por utilizador). A lógica de votar é da issue #5.

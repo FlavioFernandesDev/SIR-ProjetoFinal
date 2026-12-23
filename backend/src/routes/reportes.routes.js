@@ -12,7 +12,8 @@ router.get("/meus", autenticar, reportes.meus);
 router.get("/guardados", autenticar, reportes.guardados);
 router.get("/semelhantes", autenticarOpcional, reportes.semelhantes);
 router.get("/:id", autenticarOpcional, reportes.obter);
-router.post("/", autenticar, receberFoto, reportes.criar);
+// Os técnicos tratam dos reportes, não os criam.
+router.post("/", autenticar, exigirPerfil("membro"), receberFoto, reportes.criar);
 router.post("/:id/votos", autenticar, reportes.votar);
 router.put("/:id/guardar", autenticar, reportes.guardar);
 router.delete("/:id/guardar", autenticar, reportes.retirarGuardado);

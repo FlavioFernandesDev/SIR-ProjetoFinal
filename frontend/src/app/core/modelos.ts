@@ -9,7 +9,7 @@ export const CATEGORIAS = [
   'Porta',
   'Outro',
 ] as const;
-export const ESTADOS = ['Pendente', 'Em Análise', 'Resolvido'] as const;
+export const ESTADOS = ['Em Revisão', 'Pendente', 'Em Curso', 'Resolvido'] as const;
 export const BLOCOS = ['A', 'B', 'C'] as const;
 
 export type Categoria = (typeof CATEGORIAS)[number];

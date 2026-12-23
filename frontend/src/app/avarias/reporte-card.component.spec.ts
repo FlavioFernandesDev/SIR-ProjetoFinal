@@ -21,7 +21,7 @@ describe('ReporteCardComponent', () => {
       reporteFalso({
         foto: 'https://res.cloudinary.com/demo/image/upload/v1/a.jpg',
         totalVotos: 12,
-        estado: 'Em Análise',
+        estado: 'Em Curso',
       }),
     );
     expect(el.querySelector('img')?.getAttribute('src')).toContain('/upload/c_fill,');
@@ -30,7 +30,7 @@ describe('ReporteCardComponent', () => {
     expect(el.querySelector('.categoria')?.textContent).toContain('Projetor');
     expect(el.textContent).toContain('Bloco B, Piso 1, B.1.4');
     expect(el.textContent).toContain('12 pessoas afetadas');
-    expect(el.querySelector('.estado')?.getAttribute('data-estado')).toBe('Em Análise');
+    expect(el.querySelector('.estado')?.getAttribute('data-estado')).toBe('Em Curso');
   });
 
   it('sem foto mostra o marcador "Sem foto"', () => {

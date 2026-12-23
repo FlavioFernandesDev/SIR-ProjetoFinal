@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree, provideRouter, type ActivatedRouteSnapshot, type RouterStateSnapshot } from '@angular/router';
 
-import { destinoSeguro, exigirSessao } from './auth.guard';
+import { destinoSeguro, exigirMembro, exigirSessao, exigirTecnico } from './auth.guard';
 import { CHAVE_SESSAO } from './auth.service';
 
 describe('exigirSessao', () => {
@@ -34,6 +34,21 @@ describe('exigirSessao', () => {
       JSON.stringify({ token: 't', utilizador: { id: '1', nome: 'Ana', email: 'a@ipvc.pt', perfil: 'membro' } }),
     );
     expect(correr('/tabs/reportar')).toBe(true);
+  });
+
+  it('os técnicos têm a página de aprovar e não a de reportar; os membros ao contrário', () => {
+    const correrComo = (perfil: string) => {
+      const utilizador = { id: '1', nome: 'Ana', email: 'a@ipvc.pt', perfil };
+      localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
+      return [exigirTecnico, exigirMembro].map((guard) => {
+        const r = TestBed.runInInjectionContext(() => guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
+        return r === true ? true : String(r);
+      });
+    };
+    expect(correrComo('tecnico')).toEqual([true, '/tabs/aprovar']);
+    expect(correrComo('membro')).toEqual(['/tabs/avarias', true]);
   });
 
   it('destinoSeguro só aceita caminhos dentro da app', () => {

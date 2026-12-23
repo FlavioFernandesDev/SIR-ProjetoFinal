@@ -506,7 +506,13 @@ ion-spinner {
     --fmc-badge-dot: var(--fmc-pendente-dot);
   }
 
-  &[data-estado='Em Análise'] {
+  &[data-estado='Em Revisão'] {
+    --fmc-badge-bg: var(--fmc-revisao-bg);
+    --fmc-badge-fg: var(--fmc-revisao-fg);
+    --fmc-badge-dot: var(--fmc-revisao-dot);
+  }
+
+  &[data-estado='Em Curso'] {
     --fmc-badge-bg: var(--fmc-analise-bg);
     --fmc-badge-fg: var(--fmc-analise-fg);
     --fmc-badge-dot: var(--fmc-analise-dot);
@@ -533,6 +539,19 @@ ion-spinner {
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
+}
+
+/* Cartão de um reporte com um botão por baixo (ações dos técnicos): os botões de cada linha ficam alinhados. */
+.fmc-cartao-acao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-2);
+  min-width: 0;
+
+  > app-reporte-card {
+    flex: 1;
+    height: auto;
+  }
 }
 
 /* Mensagem de erro (ex.: resposta da API a um formulário). */
@@ -574,6 +593,7 @@ ion-spinner {
   }
 
   /* Páginas que usam a largura toda. */
+  app-aprovar,
   app-detalhe,
   app-guardados,
   app-meus-reportes {

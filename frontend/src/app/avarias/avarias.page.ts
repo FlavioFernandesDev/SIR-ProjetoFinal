@@ -1,17 +1,29 @@
 import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
-import { IonButton, IonChip, IonContent, IonRefresher, IonRefresherContent, IonSearchbar } from '@ionic/angular';
+import {
+  IonButton,
+  IonChip,
+  IonContent,
+  IonRefresher,
+  IonLabel,
+  IonRefresherContent,
+  IonSearchbar,
+  IonSegment,
+  IonSegmentButton,
+} from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutGrid, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AuthService } from '../core/auth.service';
 import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
-import { CATEGORIAS, type Categoria, type Reporte } from '../core/modelos';
+import { CATEGORIAS, type Categoria, type Estado, type Reporte } from '../core/modelos';
 import { PesquisaService } from '../core/pesquisa.service';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { normalizar } from '../shared/formatos';
 import { HeaderComponent } from '../shared/header.component';
+import { MudarEstadoComponent } from '../shared/mudar-estado.component';
 
 import { ReporteCardComponent } from './reporte-card.component';
 import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
@@ -24,7 +36,10 @@ import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
     IonContent,
     IonRefresher,
     IonRefresherContent,
+    IonLabel,
     IonSearchbar,
+    IonSegment,
+    IonSegmentButton,
     IonChip,
     IonButton,
     NgIcon,
@@ -32,11 +47,13 @@ import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
     ReporteCardComponent,
     ReporteEsqueletoComponent,
     HeaderComponent,
+    MudarEstadoComponent,
   ],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideLayoutGrid, lucideSearchX, lucideTriangleAlert })],
 })
 export class AvariasPage {
   private readonly idioma = inject(IdiomaService);
+  protected readonly auth = inject(AuthService);
 
   protected readonly categorias = CATEGORIAS;
   protected readonly iconeCategoria = ICONE_CATEGORIA;
@@ -49,7 +66,12 @@ export class AvariasPage {
   /** No desktop a pesquisa está na barra do topo. */
   protected readonly ecra = inject(EcraService);
 
-  protected readonly lista = inject(ReportesService).lista(this.categoria);
+  /** Filtro por estado, só para os técnicos (os por aprovar têm a sua página). */
+  protected readonly estados: Estado[] = ['Pendente', 'Em Curso', 'Resolvido'];
+  private readonly estadoEscolhido = signal<Estado | null>(null);
+  protected readonly estado = computed(() => (this.auth.tecnico() ? this.estadoEscolhido() : null));
+
+  protected readonly lista = inject(ReportesService).lista(this.categoria, this.estado);
 
   /** Guarda a última lista recebida, para não piscar enquanto se carrega a próxima categoria. */
   private readonly ultimaLista = linkedSignal<Reporte[] | undefined, Reporte[] | undefined>({
@@ -78,7 +100,9 @@ export class AvariasPage {
     );
   });
 
-  protected readonly temFiltros = computed(() => this.categoria() !== null || this.pesquisa().trim() !== '');
+  protected readonly temFiltros = computed(
+    () => this.categoria() !== null || this.estado() !== null || this.pesquisa().trim() !== '',
+  );
 
   protected readonly resumo = computed(() => {
     const n = this.reportes().length;
@@ -101,12 +125,17 @@ export class AvariasPage {
     this.categoria.set(categoria);
   }
 
+  protected escolherEstado(valor: unknown): void {
+    this.estadoEscolhido.set(this.estados.find((e) => e === valor) ?? null);
+  }
+
   protected pesquisar(evento: CustomEvent<{ value?: string | null }>): void {
     this.pesquisa.set(evento.detail.value ?? '');
   }
 
   protected limparFiltros(): void {
     this.categoria.set(null);
+    this.estadoEscolhido.set(null);
     this.pesquisa.set('');
   }
 

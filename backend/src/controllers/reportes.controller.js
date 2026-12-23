@@ -57,6 +57,14 @@ async function comContagens(reportes, utilizador) {
   return dados.map((r) => ({ ...r, jaVotei: ids.has(r.id), guardado: guardados.has(r.id) }));
 }
 
+const eTecnico = (utilizador) => utilizador?.perfil === "tecnico";
+
+// Um reporte por aprovar só existe para quem o criou e para os técnicos.
+function podeVer(reporte, utilizador) {
+  if (reporte.estado !== "Em Revisão" || eTecnico(utilizador)) return true;
+  return Boolean(utilizador) && reporte.autor.equals(utilizador._id);
+}
+
 // A lista pública e "os meus" são iguais; só muda o filtro extra.
 async function listarReportes(req, res, filtroExtra = {}) {
   const filtro = { ...filtroExtra };
@@ -91,8 +99,12 @@ async function listarReportes(req, res, filtroExtra = {}) {
   res.json({ total, pagina, limite, reportes: await comContagens(reportes, req.utilizador) });
 }
 
+// Os reportes por aprovar não entram na lista; os técnicos pedem-nos à parte, com ?estado=Em Revisão.
 async function listar(req, res) {
-  return listarReportes(req, res);
+  if (req.query.estado === "Em Revisão" && !eTecnico(req.utilizador)) {
+    throw new ErroApi(403, "Só os técnicos veem os reportes por aprovar");
+  }
+  return listarReportes(req, res, { estado: { $ne: "Em Revisão" } });
 }
 
 // Os reportes de quem tem sessão iniciada (ecrã "Os meus").
@@ -107,7 +119,8 @@ async function guardados(req, res) {
 
 // Guardar e retirar podem repetir-se sem efeito: o resultado é sempre o pedido (e nunca há repetidos).
 async function guardar(req, res) {
-  if (!(await Reporte.exists({ _id: req.params.id }))) {
+  const reporte = await Reporte.findById(req.params.id).select("autor estado");
+  if (!reporte || !podeVer(reporte, req.utilizador)) {
     throw new ErroApi(404, "Reporte não encontrado");
   }
   await User.updateOne({ _id: req.utilizador._id }, { $addToSet: { guardados: req.params.id } });
@@ -138,7 +151,7 @@ async function respostaDetalhe(reporte, utilizador) {
 
 async function obter(req, res) {
   const reporte = await Reporte.findById(req.params.id);
-  if (!reporte) {
+  if (!reporte || !podeVer(reporte, req.utilizador)) {
     throw new ErroApi(404, "Reporte não encontrado");
   }
   res.json({ reporte: await respostaDetalhe(reporte, req.utilizador) });
@@ -162,7 +175,8 @@ async function criar(req, res) {
     autor: req.utilizador.id,
     // Quem reporta é o primeiro afetado: o reporte começa com o voto do autor.
     votos: [req.utilizador.id],
-    historico: [{ estado: "Pendente", por: req.utilizador.id, nota: "Reporte criado" }],
+    estado: "Em Revisão",
+    historico: [{ estado: "Em Revisão", por: req.utilizador.id, nota: "Reporte criado" }],
   });
 
   // Valida antes de enviar a foto, para não deixar imagens sem reporte.
@@ -207,6 +221,10 @@ async function votar(req, res) {
   if (reporte.autor.equals(utilizadorId)) {
     throw new ErroApi(403, "O autor já conta como afetado e não pode votar no próprio reporte");
   }
+  // Por aprovar ainda não está publicado: não se vota, nem os técnicos.
+  if (reporte.estado === "Em Revisão") {
+    throw new ErroApi(404, "Reporte não encontrado");
+  }
 
   const abertoESemVoto = { _id: reporte._id, estado: { $ne: "Resolvido" }, votos: { $ne: utilizadorId } };
   const adicionado = await Reporte.findOneAndUpdate(
@@ -232,11 +250,13 @@ async function votar(req, res) {
   throw new ErroApi(409, "Não é possível votar num reporte resolvido");
 }
 
-// Mudanças de estado permitidas. Resolvido → Em Análise é reabrir (a avaria voltou).
+// Mudanças de estado permitidas. Em Revisão → Pendente é aprovar (o reporte passa a público);
+// Resolvido → Em Curso é reabrir (a avaria voltou).
 const TRANSICOES = {
-  Pendente: ["Em Análise"],
-  "Em Análise": ["Resolvido"],
-  Resolvido: ["Em Análise"],
+  "Em Revisão": ["Pendente"],
+  Pendente: ["Em Curso"],
+  "Em Curso": ["Resolvido"],
+  Resolvido: ["Em Curso"],
 };
 const NOTA_MAXIMA = 300;
 
@@ -301,7 +321,7 @@ async function semelhantes(req, res) {
   }
 
   const filtro = {
-    estado: { $ne: "Resolvido" },
+    estado: { $nin: ["Em Revisão", "Resolvido"] },
     "local.bloco": filtroDeLista(req.query, "bloco", Reporte.BLOCOS),
     "local.piso": inteiro(req.query.piso, "piso", Reporte.PISO_MIN, Reporte.PISO_MAX),
     categoria: filtroDeLista(req.query, "categoria", Reporte.CATEGORIAS),

@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import {
+  IonBadge,
   IonButton,
   IonItem,
   IonLabel,
@@ -19,11 +20,19 @@ import { filter, map } from 'rxjs';
 
 import { AuthService } from '../core/auth.service';
 import { PesquisaService } from '../core/pesquisa.service';
+import { ReportesService } from '../core/reportes.service';
 import { AvatarComponent } from '../shared/avatar.component';
 import { MarcaComponent } from '../shared/marca.component';
 import { NotificacoesComponent } from '../shared/notificacoes.component';
 
 const AVARIAS = '/tabs/avarias';
+
+interface Ligacao {
+  url: string;
+  texto: string;
+  /** Mostra ao lado quantos reportes há por aprovar. */
+  contador?: boolean;
+}
 
 /** Navegação de desktop: uma barra no topo, igual em todas as páginas (no telemóvel são as tabs em baixo). */
 @Component({
@@ -32,6 +41,7 @@ const AVARIAS = '/tabs/avarias';
   styleUrls: ['barra.component.scss'],
   imports: [
     RouterLink,
+    IonBadge,
     IonButton,
     IonItem,
     IonLabel,
@@ -50,6 +60,7 @@ const AVARIAS = '/tabs/avarias';
 })
 export class BarraComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly reportes = inject(ReportesService);
   protected readonly pesquisa = inject(PesquisaService);
   private readonly router = inject(Router);
   private readonly nav = inject(NavController);
@@ -63,16 +74,16 @@ export class BarraComponent {
     { initialValue: this.lerCaminho() },
   );
 
-  /** Os meus reportes e os guardados só existem com sessão. */
-  protected readonly ligacoes = computed(() => [
-    { url: AVARIAS, texto: 'tabs.avarias' },
-    ...(this.auth.autenticado()
-      ? [
-          { url: '/definicoes/meus-reportes', texto: 'definicoes.meusReportes' },
-          { url: '/definicoes/guardados', texto: 'definicoes.guardados' },
-        ]
-      : []),
-  ]);
+  /** Os meus reportes e os guardados só existem com sessão; os técnicos aprovam reportes em vez de os criar. */
+  protected readonly ligacoes = computed((): Ligacao[] => {
+    const avarias = { url: AVARIAS, texto: 'tabs.avarias' };
+    const guardados = { url: '/definicoes/guardados', texto: 'definicoes.guardados' };
+    if (this.auth.tecnico()) {
+      return [{ url: '/tabs/aprovar', texto: 'tabs.aprovar', contador: true }, avarias, guardados];
+    }
+    if (!this.auth.autenticado()) return [avarias];
+    return [avarias, { url: '/definicoes/meus-reportes', texto: 'definicoes.meusReportes' }, guardados];
+  });
   /** O detalhe de uma avaria conta como estar nas avarias. */
   protected readonly ativa = computed(() => (this.caminho().startsWith('/avarias/') ? AVARIAS : this.caminho()));
 

@@ -9,8 +9,11 @@
           [routerLink]="l.url"
           routerDirection="root"
           [attr.aria-current]="l.url === ativa() ? 'page' : null"
-          >{{ l.texto | translate }}</a
-        >
+          >{{ l.texto | translate }}
+          @if (l.contador && reportes.totalPorAprovar(); as n) {
+            <ion-badge color="danger">{{ n }}</ion-badge>
+          }
+        </a>
       }
     </nav>
 
@@ -24,10 +27,12 @@
     />
 
     <div class="acoes">
-      <ion-button class="reportar" routerLink="/tabs/reportar" routerDirection="root">
-        {{ 'tabs.reportar' | translate }}
-        <ng-icon slot="end" name="lucideCirclePlus" size="18" aria-hidden="true" />
-      </ion-button>
+      @if (!auth.tecnico()) {
+        <ion-button class="reportar" routerLink="/tabs/reportar" routerDirection="root">
+          {{ 'tabs.reportar' | translate }}
+          <ng-icon slot="end" name="lucideCirclePlus" size="18" aria-hidden="true" />
+        </ion-button>
+      }
       <app-notificacoes />
 
       @if (auth.utilizador(); as utilizador) {

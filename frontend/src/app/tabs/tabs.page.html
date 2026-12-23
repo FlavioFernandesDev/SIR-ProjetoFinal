@@ -1,14 +1,26 @@
 <ion-tabs>
   <ion-tab-bar slot="bottom">
+    @if (auth.tecnico()) {
+    <ion-tab-button tab="aprovar" href="/tabs/aprovar">
+      <ng-icon aria-hidden="true" name="lucideClipboardCheck" size="24" />
+      <ion-label>{{ 'tabs.aprovar' | translate }}</ion-label>
+      @if (reportes.totalPorAprovar(); as n) {
+      <ion-badge color="danger">{{ n }}</ion-badge>
+      }
+    </ion-tab-button>
+    }
+
     <ion-tab-button tab="avarias" href="/tabs/avarias">
       <ng-icon aria-hidden="true" name="lucideWrench" size="24" />
       <ion-label>{{ 'tabs.avarias' | translate }}</ion-label>
     </ion-tab-button>
 
+    @if (!auth.tecnico()) {
     <ion-tab-button tab="reportar" href="/tabs/reportar">
       <ng-icon aria-hidden="true" name="lucideCirclePlus" size="24" />
       <ion-label>{{ 'tabs.reportar' | translate }}</ion-label>
     </ion-tab-button>
+    }
 
     <ion-tab-button tab="definicoes" href="/tabs/definicoes">
       <ng-icon aria-hidden="true" name="lucideSettings" size="24" />

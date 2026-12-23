@@ -43,6 +43,9 @@
   --fmc-segmento-ativo: #ffffff; // "pílula" da opção escolhida num ion-segment
 
   /* Estados do reporte (fundo / texto / ponto) */
+  --fmc-revisao-bg: #fffbeb;
+  --fmc-revisao-fg: #b45309;
+  --fmc-revisao-dot: #f59e0b;
   --fmc-pendente-bg: #fef2f2;
   --fmc-pendente-fg: #b91c1c;
   --fmc-pendente-dot: #ef4444;
@@ -231,6 +234,9 @@
   --fmc-on-accent: #18181b;
   --fmc-segmento-ativo: #3f3f46; // mais clara do que o fundo do segment, para se ver qual está escolhida
 
+  --fmc-revisao-bg: rgba(245, 158, 11, 0.16);
+  --fmc-revisao-fg: #fcd34d;
+  --fmc-revisao-dot: #fbbf24;
   --fmc-pendente-bg: rgba(239, 68, 68, 0.14);
   --fmc-pendente-fg: #fca5a5;
   --fmc-pendente-dot: #f87171;

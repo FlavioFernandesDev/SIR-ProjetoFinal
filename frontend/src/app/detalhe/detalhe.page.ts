@@ -30,6 +30,7 @@ import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { mensagemDeErro } from '../shared/erros';
 import { fotoInteira, haQuantoTempo, textoLocal } from '../shared/formatos';
 import { GuardarComponent } from '../shared/guardar.component';
+import { MudarEstadoComponent } from '../shared/mudar-estado.component';
 
 /** Tudo sobre uma avaria e o botão para votar. Qualquer pessoa a pode ver; para votar é preciso sessão. */
 @Component({
@@ -52,6 +53,7 @@ import { GuardarComponent } from '../shared/guardar.component';
     NgTemplateOutlet,
     TranslatePipe,
     GuardarComponent,
+    MudarEstadoComponent,
   ],
   viewProviders: [
     provideIcons({
@@ -64,7 +66,7 @@ import { GuardarComponent } from '../shared/guardar.component';
   ],
 })
 export class DetalhePage {
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly nav = inject(NavController);
   private readonly toasts = inject(ToastController);
   protected readonly reportes = inject(ReportesService);

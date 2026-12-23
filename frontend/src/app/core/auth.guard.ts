@@ -30,6 +30,14 @@ export const exigirSessao: CanActivateFn = (_rota, estado) => {
   return router.createUrlTree(['/login'], { queryParams: { voltar: estado.url, origem } });
 };
 
+/** Páginas dos técnicos: os outros vão para as avarias. Usar depois do exigirSessao. */
+export const exigirTecnico: CanActivateFn = () =>
+  inject(AuthService).tecnico() || inject(Router).createUrlTree(['/tabs/avarias']);
+
+/** Os técnicos não criam reportes: em vez disso veem os que estão por aprovar. Usar depois do exigirSessao. */
+export const exigirMembro: CanActivateFn = () =>
+  !inject(AuthService).tecnico() || inject(Router).createUrlTree(['/tabs/aprovar']);
+
 /** Para onde voltar depois de entrar: só caminhos internos da app (nunca outro site). */
 export function destinoSeguro(voltar: string | null | undefined): string {
   return voltar && voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : '/tabs/avarias';

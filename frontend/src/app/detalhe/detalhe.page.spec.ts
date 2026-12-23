@@ -71,10 +71,10 @@ describe('DetalhePage', () => {
   it('mostra todos os dados e o histórico', async () => {
     criar(false);
     await responder({
-      estado: 'Em Análise',
+      estado: 'Em Curso',
       historico: [
         { estado: 'Pendente', data: '2026-12-01T10:00:00Z', nota: 'Reporte criado' },
-        { estado: 'Em Análise', data: '2026-12-02T10:00:00Z', nota: 'Cabo encomendado', por: 'João' },
+        { estado: 'Em Curso', data: '2026-12-02T10:00:00Z', nota: 'Cabo encomendado', por: 'João' },
       ],
     });
     const texto = el().textContent;

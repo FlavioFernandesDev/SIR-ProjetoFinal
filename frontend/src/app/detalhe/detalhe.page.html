@@ -24,7 +24,9 @@
       <span aria-hidden="true">{{ r.totalVotos }}</span>
       <span class="fmc-sr-only">{{ idioma.plural('afetados', r.totalVotos) }}</span>
     </div>
-    @if (r.estado !== 'Resolvido') {
+    @if (auth.tecnico()) {
+    <app-mudar-estado tamanho="large" [reporte]="r" (mudou)="reporte.set($event)" />
+    } @else if (r.estado !== 'Resolvido' && r.estado !== 'Em Revisão') {
     <ion-button
       expand="block"
       size="large"
@@ -94,7 +96,9 @@
           </ion-item>
         </ion-list>
 
-        @if (r.estado === 'Resolvido') {
+        @if (r.estado === 'Em Revisão' && !auth.tecnico()) {
+        <p class="resolvido fmc-muted">{{ 'detalhe.emRevisao' | translate }}</p>
+        } @if (r.estado === 'Resolvido' && !auth.tecnico()) {
         <p class="resolvido fmc-muted">{{ 'detalhe.resolvido' | translate }}</p>
         } @if (ecra.desktop()) {
         <div class="votar-lado">

@@ -33,6 +33,9 @@
         </ion-button>
       </div>
       <p class="fmc-muted">{{ utilizador.email }}</p>
+      @if (auth.tecnico()) {
+      <span class="fmc-tag tecnico">{{ 'tecnico.perfil' | translate }}</span>
+      }
     </header>
 
     @if (dados.error() && !dados.isLoading()) {
@@ -44,7 +47,7 @@
     </div>
     } @else {
     <ion-list inset lines="full" [attr.aria-label]="'perfil.titulo' | translate" [attr.aria-busy]="!linhas()">
-      @for (linha of linhas() ?? aCarregar; track linha.chave) {
+      @for (linha of linhas() ?? aCarregar; track linha.chave) { @if (linha.chave !== 'reportadas' || !auth.tecnico()) {
       <ion-item>
         <ng-icon slot="start" [name]="linha.icone" size="20" aria-hidden="true" />
         <ion-label>{{ 'perfil.' + linha.chave | translate }}</ion-label>
@@ -54,7 +57,7 @@
         <ion-skeleton-text slot="end" animated />
         }
       </ion-item>
-      }
+      } }
     </ion-list>
     } } @else {
     <!-- Só acontece se a sessão acabar com a página aberta (a rota já exige sessão). -->

@@ -47,7 +47,7 @@ const novo = (extra = {}) => ({
 });
 
 function criarNaBd(extra = {}) {
-  return Reporte.create({ ...novo(), autor: autor.id, ...extra });
+  return Reporte.create({ ...novo(), estado: "Pendente", autor: autor.id, ...extra });
 }
 
 const votantes = (n) => Array.from({ length: n }, () => new mongoose.Types.ObjectId());
@@ -69,13 +69,13 @@ describe("POST /api/reportes", () => {
     assert.equal(res.status, 401);
   });
 
-  it("cria um reporte pendente com o utilizador como autor e o primeiro item do histórico", async () => {
+  it("cria um reporte por aprovar com o utilizador como autor e o primeiro item do histórico", async () => {
     const res = await request(app).post("/api/reportes").set("Authorization", `Bearer ${token}`).send(novo());
 
     assert.equal(res.status, 201);
     const { reporte } = res.body;
     assert.equal(reporte.titulo, "Projetor sem HDMI");
-    assert.equal(reporte.estado, "Pendente");
+    assert.equal(reporte.estado, "Em Revisão");
     // O autor conta como o primeiro voto.
     assert.equal(reporte.totalVotos, 1);
     assert.deepEqual(reporte.local, { bloco: "A", piso: 2, sala: "A.2.5" });
@@ -83,7 +83,7 @@ describe("POST /api/reportes", () => {
     assert.equal(reporte.autor.email, undefined);
     assert.equal(reporte.votos, undefined);
     assert.equal(reporte.historico.length, 1);
-    assert.equal(reporte.historico[0].estado, "Pendente");
+    assert.equal(reporte.historico[0].estado, "Em Revisão");
     assert.equal(reporte.historico[0].por.nome, "Ana Costa");
 
     assert.equal(await Reporte.countDocuments(), 1);
@@ -97,7 +97,7 @@ describe("POST /api/reportes", () => {
       .send(novo({ estado: "Resolvido", autor: outro.id, votos: votantes(5), totalVotos: 99 }));
 
     assert.equal(res.status, 201);
-    assert.equal(res.body.reporte.estado, "Pendente");
+    assert.equal(res.body.reporte.estado, "Em Revisão");
     assert.equal(res.body.reporte.autor.id, autor.id);
     assert.equal(res.body.reporte.totalVotos, 1);
   });
@@ -170,7 +170,7 @@ describe("GET /api/reportes", () => {
       categoria: "Projetor",
       estado: "Resolvido",
     });
-    await criarNaBd({ titulo: "C3 porta", local: { bloco: "C", piso: 3 }, categoria: "Porta", estado: "Em Análise" });
+    await criarNaBd({ titulo: "C3 porta", local: { bloco: "C", piso: 3 }, categoria: "Porta", estado: "Em Curso" });
 
     const titulos = async (query) => {
       const res = await request(app).get("/api/reportes").query(query);
@@ -182,7 +182,7 @@ describe("GET /api/reportes", () => {
     assert.deepEqual(await titulos({ piso: "2" }), ["A2 projetor", "B2 projetor resolvido"]);
     assert.deepEqual(await titulos({ piso: "0" }), ["A0 wifi"]);
     assert.deepEqual(await titulos({ estado: "Resolvido" }), ["B2 projetor resolvido"]);
-    assert.deepEqual(await titulos({ estado: "Em Análise" }), ["C3 porta"]);
+    assert.deepEqual(await titulos({ estado: "Em Curso" }), ["C3 porta"]);
     assert.deepEqual(await titulos({ categoria: "Projetor" }), ["A2 projetor", "B2 projetor resolvido"]);
     assert.deepEqual(await titulos({ categoria: "Projetor", piso: "2", estado: "Pendente" }), ["A2 projetor"]);
     assert.deepEqual(await titulos({ bloco: "C", categoria: "Wi-Fi" }), []);
@@ -255,7 +255,7 @@ describe("GET /api/reportes/:id", () => {
       votos: votantes(3),
       historico: [
         { estado: "Pendente", por: autor.id, nota: "Reporte criado" },
-        { estado: "Em Análise", por: tecnico.id, nota: "A ver" },
+        { estado: "Em Curso", por: tecnico.id, nota: "A ver" },
       ],
     });
 
@@ -267,7 +267,7 @@ describe("GET /api/reportes/:id", () => {
     assert.equal(res.body.reporte.autor, undefined);
     assert.deepEqual(
       res.body.reporte.historico.map((h) => h.estado),
-      ["Pendente", "Em Análise"]
+      ["Pendente", "Em Curso"]
     );
     // O reporte é anónimo: no histórico só aparece o nome dos técnicos.
     assert.equal(res.body.reporte.historico[0].por, undefined);

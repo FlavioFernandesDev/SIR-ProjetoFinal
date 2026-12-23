@@ -8,10 +8,10 @@ import { PesquisaService } from '../core/pesquisa.service';
 import { BarraComponent } from './barra.component';
 
 describe('BarraComponent', () => {
-  function criar(comSessao: boolean) {
+  function criar(comSessao: boolean, perfil = 'membro') {
     localStorage.clear();
     if (comSessao) {
-      const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' };
+      const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil };
       localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
     }
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -35,6 +35,12 @@ describe('BarraComponent', () => {
     expect(ligacoes(el)).toEqual(['Avarias', 'Meus reportes', 'Guardados']);
     expect(el.querySelector('#menu-conta')).not.toBeNull();
     expect(el.querySelector('.entrar')).toBeNull();
+  });
+
+  it('um técnico tem Aprovar em vez dos seus reportes e não tem o botão Reportar', () => {
+    const el = criar(true, 'tecnico');
+    expect(ligacoes(el)).toEqual(['Aprovar', 'Avarias', 'Guardados']);
+    expect(el.querySelector('.reportar')).toBeNull();
   });
 
   it('Enter na pesquisa abre as avarias com o que se escreveu', () => {
