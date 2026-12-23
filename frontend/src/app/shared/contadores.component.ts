@@ -29,9 +29,11 @@ import type { Reporte } from '../core/modelos';
       gap: var(--fmc-space-2);
     }
 
+    /* Mesmas medidas do badge do estado, que está ao lado: com borda pareciam mais pequenas. */
     .fmc-tag {
+      padding: 0 10px;
+      border: 0;
       border-radius: var(--fmc-radius-full);
-      font-weight: 600;
     }
 
     .afetados ng-icon {
