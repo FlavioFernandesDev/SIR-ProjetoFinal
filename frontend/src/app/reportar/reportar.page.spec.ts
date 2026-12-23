@@ -209,6 +209,26 @@ describe('ReportarPage', () => {
     const campus = TestBed.inject(CampusService);
     (campus.blocos as unknown as WritableSignal<string[]>).set(['B']);
     fixture.detectChanges();
-    expect(pagina.form.value).toMatchObject({ bloco: null, piso: 2 });
+    expect(pagina.form.value).toMatchObject({ bloco: null, piso: null });
+  });
+
+  it('os pisos são os do bloco escolhido; ao trocar de bloco, só se mantém o piso se lá existir', () => {
+    criar();
+    vi.spyOn(TestBed.inject(CampusService), 'pisosDe').mockImplementation((b) => (b === 'B' ? [0, 1] : [0, 1, 2]));
+    const opcoes = () => el().querySelectorAll('ion-select[formControlName="piso"] ion-select-option').length;
+    expect(el().querySelector('ion-select[formControlName="piso"] ion-select-option')?.textContent).toBe(
+      'Escolhe o bloco',
+    );
+    pagina.form.patchValue({ bloco: 'A', piso: 2 });
+    fixture.detectChanges();
+    expect(opcoes()).toBe(3);
+    pagina.form.patchValue({ bloco: 'B' });
+    fixture.detectChanges();
+    expect(opcoes()).toBe(2);
+    expect(pagina.form.value).toMatchObject({ piso: null });
+    pagina.form.patchValue({ piso: 1 });
+    pagina.form.patchValue({ bloco: 'A' });
+    fixture.detectChanges();
+    expect(pagina.form.value).toMatchObject({ piso: 1 });
   });
 });

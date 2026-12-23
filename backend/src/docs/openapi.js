@@ -214,10 +214,16 @@ module.exports = {
       },
       OpcaoCampus: {
         type: "object",
-        description: "`numero` nos pisos e `nome` nos outros. `bloco` e `piso` só ao adicionar uma sala.",
+        description: "`numero` nos pisos e `nome` nos outros. Ao adicionar: `pisos` num bloco, `bloco` num piso, `bloco` e `piso` numa sala.",
         properties: {
           nome: { type: "string", maxLength: Campus.NOME_MAX, example: "A.2.5" },
           numero: { type: "integer", minimum: Campus.PISO_MIN, maximum: Campus.PISO_MAX },
+          pisos: {
+            type: "integer",
+            minimum: 1,
+            maximum: Campus.PISO_MAX + 1,
+            description: "Quantos pisos tem o bloco novo, a contar do R/C (0)",
+          },
           bloco: { type: "string", example: "A" },
           piso: { type: "integer", example: 2 },
         },
@@ -238,7 +244,11 @@ module.exports = {
           },
           pisos: {
             type: "array",
-            items: { type: "object", properties: { id: { type: "string" }, numero: { type: "integer" } } },
+            description: "Cada bloco tem os seus",
+            items: {
+              type: "object",
+              properties: { id: { type: "string" }, numero: { type: "integer" }, bloco: { type: "string" } },
+            },
           },
           salas: {
             type: "array",
@@ -773,7 +783,7 @@ module.exports = {
       delete: {
         tags: ["Campus"],
         summary: "Remove uma opção (só técnicos)",
-        description: "Os reportes que a usam ficam como estão. Remover um bloco ou um piso remove também as suas salas.",
+        description: "Os reportes que a usam ficam como estão. Remover um bloco remove também os seus pisos e salas; remover um piso, as suas salas.",
         security: seguranca,
         parameters: [parametroTipo, parametroId("Id da opção")],
         responses: {
@@ -781,7 +791,7 @@ module.exports = {
           401: semSessao,
           403: semPermissao,
           404: naoEncontrado,
-          409: erro("É a última categoria, bloco ou piso"),
+          409: erro("É a última categoria, o último bloco ou o último piso do bloco"),
         },
       },
     },

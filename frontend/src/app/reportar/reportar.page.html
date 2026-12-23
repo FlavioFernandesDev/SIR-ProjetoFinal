@@ -145,13 +145,16 @@
           [required]="true"
           fill="outline"
           interface="popover"
-          [placeholder]="'reportar.escolher' | translate"
+          [placeholder]="(pisos().length ? 'reportar.escolher' : 'reportar.escolherBloco') | translate"
         >
           <div slot="label">
             {{ 'reportar.piso' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
           </div>
-          @for (p of campus.pisos(); track p) {
+          <!-- Cada bloco tem os seus pisos -->
+          @for (p of pisos(); track p) {
           <ion-select-option [value]="p">{{ textoPiso(p) }}</ion-select-option>
+          } @empty {
+          <ion-select-option disabled>{{ 'reportar.escolherBloco' | translate }}</ion-select-option>
           }
         </ion-select>
       </div>

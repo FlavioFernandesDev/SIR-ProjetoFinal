@@ -33,6 +33,19 @@ interface Opcao {
   valor: string;
   /** O que aparece na lista. */
   texto: string;
+  /** Texto pequeno por baixo. */
+  nota?: string;
+}
+
+/** Os campos do alerta. */
+interface Valores {
+  valor?: string;
+  pisos?: string;
+}
+
+function inteiroEntre(texto: string, { min, max }: { min: number; max: number }): boolean {
+  const n = Number(texto);
+  return texto !== '' && Number.isInteger(n) && n >= min && n <= max;
 }
 
 /** Definições > Categorias, Blocos, Pisos ou Salas (só técnicos): adicionar, mudar e remover. */
@@ -47,7 +60,8 @@ interface Opcao {
 
     .onde {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
       gap: var(--fmc-space-3);
       margin-bottom: var(--fmc-space-4);
     }
@@ -81,13 +95,13 @@ export class CampusPage {
   protected readonly textoPiso = textoPiso;
   protected readonly aGuardar = signal(false);
 
-  /** As salas veem-se por bloco e piso. Mantém-se a escolha enquanto existir. */
+  /** Os pisos veem-se por bloco, e as salas por bloco e piso. Mantém-se a escolha enquanto existir. */
   protected readonly bloco = linkedSignal<readonly string[], string>({
     source: this.servico.blocos,
     computation: (blocos, anterior) => (anterior && blocos.includes(anterior.value) ? anterior.value : blocos[0]),
   });
   protected readonly piso = linkedSignal<readonly number[], number>({
-    source: this.servico.pisos,
+    source: () => this.servico.pisosDe(this.bloco()),
     computation: (pisos, anterior) => (anterior && pisos.includes(anterior.value) ? anterior.value : pisos[0]),
   });
 
@@ -103,9 +117,11 @@ export class CampusPage {
           id,
           valor: nome,
           texto: this.idioma.t('local.bloco', { bloco: nome }),
+          nota: this.idioma.plural('campus.totalPisos', this.servico.pisosDe(nome).length),
         }));
       case 'pisos':
-        return [...campus.pisos]
+        return campus.pisos
+          .filter((p) => p.bloco === this.bloco())
           .sort((a, b) => a.numero - b.numero)
           .map(({ id, numero }) => ({ id, valor: String(numero), texto: textoPiso(numero, this.idioma.t) }));
       case 'salas':
@@ -117,18 +133,21 @@ export class CampusPage {
   });
 
   protected async adicionar(): Promise<void> {
-    const local = this.tipo === 'salas' ? { bloco: this.bloco(), piso: this.piso() } : {};
-    const valor = await this.pedirValor(`campus.novo.${this.tipo}`);
-    if (valor === null) return;
+    const extra: DadosOpcao = {};
+    if (this.tipo === 'pisos' || this.tipo === 'salas') extra.bloco = this.bloco();
+    if (this.tipo === 'salas') extra.piso = this.piso();
+    const valores = await this.pedirValores(`campus.novo.${this.tipo}`);
+    if (!valores) return;
+    if (this.tipo === 'blocos') extra.pisos = Number(valores.pisos);
     await this.guardar(
-      () => this.servico.adicionar(this.tipo, { ...this.dados(valor), ...local }),
+      () => this.servico.adicionar(this.tipo, { ...this.dados(valores.valor), ...extra }),
       'campus.adicionada',
     );
   }
 
   protected async mudar(opcao: Opcao): Promise<void> {
-    const valor = await this.pedirValor(`campus.mudar.${this.tipo}`, opcao.valor);
-    if (valor === null || valor === opcao.valor) return;
+    const valor = (await this.pedirValores(`campus.mudar.${this.tipo}`, opcao.valor))?.valor;
+    if (valor === undefined || valor === opcao.valor) return;
     await this.guardar(() => this.servico.alterar(this.tipo, opcao.id, this.dados(valor)), 'campus.alterada');
   }
 
@@ -150,15 +169,25 @@ export class CampusPage {
     return this.tipo === 'pisos' ? { numero: Number(valor) } : { nome: valor };
   }
 
-  /** Devolve o texto escrito, ou null se desistir. Não fecha enquanto o valor não for válido. */
-  private async pedirValor(titulo: string, atual = ''): Promise<string | null> {
+  /**
+   * Devolve o que se escreveu, ou null se desistir. Não fecha enquanto não for válido.
+   * Um bloco novo pede também quantos pisos tem.
+   */
+  private async pedirValores(titulo: string, atual = ''): Promise<{ valor: string; pisos: string } | null> {
     const pisos = this.tipo === 'pisos';
+    const blocoNovo = this.tipo === 'blocos' && !atual;
     const { min, max } = LIMITES.piso;
-    const valido = (valor: string) =>
-      valor !== '' && (!pisos || (Number.isInteger(Number(valor)) && Number(valor) >= min && Number(valor) <= max));
+    const limpar = (v?: Valores) => ({ valor: (v?.valor ?? '').trim(), pisos: (v?.pisos ?? '').trim() });
+    const valido = (v: { valor: string; pisos: string }) =>
+      (pisos ? inteiroEntre(v.valor, LIMITES.piso) : v.valor !== '') &&
+      (!blocoNovo || inteiroEntre(v.pisos, LIMITES.totalPisos));
     const alerta = await this.alertas.create({
       header: this.idioma.t(titulo),
-      message: atual ? this.idioma.t('campus.mudarTexto') : undefined,
+      message: atual
+        ? this.idioma.t('campus.mudarTexto')
+        : blocoNovo
+          ? this.idioma.t('campus.novoBlocoTexto')
+          : undefined,
       inputs: [
         {
           name: 'valor',
@@ -167,19 +196,29 @@ export class CampusPage {
           placeholder: this.idioma.t(`campus.exemplo.${this.tipo}`),
           attributes: pisos ? { min, max, step: 1 } : { maxlength: LIMITES.opcao.max },
         },
+        ...(blocoNovo
+          ? [
+              {
+                name: 'pisos',
+                type: 'number' as const,
+                placeholder: this.idioma.t('campus.exemplo.totalPisos'),
+                attributes: { ...LIMITES.totalPisos, step: 1 },
+              },
+            ]
+          : []),
       ],
       buttons: [
         { text: this.idioma.t('comum.cancelar'), role: 'cancel' },
         {
           text: this.idioma.t('comum.guardar'),
           role: 'confirm',
-          handler: (valores: { valor?: string }) => valido((valores.valor ?? '').trim()),
+          handler: (valores: Valores) => valido(limpar(valores)),
         },
       ],
     });
     await alerta.present();
-    const { role, data } = await alerta.onDidDismiss<{ values?: { valor?: string } }>();
-    return role === 'confirm' ? (data?.values?.valor ?? '').trim() : null;
+    const { role, data } = await alerta.onDidDismiss<{ values?: Valores }>();
+    return role === 'confirm' ? limpar(data?.values) : null;
   }
 
   private async guardar(acao: () => Promise<void>, feito: string): Promise<void> {

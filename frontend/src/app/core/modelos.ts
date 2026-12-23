@@ -11,6 +11,7 @@ export const CATEGORIAS_INICIAIS: readonly { nome: string; icone?: string }[] = 
   { nome: 'Outro' },
 ];
 export const BLOCOS_INICIAIS: readonly string[] = ['A', 'B', 'C'];
+/** Em cada bloco. */
 export const PISOS_INICIAIS: readonly number[] = [0, 1, 2, 3];
 
 export const ESTADOS = ['Em Revisão', 'Pendente', 'Em Curso', 'Resolvido', 'Rejeitado'] as const;
@@ -110,14 +111,17 @@ export interface Sala {
 export interface Campus {
   categorias: { id: string; nome: string; icone?: string }[];
   blocos: { id: string; nome: string }[];
-  pisos: { id: string; numero: number }[];
+  /** Cada bloco tem os seus. */
+  pisos: { id: string; numero: number; bloco: string }[];
   salas: Sala[];
 }
 
-/** Corpo para adicionar ou mudar uma opção: número nos pisos, nome nas outras; o local só ao adicionar uma sala. */
+/** Corpo para adicionar ou mudar uma opção: número nos pisos, nome nas outras. O resto só ao adicionar. */
 export interface DadosOpcao {
   nome?: string;
   numero?: number;
+  /** Quantos pisos tem um bloco novo, a contar do R/C. */
+  pisos?: number;
   bloco?: string;
   piso?: number;
 }
@@ -129,6 +133,7 @@ export const LIMITES = {
   sala: { max: 30 },
   opcao: { max: 30 },
   piso: { min: -5, max: 50 },
+  totalPisos: { min: 1, max: 51 },
   fotoBytes: 5 * 1024 * 1024,
   fotoTipos: ['image/jpeg', 'image/png', 'image/webp'],
 } as const;

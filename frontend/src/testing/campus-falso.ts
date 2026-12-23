@@ -9,7 +9,7 @@ export const campusFalso: FactoryProvider = {
   useFactory: () => ({
     categorias: signal(CATEGORIAS_INICIAIS.map((c) => c.nome)),
     blocos: signal(BLOCOS_INICIAIS),
-    pisos: signal(PISOS_INICIAIS),
+    pisosDe: () => PISOS_INICIAIS,
     salas: signal<Sala[]>([]),
     icone: () => 'lucideWrench',
     atualizar: () => undefined,

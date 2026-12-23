@@ -16,7 +16,7 @@ const CATEGORIAS = [
   { nome: "Outro" },
 ];
 const BLOCOS = ["A", "B", "C"];
-const PISOS = [0, 1, 2, 3];
+const PISOS = [0, 1, 2, 3]; // em cada bloco
 
 const nome = {
   type: String,
@@ -51,7 +51,8 @@ const campusSchema = new mongoose.Schema(
     // O ícone fica com a categoria quando ela muda de nome.
     categorias: opcao({ nome, icone: String }),
     blocos: opcao({ nome }),
-    pisos: opcao({ numero: piso }),
+    // Cada bloco tem os seus pisos.
+    pisos: opcao({ numero: piso, bloco: { type: String, required: true } }),
     // Sugestões para o campo "Sala", que continua a aceitar qualquer texto.
     salas: opcao({ nome, bloco: { type: String, required: true }, piso }),
   },
@@ -81,15 +82,30 @@ async function salasDosReportes() {
   return salas;
 }
 
+const pisosDosBlocos = (blocos, numeros) => blocos.flatMap((bloco) => numeros.map((numero) => ({ numero, bloco })));
+
+// Antes os pisos eram comuns a todos os blocos: cada bloco fica com uma cópia deles.
+async function separarPisos(campus) {
+  if (campus.pisos.every((p) => p.bloco)) return campus;
+  campus.pisos = pisosDosBlocos(campus.blocos.map((b) => b.nome), campus.pisos.map((p) => p.numero));
+  try {
+    return await campus.save();
+  } catch (erro) {
+    // Outro pedido separou-os entretanto.
+    if (erro instanceof mongoose.Error.VersionError) return Campus.findById(ID);
+    throw erro;
+  }
+}
+
 // Na primeira vez cria o campus com os valores iniciais.
 async function obterCampus() {
   const existente = await Campus.findById(ID);
-  if (existente) return existente;
+  if (existente) return separarPisos(existente);
   try {
     return await Campus.create({
       categorias: CATEGORIAS,
       blocos: BLOCOS.map((b) => ({ nome: b })),
-      pisos: PISOS.map((numero) => ({ numero })),
+      pisos: pisosDosBlocos(BLOCOS, PISOS),
       salas: await salasDosReportes(),
     });
   } catch (erro) {

@@ -21,7 +21,7 @@
     @if (servico.campus()) {
     <p class="fmc-muted intro">{{ 'campus.intro.' + tipo | translate }}</p>
 
-    @if (tipo === 'salas') {
+    @if (tipo === 'pisos' || tipo === 'salas') {
     <div class="onde">
       <ion-select
         [label]="'reportar.bloco' | translate"
@@ -35,6 +35,7 @@
         <ion-select-option [value]="b">{{ 'local.bloco' | translate: { bloco: b } }}</ion-select-option>
         }
       </ion-select>
+      @if (tipo === 'salas') {
       <ion-select
         [label]="'reportar.piso' | translate"
         labelPlacement="stacked"
@@ -43,16 +44,22 @@
         [value]="piso()"
         (ionChange)="piso.set($event.detail.value)"
       >
-        @for (p of servico.pisos(); track p) {
+        @for (p of servico.pisosDe(bloco()); track p) {
         <ion-select-option [value]="p">{{ textoPiso(p, idioma.t) }}</ion-select-option>
         }
       </ion-select>
+      }
     </div>
     } @if (opcoes().length) {
     <ion-list inset lines="full" [attr.aria-label]="'campus.tipos.' + tipo | translate">
       @for (o of opcoes(); track o.id; let ultima = $last) {
       <ion-item [lines]="ultima ? 'none' : 'full'">
-        <ion-label class="ion-text-wrap">{{ o.texto }}</ion-label>
+        <ion-label class="ion-text-wrap">
+          <span>{{ o.texto }}</span>
+          @if (o.nota) {
+          <p>{{ o.nota }}</p>
+          }
+        </ion-label>
         <ion-buttons slot="end">
           <ion-button
             class="mudar"

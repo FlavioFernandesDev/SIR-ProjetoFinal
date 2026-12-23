@@ -136,6 +136,12 @@ export class ReportarPage {
       campos.filter((nome) => c[nome].invalid).map((nome) => this.idioma.t(`reportar.campos.${nome}`)),
     );
   });
+  /** Os pisos do bloco escolhido; sem bloco não há nenhum. */
+  protected readonly pisos = computed(() => {
+    this.valoresForm();
+    const bloco = this.form.controls.bloco.value;
+    return bloco ? this.campus.pisosDe(bloco) : [];
+  });
   /** Salas conhecidas que combinam com o que já se escreveu e com o bloco e o piso escolhidos. */
   protected readonly sugestoes = computed(() => {
     this.valoresForm();
@@ -159,14 +165,15 @@ export class ReportarPage {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => this.trocarPreVisualizacao(null));
 
-    // Um técnico pode mudar as opções com o formulário aberto: o que já não existe tem de se escolher outra vez.
+    // O que já não existe tem de se escolher outra vez: um técnico pode mudar as opções com o formulário aberto,
+    // e ao trocar de bloco o piso escolhido pode não existir no novo.
     effect(() => {
       // Lidos sempre, mesmo com o formulário vazio, para o effect voltar a correr quando mudarem.
-      const [categorias, blocos, pisos] = [this.campus.categorias(), this.campus.blocos(), this.campus.pisos()];
+      const [categorias, blocos, pisos] = [this.campus.categorias(), this.campus.blocos(), this.pisos()];
       const { categoria, bloco, piso } = this.form.controls;
       if (categoria.value && !categorias.includes(categoria.value)) categoria.reset();
       if (bloco.value && !blocos.includes(bloco.value)) bloco.reset();
-      if (piso.value !== null && !pisos.includes(piso.value)) piso.reset();
+      if (piso.value !== null && (!bloco.value || !pisos.includes(piso.value))) piso.reset();
     });
 
     // Procura semelhantes quando o local ou a categoria mudam (com uma pausa para não pedir a cada tecla).

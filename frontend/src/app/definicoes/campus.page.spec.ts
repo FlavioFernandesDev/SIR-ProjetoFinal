@@ -17,8 +17,9 @@ const CAMPUS: Campus = {
     { id: 'b2', nome: 'B' },
   ],
   pisos: [
-    { id: 'p1', numero: 1 },
-    { id: 'p0', numero: 0 },
+    { id: 'p1', numero: 1, bloco: 'A' },
+    { id: 'p0', numero: 0, bloco: 'A' },
+    { id: 'p2', numero: 1, bloco: 'B' },
   ],
   salas: [
     { id: 's1', nome: 'A.0.1', bloco: 'A', piso: 0 },
@@ -31,7 +32,7 @@ describe('CampusPage', () => {
   let http: HttpTestingController;
   let url: string;
   const el = (): HTMLElement => fixture.nativeElement;
-  const linhas = () => [...el().querySelectorAll('ion-item ion-label')].map((l) => l.textContent?.trim());
+  const linhas = () => [...el().querySelectorAll('ion-item ion-label > span')].map((l) => l.textContent?.trim());
 
   async function abrir(tipo: TipoOpcao): Promise<void> {
     TestBed.configureTestingModule({
@@ -53,10 +54,10 @@ describe('CampusPage', () => {
   }
 
   /** Responde ao alerta seguinte e guarda a mensagem do toast. */
-  function responder(role: string, valor?: string) {
+  function responder(role: string, valor?: string, pisos?: string) {
     vi.spyOn(TestBed.inject(AlertController), 'create').mockResolvedValue({
       present: () => Promise.resolve(),
-      onDidDismiss: () => Promise.resolve({ role, data: { values: { valor } } }),
+      onDidDismiss: () => Promise.resolve({ role, data: { values: { valor, pisos } } }),
     } as unknown as HTMLIonAlertElement);
     return vi
       .spyOn(TestBed.inject(ToastController), 'create')
@@ -65,9 +66,34 @@ describe('CampusPage', () => {
 
   const esperar = () => new Promise((r) => setTimeout(r));
 
-  it('mostra os pisos por ordem, com o 0 como R/C', async () => {
+  const adicionar = () => el().querySelector<HTMLElement>('ion-toolbar ion-buttons[slot="end"] ion-button')?.click();
+
+  it('mostra os pisos do bloco escolhido por ordem, com o 0 como R/C, e os novos ficam nele', async () => {
     await abrir('pisos');
     expect(linhas()).toEqual(['R/C', 'Piso 1']);
+    el()
+      .querySelector('ion-select')
+      ?.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'B' } }));
+    fixture.detectChanges();
+    expect(linhas()).toEqual(['Piso 1']);
+    responder('confirm', '2');
+    adicionar();
+    await esperar();
+    const pedido = http.expectOne(`${url}/pisos`);
+    expect(pedido.request.body).toEqual({ numero: 2, bloco: 'B' });
+    pedido.flush({ campus: CAMPUS });
+  });
+
+  it('um bloco novo diz quantos pisos tem', async () => {
+    await abrir('blocos');
+    expect(linhas()).toEqual(['Bloco A', 'Bloco B']);
+    expect([...el().querySelectorAll('ion-item p')].map((n) => n.textContent)).toEqual(['2 pisos', '1 piso']);
+    responder('confirm', 'D', '3');
+    adicionar();
+    await esperar();
+    const pedido = http.expectOne(`${url}/blocos`);
+    expect(pedido.request.body).toEqual({ nome: 'D', pisos: 3 });
+    pedido.flush({ campus: CAMPUS });
   });
 
   it('muda o nome de uma categoria e mostra o que a API devolve', async () => {
@@ -90,7 +116,7 @@ describe('CampusPage', () => {
     await abrir('salas');
     expect(linhas()).toEqual(['A.0.1']);
     responder('confirm', 'A.0.2');
-    el().querySelector<HTMLElement>('ion-toolbar ion-buttons[slot="end"] ion-button')?.click();
+    adicionar();
     await esperar();
     const pedido = http.expectOne(`${url}/salas`);
     expect(pedido.request.body).toEqual({ nome: 'A.0.2', bloco: 'A', piso: 0 });

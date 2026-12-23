@@ -176,6 +176,7 @@ export const en: Textos = {
     bloco: 'Block',
     piso: 'Floor',
     escolher: 'Choose',
+    escolherBloco: 'Choose a block',
     blocoPisoErro: 'Choose the block and the floor.',
     sala: 'Room (optional)',
     salaDica: 'E.g. A.2.5, Library, 1st floor toilet',
@@ -227,12 +228,21 @@ export const en: Textos = {
     intro: {
       categorias: 'Categories people can choose when reporting an issue.',
       blocos: 'Blocks people can choose when reporting an issue.',
-      pisos: 'Floors people can choose in any block. Floor 0 is the ground floor.',
+      pisos: 'Each block has its own floors. Floor 0 is the ground floor.',
       salas: 'Rooms suggested when reporting. People can always type another one.',
     },
     novo: { categorias: 'New category', blocos: 'New block', pisos: 'New floor', salas: 'New room' },
     mudar: { categorias: 'Edit category', blocos: 'Edit block', pisos: 'Edit floor', salas: 'Edit room' },
-    exemplo: { categorias: 'E.g. Lift', blocos: 'E.g. D', pisos: 'E.g. 4', salas: 'E.g. A.2.5' },
+    exemplo: {
+      categorias: 'E.g. Lift',
+      blocos: 'E.g. D',
+      pisos: 'E.g. 4',
+      salas: 'E.g. A.2.5',
+      totalPisos: 'Number of floors, e.g. 4',
+    },
+    totalPisos: { one: '{{n}} floor', other: '{{n}} floors' },
+    novoBlocoTexto:
+      'Enter the name and how many floors it has, including the ground floor. You can change them later in Floors.',
     mudarTexto: 'Issues already reported change too.',
     mudarOpcao: 'Edit: {{nome}}',
     removerOpcao: 'Remove: {{nome}}',
@@ -240,7 +250,8 @@ export const en: Textos = {
     removerTitulo: 'Remove {{nome}}?',
     removerTexto: {
       categorias: 'It can no longer be chosen. Issues already reported stay as they are.',
-      blocos: 'It can no longer be chosen and its rooms are removed. Issues already reported stay as they are.',
+      blocos:
+        'It can no longer be chosen and its floors and rooms are removed. Issues already reported stay as they are.',
       pisos: 'It can no longer be chosen and its rooms are removed. Issues already reported stay as they are.',
       salas: 'It is no longer suggested. Issues already reported stay as they are.',
     },

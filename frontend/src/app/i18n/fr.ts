@@ -181,6 +181,7 @@ export const fr: Textos = {
     bloco: 'Bloc',
     piso: 'Étage',
     escolher: 'Choisir',
+    escolherBloco: 'Choisis le bloc',
     blocoPisoErro: 'Choisis le bloc et l’étage.',
     sala: 'Salle (facultatif)',
     salaDica: 'Ex. : A.2.5, Bibliothèque, WC du 1er étage',
@@ -233,7 +234,7 @@ export const fr: Textos = {
     intro: {
       categorias: 'Catégories proposées pour signaler une panne.',
       blocos: 'Blocs proposés pour signaler une panne.',
-      pisos: 'Étages proposés dans tous les blocs. L’étage 0 est le RDC.',
+      pisos: 'Chaque bloc a ses propres étages. L’étage 0 est le RDC.',
       salas: 'Salles suggérées lors du signalement. On peut toujours en écrire une autre.',
     },
     novo: { categorias: 'Nouvelle catégorie', blocos: 'Nouveau bloc', pisos: 'Nouvel étage', salas: 'Nouvelle salle' },
@@ -243,7 +244,15 @@ export const fr: Textos = {
       pisos: 'Modifier l’étage',
       salas: 'Modifier la salle',
     },
-    exemplo: { categorias: 'Ex. : Ascenseur', blocos: 'Ex. : D', pisos: 'Ex. : 4', salas: 'Ex. : A.2.5' },
+    exemplo: {
+      categorias: 'Ex. : Ascenseur',
+      blocos: 'Ex. : D',
+      pisos: 'Ex. : 4',
+      salas: 'Ex. : A.2.5',
+      totalPisos: 'Nombre d’étages, ex. : 4',
+    },
+    totalPisos: { one: '{{n}} étage', other: '{{n}} étages' },
+    novoBlocoTexto: 'Écris le nom et le nombre d’étages, RDC compris. Tu pourras les modifier ensuite dans Étages.',
     mudarTexto: 'Les pannes déjà signalées changent aussi.',
     mudarOpcao: 'Modifier : {{nome}}',
     removerOpcao: 'Supprimer : {{nome}}',
@@ -252,7 +261,7 @@ export const fr: Textos = {
     removerTexto: {
       categorias: 'Elle ne pourra plus être choisie. Les pannes déjà signalées restent inchangées.',
       blocos:
-        'Il ne pourra plus être choisi et ses salles seront supprimées. Les pannes déjà signalées restent inchangées.',
+        'Il ne pourra plus être choisi et ses étages et salles seront supprimés. Les pannes déjà signalées restent inchangées.',
       pisos:
         'Il ne pourra plus être choisi et ses salles seront supprimées. Les pannes déjà signalées restent inchangées.',
       salas: 'Elle ne sera plus suggérée. Les pannes déjà signalées restent inchangées.',

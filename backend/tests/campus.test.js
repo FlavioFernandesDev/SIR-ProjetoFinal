@@ -46,6 +46,7 @@ beforeEach(async () => {
 });
 
 const ler = async () => (await request(app).get("/api/campus")).body.campus;
+const pisosDe = (campus, bloco) => campus.pisos.filter((p) => p.bloco === bloco).map((p) => p.numero);
 const pedir = (metodo, rota, corpo, token = tokens.tecnico) =>
   request(app)[metodo](`/api/campus/${rota}`).set("Authorization", token).send(corpo);
 const criarReporte = (local, extra = {}) =>
@@ -64,7 +65,7 @@ describe("campus", () => {
     const campus = await ler();
     assert.equal(campus.categorias.length, 7);
     assert.deepEqual(campus.blocos.map((b) => b.nome), ["A", "B", "C"]);
-    assert.deepEqual(campus.pisos.map((p) => p.numero), [0, 1, 2, 3]);
+    for (const { nome } of campus.blocos) assert.deepEqual(pisosDe(campus, nome), [0, 1, 2, 3]);
     assert.equal(campus.salas.length, 1);
     assert.ok(campus.salas[0].id);
   });
@@ -87,11 +88,54 @@ describe("campus", () => {
     const corpo = { categoria: "Elevador", local: { bloco: "D", piso: -1 } };
     assert.equal((await reportar(corpo)).status, 400);
     assert.equal((await pedir("post", "categorias", { nome: " Elevador " })).status, 201);
-    assert.equal((await pedir("post", "blocos", { nome: "D" })).status, 201);
-    assert.equal((await pedir("post", "pisos", { numero: -1 })).status, 201);
+    assert.equal((await pedir("post", "blocos", { nome: "D", pisos: 2 })).status, 201);
+    assert.equal((await pedir("post", "pisos", { numero: -1, bloco: "D" })).status, 201);
     assert.equal((await reportar(corpo)).status, 201);
     const lista = await request(app).get("/api/reportes").query({ categoria: "Elevador", bloco: "D", piso: -1 });
     assert.equal(lista.status, 200);
+  });
+
+  it("cada bloco tem os seus pisos", async () => {
+    const { status, body } = await pedir("post", "blocos", { nome: "D", pisos: 2 });
+    assert.equal(status, 201);
+    assert.deepEqual(pisosDe(body.campus, "D"), [0, 1]);
+    for (const pisos of [undefined, 0, 52, 1.5, "2"]) {
+      assert.equal((await pedir("post", "blocos", { nome: "E", pisos })).status, 400);
+    }
+    assert.equal((await reportar({ local: { bloco: "D", piso: 3 } })).status, 400);
+    assert.equal((await reportar({ local: { bloco: "D", piso: 1 } })).status, 201);
+    assert.equal((await reportar({ local: { bloco: "A", piso: 3 } })).status, 201);
+    const listar = (query) => request(app).get("/api/reportes").query(query);
+    assert.equal((await listar({ bloco: "D", piso: 3 })).status, 400);
+    assert.equal((await listar({ piso: 3 })).status, 200);
+    assert.equal((await pedir("post", "salas", { nome: "X", bloco: "D", piso: 3 })).status, 400);
+
+    // Mudar ou remover um piso não mexe nos outros blocos.
+    const naoMuda = await criarReporte({ bloco: "A", piso: 1 });
+    const muda = await criarReporte({ bloco: "D", piso: 1 });
+    await pedir("post", "salas", { nome: "A.1.1", bloco: "A", piso: 1 });
+    const doD = body.campus.pisos.filter((p) => p.bloco === "D");
+    const depois = (await pedir("patch", `pisos/${doD[1].id}`, { numero: 3 })).body.campus;
+    assert.deepEqual([pisosDe(depois, "D"), pisosDe(depois, "A")], [[0, 3], [0, 1, 2, 3]]);
+    assert.equal((await Reporte.findById(naoMuda.id)).local.piso, 1);
+    assert.equal((await Reporte.findById(muda.id)).local.piso, 3);
+    const fim = (await pedir("delete", `pisos/${doD[1].id}`)).body.campus;
+    assert.deepEqual([pisosDe(fim, "D"), fim.salas.length], [[0], 1]);
+    assert.equal((await pedir("delete", `pisos/${doD[0].id}`)).status, 409);
+  });
+
+  it("os pisos antes comuns a todos os blocos passam para cada um", async () => {
+    await Campus.collection.insertOne({
+      _id: "campus",
+      __v: 0,
+      categorias: [],
+      blocos: [{ nome: "A" }, { nome: "B" }],
+      pisos: [{ numero: 0 }, { numero: 4 }],
+      salas: [],
+    });
+    await Promise.all([ler(), ler(), ler()]);
+    const campus = await ler();
+    assert.deepEqual([pisosDe(campus, "A"), pisosDe(campus, "B"), campus.pisos.length], [[0, 4], [0, 4], 4]);
   });
 
   it("mudar o nome atualiza os reportes e as salas, e mantém o ícone", async () => {
@@ -104,7 +148,7 @@ describe("campus", () => {
     assert.equal((await pedir("patch", `salas/${sala}`, { nome: "Auditório" })).status, 200);
     await pedir("patch", `categorias/${id("categorias", (c) => c.nome === "Projetor")}`, { nome: "Videoprojetor" });
     await pedir("patch", `blocos/${id("blocos", (b) => b.nome === "A")}`, { nome: "Central" });
-    const { body } = await pedir("patch", `pisos/${id("pisos", (p) => p.numero === 2)}`, { numero: 5 });
+    const { body } = await pedir("patch", `pisos/${id("pisos", (p) => p.bloco === "A" && p.numero === 2)}`, { numero: 5 });
 
     const nova = body.campus.salas.find((s) => s.id === sala);
     assert.deepEqual([nova.nome, nova.bloco, nova.piso], ["Auditório", "Central", 5]);
@@ -126,8 +170,9 @@ describe("campus", () => {
     assert.equal((await pedir("post", "categorias", { nome: "  " })).status, 400);
     assert.equal((await pedir("post", "categorias", { nome: { $ne: 1 } })).status, 400);
     assert.equal((await pedir("post", "categorias", { nome: "x".repeat(31) })).status, 400);
-    assert.equal((await pedir("post", "pisos", { numero: 1.5 })).status, 400);
-    assert.equal((await pedir("post", "pisos", { numero: 99 })).status, 400);
+    assert.equal((await pedir("post", "pisos", { numero: 1.5, bloco: "A" })).status, 400);
+    assert.equal((await pedir("post", "pisos", { numero: 99, bloco: "A" })).status, 400);
+    assert.equal((await pedir("post", "pisos", { numero: 9, bloco: "Z" })).status, 400);
     assert.equal((await pedir("post", "salas", { nome: "X", bloco: "Z", piso: 1 })).status, 400);
     assert.equal((await pedir("post", "outros", { nome: "X" })).status, 404);
     assert.equal((await pedir("patch", "blocos/abc", { nome: "X" })).status, 404);
@@ -146,6 +191,7 @@ describe("campus", () => {
     assert.equal(status, 200);
     assert.deepEqual(body.campus.blocos.map((b) => b.nome), ["B", "C"]);
     assert.deepEqual(body.campus.salas, []);
+    assert.deepEqual(pisosDe(body.campus, "A"), []);
     assert.equal((await request(app).get(`/api/reportes/${reporte.id}`)).body.reporte.local.bloco, "A");
     assert.equal((await reportar({})).status, 400);
 

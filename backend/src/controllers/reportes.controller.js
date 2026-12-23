@@ -44,7 +44,7 @@ function inteiro(valor, nome, minimo, maximo) {
   return numero;
 }
 
-// O piso tem de ser um dos que existem no campus.
+// O piso tem de ser um dos que existem no bloco (ou em algum bloco, se não se filtrar por bloco).
 function pisoDaQuery(valor, pisos) {
   const numero = typeof valor === "string" && valor.trim() !== "" ? Number(valor) : NaN;
   if (!pisos.includes(numero)) {
@@ -59,7 +59,10 @@ async function valoresDoCampus() {
   return {
     categorias: campus.categorias.map((c) => c.nome),
     blocos: campus.blocos.map((b) => b.nome),
-    pisos: campus.pisos.map((p) => p.numero),
+    pisosDe: (bloco) => {
+      const pisos = campus.pisos.filter((p) => !bloco || p.bloco === bloco).map((p) => p.numero);
+      return [...new Set(pisos)].sort((a, b) => a - b);
+    },
   };
 }
 
@@ -124,7 +127,7 @@ async function listarReportes(req, res, filtroExtra = {}) {
   if (bloco) filtro["local.bloco"] = bloco;
 
   if (req.query.piso !== undefined) {
-    filtro["local.piso"] = pisoDaQuery(req.query.piso, campus.pisos);
+    filtro["local.piso"] = pisoDaQuery(req.query.piso, campus.pisosDe(bloco));
   }
 
   const estados = filtroDeVarios(req.query, "estado", Reporte.ESTADOS);
@@ -257,8 +260,9 @@ async function criar(req, res) {
   if (!campus.blocos.includes(reporte.local.bloco)) {
     throw new ErroApi(400, `O bloco tem de ser um destes: ${campus.blocos.join(", ")}`);
   }
-  if (!campus.pisos.includes(reporte.local.piso)) {
-    throw new ErroApi(400, `O piso tem de ser um destes: ${campus.pisos.join(", ")}`);
+  const pisos = campus.pisosDe(reporte.local.bloco);
+  if (!pisos.includes(reporte.local.piso)) {
+    throw new ErroApi(400, `O piso tem de ser um destes: ${pisos.join(", ")}`);
   }
 
   // Ao mesmo tempo, para quem reporta esperar menos. A verificação nunca falha: devolve null.
@@ -409,10 +413,11 @@ async function semelhantes(req, res) {
   }
 
   const campus = await valoresDoCampus();
+  const bloco = filtroDeLista(req.query, "bloco", campus.blocos);
   const filtro = {
     estado: { $nin: [...Reporte.ESTADOS_PRIVADOS, "Resolvido"] },
-    "local.bloco": filtroDeLista(req.query, "bloco", campus.blocos),
-    "local.piso": pisoDaQuery(req.query.piso, campus.pisos),
+    "local.bloco": bloco,
+    "local.piso": pisoDaQuery(req.query.piso, campus.pisosDe(bloco)),
     categoria: filtroDeLista(req.query, "categoria", campus.categorias),
   };
 

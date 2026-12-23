@@ -38,13 +38,17 @@ export class CampusService {
   // Até a resposta chegar usam-se os valores iniciais, para o formulário e os filtros não aparecerem vazios.
   readonly categorias = computed(() => (this.campus()?.categorias ?? CATEGORIAS_INICIAIS).map((c) => c.nome));
   readonly blocos = computed(() => this.campus()?.blocos.map((b) => b.nome) ?? BLOCOS_INICIAIS);
-  readonly pisos = computed(
-    () =>
-      this.campus()
-        ?.pisos.map((p) => p.numero)
-        .sort((a, b) => a - b) ?? PISOS_INICIAIS,
-  );
   readonly salas = computed(() => this.campus()?.salas ?? []);
+
+  /** Os pisos de um bloco, por ordem. */
+  pisosDe(bloco: string): readonly number[] {
+    const campus = this.campus();
+    if (!campus) return PISOS_INICIAIS;
+    return campus.pisos
+      .filter((p) => p.bloco === bloco)
+      .map((p) => p.numero)
+      .sort((a, b) => a - b);
+  }
 
   /** Nome do ícone de uma categoria. As que os técnicos criam, e as que já não existem, têm o de "Outro". */
   icone(categoria: string): string {

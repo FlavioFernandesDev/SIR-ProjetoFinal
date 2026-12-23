@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { obterCampus, iguais } = require("../models/Campus");
+const { obterCampus, iguais, PISO_MAX } = require("../models/Campus");
 const Reporte = require("../models/Reporte");
 const ErroApi = require("../utils/ErroApi");
 
@@ -20,6 +20,15 @@ function lerNumero(corpo) {
   return corpo.numero;
 }
 
+// Um bloco novo diz quantos pisos tem, a contar do R/C (0).
+function lerTotalPisos(corpo) {
+  const maximo = PISO_MAX + 1;
+  if (!Number.isInteger(corpo.pisos) || corpo.pisos < 1 || corpo.pisos > maximo) {
+    throw new ErroApi(400, `O número de pisos tem de estar entre 1 e ${maximo}`);
+  }
+  return corpo.pisos;
+}
+
 function lerItem(campus, tipo, id) {
   const item = mongoose.isValidObjectId(id) ? campus[tipo].id(id) : null;
   if (!item) throw new ErroApi(404, "Esta opção já não existe");
@@ -29,7 +38,7 @@ function lerItem(campus, tipo, id) {
 function impedirRepetido(campus, tipo, novo, atual) {
   const repetido = campus[tipo].some((outro) => {
     if (outro === atual) return false;
-    if (tipo === "pisos") return outro.numero === novo.numero;
+    if (tipo === "pisos") return outro.bloco === novo.bloco && outro.numero === novo.numero;
     if (tipo === "salas" && (outro.bloco !== novo.bloco || outro.piso !== novo.piso)) return false;
     return iguais(outro.nome, novo.nome);
   });
@@ -58,15 +67,20 @@ async function adicionar(req, res) {
 
   const novo = tipo === "pisos" ? { numero: lerNumero(corpo) } : { nome: lerNome(corpo) };
   if (tipo === "salas") {
-    if (!campus.blocos.some((b) => b.nome === corpo.bloco) || !campus.pisos.some((p) => p.numero === corpo.piso)) {
+    if (!campus.pisos.some((p) => p.bloco === corpo.bloco && p.numero === corpo.piso)) {
       throw new ErroApi(400, "O bloco ou o piso não existe");
     }
     novo.bloco = corpo.bloco;
     novo.piso = corpo.piso;
+  } else if (tipo === "pisos") {
+    if (!campus.blocos.some((b) => b.nome === corpo.bloco)) throw new ErroApi(400, "O bloco não existe");
+    novo.bloco = corpo.bloco;
   }
+  const totalPisos = tipo === "blocos" ? lerTotalPisos(corpo) : 0;
   impedirRepetido(campus, tipo, novo);
 
   campus[tipo].push(novo);
+  for (let numero = 0; numero < totalPisos; numero++) campus.pisos.push({ numero, bloco: novo.nome });
   await guardar(campus);
   res.status(201).json({ campus });
 }
@@ -89,18 +103,18 @@ async function alterar(req, res) {
   if (tipo === "pisos") {
     const antigo = item.numero;
     const numero = lerNumero(corpo);
-    impedirRepetido(campus, tipo, { numero }, item);
+    impedirRepetido(campus, tipo, { numero, bloco: item.bloco }, item);
     item.numero = numero;
-    for (const sala of campus.salas) if (sala.piso === antigo) sala.piso = numero;
+    for (const sala of campus.salas) if (sala.bloco === item.bloco && sala.piso === antigo) sala.piso = numero;
     await guardar(campus);
-    await atualizarReportes({ "local.piso": antigo }, { "local.piso": numero });
+    await atualizarReportes({ "local.bloco": item.bloco, "local.piso": antigo }, { "local.piso": numero });
   } else {
     const antigo = item.nome;
     const nome = lerNome(corpo);
     impedirRepetido(campus, tipo, { nome, bloco: item.bloco, piso: item.piso }, item);
     item.nome = nome;
     if (tipo === "blocos") {
-      for (const sala of campus.salas) if (sala.bloco === antigo) sala.bloco = nome;
+      for (const filho of [...campus.pisos, ...campus.salas]) if (filho.bloco === antigo) filho.bloco = nome;
     }
     await guardar(campus);
     if (tipo === "categorias") {
@@ -122,13 +136,19 @@ async function remover(req, res) {
   const tipo = lerTipo(req);
   const campus = await obterCampus();
   const item = lerItem(campus, tipo, req.params.id);
-  // Sem nenhuma categoria, bloco ou piso ninguém conseguia reportar.
-  if (tipo !== "salas" && campus[tipo].length === 1) {
+  // Sem nenhuma categoria ou bloco, ou num bloco sem pisos, ninguém conseguia reportar.
+  const restantes = tipo === "pisos" ? campus.pisos.filter((p) => p.bloco === item.bloco) : campus[tipo];
+  if (tipo !== "salas" && restantes.length === 1) {
     throw new ErroApi(409, "Tem de ficar pelo menos uma opção");
   }
 
-  if (tipo === "blocos") campus.salas = campus.salas.filter((s) => s.bloco !== item.nome);
-  if (tipo === "pisos") campus.salas = campus.salas.filter((s) => s.piso !== item.numero);
+  if (tipo === "blocos") {
+    campus.pisos = campus.pisos.filter((p) => p.bloco !== item.nome);
+    campus.salas = campus.salas.filter((s) => s.bloco !== item.nome);
+  }
+  if (tipo === "pisos") {
+    campus.salas = campus.salas.filter((s) => s.bloco !== item.bloco || s.piso !== item.numero);
+  }
   item.deleteOne();
   await guardar(campus);
   res.json({ campus });
