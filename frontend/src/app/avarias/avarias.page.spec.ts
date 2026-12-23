@@ -77,17 +77,32 @@ describe('AvariasPage', () => {
     expect(pedido.params.get('limite')).toBe('100');
     expect(pedido.params.has('categoria')).toBe(false);
     expect(titulos()).toEqual(['Ar condicionado não arrefece', 'Projetor sem cabo HDMI', 'Wi-Fi lento']);
-    expect(el().textContent).toContain('3 avarias, primeiro as que afetam mais pessoas');
+    expect(el().textContent).toContain('3 avarias');
   });
 
-  it('escolher uma categoria volta a pedir à API com esse filtro', async () => {
+  it('os filtros e a ordem vão para a API, e limpar volta a pedir tudo', async () => {
+    const pagina = fixture.componentInstance as unknown as {
+      alternarCategoria(c: string): void;
+      alternarEstado(e: string): void;
+      ordem: { set(o: string): void };
+      limparFiltros(): void;
+    };
     await responder(reportes);
-    const projetor = [...el().querySelectorAll('ion-chip')].find((c) => c.textContent?.includes('Projetor'));
-    (projetor as HTMLElement).click();
-    const pedido = await responder([reportes[1]]);
-    expect(pedido.params.get('categoria')).toBe('Projetor');
-    expect(projetor?.getAttribute('aria-pressed')).toBe('true');
-    expect(titulos()).toEqual(['Projetor sem cabo HDMI']);
+    pagina.alternarCategoria('Projetor');
+    pagina.alternarCategoria('Wi-Fi');
+    pagina.alternarEstado('Em Curso');
+    pagina.ordem.set('recentes');
+    const { params } = await responder([reportes[1]]);
+    expect(params.getAll('categoria')).toEqual(['Projetor', 'Wi-Fi']);
+    expect(params.getAll('estado')).toEqual(['Em Curso']);
+    expect(params.get('ordem')).toBe('recentes');
+    expect(el().querySelector('#avarias-filtrar ion-badge')?.textContent).toBe('3');
+
+    pagina.alternarCategoria('Wi-Fi'); // outra vez tira-o
+    expect((await responder([reportes[1]])).params.getAll('categoria')).toEqual(['Projetor']);
+    pagina.limparFiltros();
+    expect((await responder(reportes)).params.has('categoria')).toBe(false);
+    expect(el().querySelector('#avarias-filtrar ion-badge')).toBeNull();
   });
 
   it('a pesquisa filtra por título, sala e sem ligar a acentos', async () => {

@@ -63,7 +63,7 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 | PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota opcional. Fica registado no histórico |
 
 Filtros da lista (todos opcionais, combináveis): `?bloco=A|B|C`, `?piso=0..3`, `?estado=Em Revisão|Pendente|Em Curso|Resolvido`,
-`?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. Paginação: `?pagina=1&limite=20` (máx. 100).
+`?categoria=Wi-Fi|Projetor|Tomada|Casa de banho|Ar condicionado|Porta|Outro`. `estado` e `categoria` podem repetir-se para pedir vários (`?estado=Pendente&estado=Em Curso`). Ordem: `?ordem=votos|recentes|antigos` (por omissão `votos`). Paginação: `?pagina=1&limite=20` (máx. 100).
 A resposta é `{ total, pagina, limite, reportes }`.
 
 **O reporte é anónimo**, como foi dito no pitch: a lista e o detalhe públicas não devolvem o `autor`, e no histórico só aparece o nome de quem é técnico. Para o ecrã "Os meus" usar `/api/reportes/meus`.

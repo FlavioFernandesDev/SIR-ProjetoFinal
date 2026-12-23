@@ -56,6 +56,17 @@ export interface ReporteDetalhe extends Reporte {
   historico: EntradaHistorico[];
 }
 
+/** Ordem da lista (?ordem= na API). */
+export const ORDENS = ['votos', 'recentes', 'antigos'] as const;
+export type Ordem = (typeof ORDENS)[number];
+
+/** Filtros e ordem da lista; uma lista vazia não filtra. */
+export interface Filtros {
+  categorias: readonly Categoria[];
+  estados: readonly Estado[];
+  ordem: Ordem;
+}
+
 /** Resposta de GET /api/reportes. */
 export interface ListaReportes {
   total: number;

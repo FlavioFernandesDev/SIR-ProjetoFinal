@@ -23,49 +23,87 @@
         (ionInput)="pesquisar($event)"
         [attr.aria-label]="'avarias.procurar' | translate"
       />
-      } @if (auth.tecnico()) {
-      <ion-segment
-        [value]="estado() ?? 'todos'"
-        [attr.aria-label]="'tecnico.filtrar' | translate"
-        (ionChange)="escolherEstado($event.detail.value)"
-      >
-        <ion-segment-button value="todos">
-          <ion-label>{{ 'tecnico.todos' | translate }}</ion-label>
-        </ion-segment-button>
-        @for (e of estados; track e) {
-        <ion-segment-button [value]="e">
-          <ion-label>{{ 'estados.' + e | translate }}</ion-label>
-        </ion-segment-button>
-        }
-      </ion-segment>
       }
 
-      <div class="categorias" role="group" [attr.aria-label]="'avarias.filtrar' | translate">
-        <ion-chip
-          role="button"
-          tabindex="0"
-          [attr.aria-pressed]="categoria() === null"
-          (click)="escolherCategoria(null)"
-          (keydown.enter)="escolherCategoria(null)"
-          (keydown.space)="$event.preventDefault(); escolherCategoria(null)"
-        >
-          <ng-icon name="lucideLayoutGrid" size="16" aria-hidden="true" />
-          {{ 'avarias.todas' | translate }}
-        </ion-chip>
-        @for (c of categorias; track c) {
-        <ion-chip
-          role="button"
-          tabindex="0"
-          [attr.aria-pressed]="categoria() === c"
-          (click)="escolherCategoria(c)"
-          (keydown.enter)="escolherCategoria(c)"
-          (keydown.space)="$event.preventDefault(); escolherCategoria(c)"
-        >
-          <ng-icon [name]="iconeCategoria[c]" size="16" aria-hidden="true" />
-          {{ 'categorias.' + c | translate }}
-        </ion-chip>
-        }
+      <div class="botoes">
+        <ion-button id="avarias-filtrar" fill="outline" aria-haspopup="true">
+          <ng-icon name="lucideListFilter" size="16" aria-hidden="true" />
+          {{ 'avarias.filtrar' | translate }} @if (numeroFiltros(); as n) {
+          <ion-badge color="primary">{{ n }}</ion-badge>
+          }
+        </ion-button>
+        <ion-button id="avarias-ordenar" fill="outline" aria-haspopup="true">
+          <ng-icon name="lucideArrowDownUp" size="16" aria-hidden="true" />
+          <span class="fmc-sr-only">{{ 'avarias.ordenar' | translate }}: </span>
+          {{ 'avarias.ordens.' + ordem() | translate }}
+        </ion-button>
       </div>
+
+      <ion-popover class="menu-filtros" trigger="avarias-filtrar" side="bottom" alignment="start">
+        <ng-template>
+          <ion-content>
+            <ion-list lines="none">
+              <ion-list-header>{{ 'avarias.estado' | translate }}</ion-list-header>
+              @for (e of opcoesEstado; track e) {
+              <ion-item>
+                <ion-checkbox
+                  labelPlacement="end"
+                  justify="start"
+                  [checked]="estados().includes(e)"
+                  (ionChange)="alternarEstado(e)"
+                >
+                  {{ 'estados.' + e | translate }}
+                </ion-checkbox>
+              </ion-item>
+              }
+              <ion-list-header>{{ 'avarias.categoria' | translate }}</ion-list-header>
+              @for (c of opcoesCategoria; track c) {
+              <ion-item>
+                <ion-checkbox
+                  labelPlacement="end"
+                  justify="start"
+                  [checked]="categorias().includes(c)"
+                  (ionChange)="alternarCategoria(c)"
+                >
+                  {{ 'categorias.' + c | translate }}
+                </ion-checkbox>
+              </ion-item>
+              }
+            </ion-list>
+          </ion-content>
+          <ion-footer>
+            <ion-button fill="clear" expand="block" [disabled]="numeroFiltros() === 0" (click)="limparEscolhas()">
+              {{ 'avarias.limparFiltros' | translate }}
+            </ion-button>
+          </ion-footer>
+        </ng-template>
+      </ion-popover>
+
+      <ion-popover
+        class="menu-ordem"
+        trigger="avarias-ordenar"
+        side="bottom"
+        alignment="start"
+        [dismissOnSelect]="true"
+      >
+        <ng-template>
+          <ion-list lines="none">
+            <ion-radio-group
+              [value]="ordem()"
+              (ionChange)="ordem.set($event.detail.value)"
+              [attr.aria-label]="'avarias.ordenar' | translate"
+            >
+              @for (o of ordens; track o) {
+              <ion-item>
+                <ion-radio labelPlacement="end" justify="start" [value]="o"
+                  >{{ 'avarias.ordens.' + o | translate }}</ion-radio
+                >
+              </ion-item>
+              }
+            </ion-radio-group>
+          </ion-list>
+        </ng-template>
+      </ion-popover>
     </div>
 
     <!-- Resultados -->

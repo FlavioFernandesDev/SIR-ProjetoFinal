@@ -16,6 +16,23 @@ function filtroDeLista(query, nome, valores) {
   return valor;
 }
 
+// Um ou vários valores: ?estado=Pendente&estado=Em Curso. Devolve sempre uma lista, ou undefined sem filtro.
+function filtroDeVarios(query, nome, valores) {
+  if (query[nome] === undefined) return undefined;
+  const pedidos = [query[nome]].flat();
+  if (pedidos.length === 0 || !pedidos.every((v) => typeof v === "string" && valores.includes(v))) {
+    throw new ErroApi(400, `${nome} inválido. Valores possíveis: ${valores.join(", ")}`);
+  }
+  return pedidos;
+}
+
+// Ordem das listas (?ordem=); o _id desempata para a paginação ser sempre igual.
+const ORDENS = {
+  votos: { totalVotos: -1, createdAt: -1, _id: -1 },
+  recentes: { createdAt: -1, _id: -1 },
+  antigos: { createdAt: 1, _id: 1 },
+};
+
 function inteiro(valor, nome, minimo, maximo) {
   const numero = typeof valor === "string" && valor.trim() !== "" ? Number(valor) : NaN;
   if (!Number.isInteger(numero) || numero < minimo || numero > maximo) {
@@ -76,11 +93,13 @@ async function listarReportes(req, res, filtroExtra = {}) {
     filtro["local.piso"] = inteiro(req.query.piso, "piso", Reporte.PISO_MIN, Reporte.PISO_MAX);
   }
 
-  const estado = filtroDeLista(req.query, "estado", Reporte.ESTADOS);
-  if (estado) filtro.estado = estado;
+  const estados = filtroDeVarios(req.query, "estado", Reporte.ESTADOS);
+  if (estados) filtro.estado = { $in: estados };
 
-  const categoria = filtroDeLista(req.query, "categoria", Reporte.CATEGORIAS);
-  if (categoria) filtro.categoria = categoria;
+  const categorias = filtroDeVarios(req.query, "categoria", Reporte.CATEGORIAS);
+  if (categorias) filtro.categoria = { $in: categorias };
+
+  const ordem = filtroDeLista(req.query, "ordem", Object.keys(ORDENS)) ?? "votos";
 
   const pagina = req.query.pagina === undefined ? 1 : inteiro(req.query.pagina, "pagina", 1, Number.MAX_SAFE_INTEGER);
   const limite =
@@ -91,7 +110,7 @@ async function listarReportes(req, res, filtroExtra = {}) {
     Reporte.find(filtro)
       // O reporte é anónimo: o autor nunca sai na API pública.
       .select("-historico -votos -autor")
-      .sort({ totalVotos: -1, createdAt: -1, _id: -1 })
+      .sort(ORDENS[ordem])
       .skip((pagina - 1) * limite)
       .limit(limite),
   ]);
@@ -101,7 +120,7 @@ async function listarReportes(req, res, filtroExtra = {}) {
 
 // Os reportes por aprovar não entram na lista; os técnicos pedem-nos à parte, com ?estado=Em Revisão.
 async function listar(req, res) {
-  if (req.query.estado === "Em Revisão" && !eTecnico(req.utilizador)) {
+  if ([req.query.estado].flat().includes("Em Revisão") && !eTecnico(req.utilizador)) {
     throw new ErroApi(403, "Só os técnicos veem os reportes por aprovar");
   }
   return listarReportes(req, res, { estado: { $ne: "Em Revisão" } });

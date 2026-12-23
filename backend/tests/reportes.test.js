@@ -151,6 +151,24 @@ describe("GET /api/reportes", () => {
     );
   });
 
+  it("aceita vários estados e categorias e muda a ordem", async () => {
+    await criarNaBd({ titulo: "Antigo", categoria: "Porta", votos: votantes(2), createdAt: new Date("2026-01-01") });
+    await criarNaBd({ titulo: "Meio", categoria: "Wi-Fi", estado: "Em Curso", createdAt: new Date("2026-02-01") });
+    await criarNaBd({ titulo: "Novo", estado: "Resolvido", votos: votantes(1), createdAt: new Date("2026-03-01") });
+    const pedir = async (query) => (await request(app).get(`/api/reportes?${query}`)).body.reportes.map((r) => r.titulo);
+
+    assert.deepEqual(await pedir("estado=Pendente&estado=Resolvido"), ["Antigo", "Novo"]);
+    assert.deepEqual(await pedir("categoria=Wi-Fi&categoria=Porta&ordem=recentes"), ["Meio", "Antigo"]);
+    assert.deepEqual(await pedir("ordem=antigos"), ["Antigo", "Meio", "Novo"]);
+    assert.deepEqual(await pedir("ordem=recentes"), ["Novo", "Meio", "Antigo"]);
+
+    const revisao = encodeURIComponent("Em Revisão");
+    assert.equal((await request(app).get(`/api/reportes?estado=Pendente&estado=${revisao}`)).status, 403);
+    for (const mau of ["ordem=x", "estado=Pendente&estado=x"]) {
+      assert.equal((await request(app).get(`/api/reportes?${mau}`)).status, 400, mau);
+    }
+  });
+
   it("não expõe quem votou, o histórico nem o autor", async () => {
     await criarNaBd({ votos: votantes(2) });
 

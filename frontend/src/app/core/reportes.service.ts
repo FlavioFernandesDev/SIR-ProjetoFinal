@@ -5,7 +5,7 @@ import { firstValueFrom, map, type Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 import { AuthService } from './auth.service';
-import type { Categoria, Estado, ListaReportes, Local, NovoReporte, Reporte, ReporteDetalhe } from './modelos';
+import type { Categoria, Estado, Filtros, ListaReportes, Local, NovoReporte, Reporte, ReporteDetalhe } from './modelos';
 
 /** A API devolve no máximo 100 por página. */
 export const LIMITE_LISTA = 100;
@@ -26,21 +26,18 @@ export class ReportesService {
   });
 
   /**
-   * Lista de reportes que se volta a pedir sozinha quando a categoria muda
+   * Lista de reportes que se volta a pedir sozinha quando os filtros ou a ordem mudam
    * (ou depois de criar/votar, ou de entrar/sair: o "já votei" depende da sessão). Tem de ser criada num campo de um componente.
    */
-  lista(
-    categoria: () => Categoria | null,
-    estado: () => Estado | null = () => null,
-  ): HttpResourceRef<ListaReportes | undefined> {
+  lista(filtros: () => Filtros): HttpResourceRef<ListaReportes | undefined> {
     return httpResource<ListaReportes>(() => {
       this.versao();
       this.auth.utilizador();
-      const params: Record<string, string | number> = { limite: LIMITE_LISTA };
-      const escolhida = categoria();
-      if (escolhida) params['categoria'] = escolhida;
-      const doEstado = estado();
-      if (doEstado) params['estado'] = doEstado;
+      const { categorias, estados, ordem } = filtros();
+      const params: Record<string, string | number | readonly string[]> = { limite: LIMITE_LISTA };
+      if (categorias.length) params['categoria'] = categorias;
+      if (estados.length) params['estado'] = estados;
+      if (ordem !== 'votos') params['ordem'] = ordem; // por votos é o que a API faz por omissão
       return { url: this.url, params };
     });
   }

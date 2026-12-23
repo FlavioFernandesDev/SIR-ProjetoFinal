@@ -32,8 +32,15 @@ const parametrosLista = [
     minimum: Reporte.PISO_MIN,
     maximum: Reporte.PISO_MAX,
   }),
-  filtro("estado", "Filtra por estado", { type: "string", enum: Reporte.ESTADOS }),
-  filtro("categoria", "Filtra por categoria", { type: "string", enum: Reporte.CATEGORIAS }),
+  filtro("estado", "Filtra por estado (pode repetir-se)", {
+    type: "array",
+    items: { type: "string", enum: Reporte.ESTADOS },
+  }),
+  filtro("categoria", "Filtra por categoria (pode repetir-se)", {
+    type: "array",
+    items: { type: "string", enum: Reporte.CATEGORIAS },
+  }),
+  filtro("ordem", "Ordem da lista", { type: "string", enum: ["votos", "recentes", "antigos"], default: "votos" }),
   filtro("pagina", "Número da página (a começar em 1)", { type: "integer", minimum: 1, default: 1 }),
   filtro("limite", "Reportes por página", { type: "integer", minimum: 1, maximum: 100, default: 20 }),
 ];
@@ -496,7 +503,7 @@ module.exports = {
         parameters: [
           { ...parametrosLista[0], required: true },
           { ...parametrosLista[1], required: true },
-          { ...parametrosLista[3], required: true },
+          { ...filtro("categoria", "Categoria", { type: "string", enum: Reporte.CATEGORIAS }), required: true },
           filtro("sala", "Sala (opcional)", { type: "string", example: "A.2.5" }),
         ],
         responses: {

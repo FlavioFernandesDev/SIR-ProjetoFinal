@@ -1,26 +1,30 @@
 import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import {
+  IonBadge,
   IonButton,
-  IonChip,
+  IonCheckbox,
   IonContent,
+  IonFooter,
+  IonItem,
+  IonList,
+  IonListHeader,
+  IonPopover,
+  IonRadio,
+  IonRadioGroup,
   IonRefresher,
-  IonLabel,
   IonRefresherContent,
   IonSearchbar,
-  IonSegment,
-  IonSegmentButton,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLayoutGrid, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
+import { lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '../core/auth.service';
 import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
-import { CATEGORIAS, type Categoria, type Estado, type Reporte } from '../core/modelos';
+import { CATEGORIAS, ORDENS, type Categoria, type Estado, type Ordem, type Reporte } from '../core/modelos';
 import { PesquisaService } from '../core/pesquisa.service';
 import { ReportesService } from '../core/reportes.service';
-import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { normalizar } from '../shared/formatos';
 import { HeaderComponent } from '../shared/header.component';
 import { MudarEstadoComponent } from '../shared/mudar-estado.component';
@@ -33,15 +37,20 @@ import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
   templateUrl: 'avarias.page.html',
   styleUrls: ['avarias.page.scss'],
   imports: [
+    IonBadge,
+    IonButton,
+    IonCheckbox,
     IonContent,
+    IonFooter,
+    IonItem,
+    IonList,
+    IonListHeader,
+    IonPopover,
+    IonRadio,
+    IonRadioGroup,
     IonRefresher,
     IonRefresherContent,
-    IonLabel,
     IonSearchbar,
-    IonSegment,
-    IonSegmentButton,
-    IonChip,
-    IonButton,
     NgIcon,
     TranslatePipe,
     ReporteCardComponent,
@@ -49,31 +58,36 @@ import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
     HeaderComponent,
     MudarEstadoComponent,
   ],
-  viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideLayoutGrid, lucideSearchX, lucideTriangleAlert })],
+  viewProviders: [provideIcons({ lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideTriangleAlert })],
 })
 export class AvariasPage {
   private readonly idioma = inject(IdiomaService);
   protected readonly auth = inject(AuthService);
 
-  protected readonly categorias = CATEGORIAS;
-  protected readonly iconeCategoria = ICONE_CATEGORIA;
+  protected readonly opcoesCategoria = CATEGORIAS;
+  /** Os que estão por aprovar têm a sua página, só para os técnicos. */
+  protected readonly opcoesEstado: Estado[] = ['Pendente', 'Em Curso', 'Resolvido'];
+  protected readonly ordens = ORDENS;
   protected readonly esqueletos = [1, 2, 3, 4, 5, 6];
 
-  /** Filtro por categoria: é feito pela API. */
-  protected readonly categoria = signal<Categoria | null>(null);
+  /** Os filtros e a ordem são feitos pela API. Sem nada escolhido mostra tudo. */
+  protected readonly categorias = signal<readonly Categoria[]>([]);
+  protected readonly estados = signal<readonly Estado[]>([]);
+  protected readonly ordem = signal<Ordem>('votos');
+  protected readonly numeroFiltros = computed(() => this.categorias().length + this.estados().length);
+
   /** Pesquisa por texto: a API ainda não a tem, por isso é feita aqui sobre os reportes recebidos. */
   protected readonly pesquisa = inject(PesquisaService).termo;
   /** No desktop a pesquisa está na barra do topo. */
   protected readonly ecra = inject(EcraService);
 
-  /** Filtro por estado, só para os técnicos (os por aprovar têm a sua página). */
-  protected readonly estados: Estado[] = ['Pendente', 'Em Curso', 'Resolvido'];
-  private readonly estadoEscolhido = signal<Estado | null>(null);
-  protected readonly estado = computed(() => (this.auth.tecnico() ? this.estadoEscolhido() : null));
+  protected readonly lista = inject(ReportesService).lista(() => ({
+    categorias: this.categorias(),
+    estados: this.estados(),
+    ordem: this.ordem(),
+  }));
 
-  protected readonly lista = inject(ReportesService).lista(this.categoria, this.estado);
-
-  /** Guarda a última lista recebida, para não piscar enquanto se carrega a próxima categoria. */
+  /** Guarda a última lista recebida, para não piscar enquanto se carrega a próxima. */
   private readonly ultimaLista = linkedSignal<Reporte[] | undefined, Reporte[] | undefined>({
     source: () => (this.lista.hasValue() ? this.lista.value().reportes : undefined),
     computation: (nova, anterior) => nova ?? anterior?.value,
@@ -100,9 +114,7 @@ export class AvariasPage {
     );
   });
 
-  protected readonly temFiltros = computed(
-    () => this.categoria() !== null || this.estado() !== null || this.pesquisa().trim() !== '',
-  );
+  protected readonly temFiltros = computed(() => this.numeroFiltros() > 0 || this.pesquisa().trim() !== '');
 
   protected readonly resumo = computed(() => {
     const n = this.reportes().length;
@@ -121,12 +133,17 @@ export class AvariasPage {
     });
   }
 
-  protected escolherCategoria(categoria: Categoria | null): void {
-    this.categoria.set(categoria);
+  protected alternarCategoria(categoria: Categoria): void {
+    this.categorias.update((lista) => alternar(lista, categoria));
   }
 
-  protected escolherEstado(valor: unknown): void {
-    this.estadoEscolhido.set(this.estados.find((e) => e === valor) ?? null);
+  protected alternarEstado(estado: Estado): void {
+    this.estados.update((lista) => alternar(lista, estado));
+  }
+
+  protected limparEscolhas(): void {
+    this.categorias.update((lista) => (lista.length ? [] : lista)); // já vazia: não volta a pedir a lista
+    this.estados.update((lista) => (lista.length ? [] : lista));
   }
 
   protected pesquisar(evento: CustomEvent<{ value?: string | null }>): void {
@@ -134,8 +151,7 @@ export class AvariasPage {
   }
 
   protected limparFiltros(): void {
-    this.categoria.set(null);
-    this.estadoEscolhido.set(null);
+    this.limparEscolhas();
     this.pesquisa.set('');
   }
 
@@ -143,4 +159,9 @@ export class AvariasPage {
     this.refresher = evento.target as HTMLIonRefresherElement;
     this.lista.reload();
   }
+}
+
+/** Junta o valor à lista ou, se já lá estiver, tira-o. */
+function alternar<T>(lista: readonly T[], valor: T): readonly T[] {
+  return lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor];
 }

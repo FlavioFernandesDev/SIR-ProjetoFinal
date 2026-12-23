@@ -17,32 +17,50 @@ ion-searchbar {
   max-width: 560px;
 }
 
-ion-segment {
-  max-width: 560px;
-}
-
-/* Chips numa linha que desliza para o lado no telemóvel. */
-.categorias {
+.botoes {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--fmc-space-2);
-  margin: 0 calc(-1 * var(--fmc-space-4));
-  padding: 2px var(--fmc-space-4);
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 
-  &::-webkit-scrollbar {
-    display: none;
+  ion-button {
+    margin: 0;
+  }
+
+  ng-icon {
+    margin-inline-end: var(--fmc-space-2);
+  }
+
+  ion-badge {
+    margin-inline-start: var(--fmc-space-2);
+    border-radius: var(--fmc-radius-full);
   }
 }
 
-/* No desktop há espaço para todos: quebram para a linha seguinte em vez de deslizar. */
-@media (min-width: 768px) {
-  .categorias {
-    flex-wrap: wrap;
-    margin: 0;
-    padding: 2px 0;
-    overflow: visible;
+.menu-filtros {
+  --width: 260px;
+  --max-height: min(600px, 70vh);
+  --offset-y: 4px;
+}
+
+.menu-ordem {
+  --width: 220px;
+  --offset-y: 4px;
+}
+
+.menu-filtros,
+.menu-ordem {
+  ion-item {
+    --min-height: 44px;
+  }
+
+  ion-list-header {
+    padding: var(--fmc-space-3) var(--fmc-space-4) 0;
+  }
+
+  ion-footer {
+    border-top: 1px solid var(--fmc-border);
+    background: var(--fmc-surface);
+    box-shadow: none;
   }
 }
 
