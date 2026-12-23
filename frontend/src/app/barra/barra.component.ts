@@ -13,7 +13,7 @@ import {
   NavController,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLogOut, lucideMegaphone, lucideSettings, lucideUser } from '@ng-icons/lucide';
+import { lucideCirclePlus, lucideLogOut, lucideSettings, lucideUser } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map } from 'rxjs';
 
@@ -46,7 +46,7 @@ const AVARIAS = '/tabs/avarias';
     MarcaComponent,
     NotificacoesComponent,
   ],
-  viewProviders: [provideIcons({ lucideLogOut, lucideMegaphone, lucideSettings, lucideUser })],
+  viewProviders: [provideIcons({ lucideCirclePlus, lucideLogOut, lucideSettings, lucideUser })],
 })
 export class BarraComponent {
   protected readonly auth = inject(AuthService);
