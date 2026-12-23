@@ -56,23 +56,26 @@ describe('GuardarComponent', () => {
     expect([lista.cheio(), detalhe.cheio(), outra.cheio()]).toEqual([true, true, false]);
   });
 
-  it('o número de pessoas que guardaram muda logo ao guardar', async () => {
-    criar(true);
-    const reporte = reporteFalso({ id: '7', totalGuardados: 4, guardado: false });
+  it.each([
+    ['membro', false],
+    ['tecnico', true],
+  ])('o número de pessoas que guardaram, para um %s, aparece: %s', (perfil, aparece) => {
+    criar(true, perfil);
     const contadores = TestBed.createComponent(ContadoresComponent);
-    contadores.componentRef.setInput('reporte', reporte);
-    const total = () => {
-      contadores.detectChanges();
-      return contadores.nativeElement.querySelector('.guardados').textContent;
-    };
-    const marcador = botao(reporte);
-    expect(total()).toContain('Guardada por 4 pessoas');
+    contadores.componentRef.setInput('reporte', reporteFalso({ totalGuardados: 4 }));
+    contadores.detectChanges();
+    const elemento: HTMLElement = contadores.nativeElement;
+    expect(elemento.querySelector('.afetados')).not.toBeNull();
+    expect(elemento.textContent.includes('Guardada por 4 pessoas')).toBe(aparece);
+  });
+
+  it('se a API falhar ao guardar, o marcador volta ao que estava', async () => {
+    criar(true);
+    const marcador = botao(reporteFalso({ id: '7', guardado: false }));
     marcador.tocar();
-    expect(total()).toContain('Guardada por 5 pessoas');
-    // Se a API falhar, volta ao que estava.
+    expect(marcador.cheio()).toBe(true);
     http.expectOne((p) => p.method === 'PUT').flush({}, { status: 500, statusText: 'x' });
-    await contadores.whenStable();
-    expect(total()).toContain('Guardada por 4 pessoas');
+    await vi.waitFor(() => expect(marcador.cheio()).toBe(false));
   });
 
   it('um técnico só vê o ícone cheio no detalhe, sem botão, e nada no cartão', () => {

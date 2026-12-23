@@ -69,15 +69,15 @@ async function contarGuardados(ids) {
   return new Map(contagens.map((c) => [String(c._id), c.total]));
 }
 
-// Junta a cada reporte quantas pessoas o guardaram. Com sessão iniciada, cada reporte diz também se o utilizador já votou (para o botão "Também me afeta")
-// e se o tem nos guardados.
+// Junta a cada reporte, só para os técnicos, quantas pessoas o guardaram. Com sessão iniciada, cada reporte diz também
+// se o utilizador já votou (para o botão "Também me afeta") e se o tem nos guardados.
 // A lista de quem votou nunca sai da API; só se consulta aqui, para o próprio utilizador.
 async function comContagens(reportes, utilizador) {
-  const contagens = await contarGuardados(reportes.map((r) => r._id));
+  const contagens = eTecnico(utilizador) ? await contarGuardados(reportes.map((r) => r._id)) : null;
   const dados = reportes.map((r) => ({
     ...r.toJSON(),
     ...flagsParaTecnicos(r, utilizador),
-    totalGuardados: contagens.get(r.id) ?? 0,
+    ...(contagens && { totalGuardados: contagens.get(r.id) ?? 0 }),
   }));
   if (!utilizador) return dados;
   const votados = await Reporte.find({ _id: { $in: reportes.map((r) => r._id) }, votos: utilizador._id }).distinct(
@@ -172,7 +172,9 @@ async function respostaDetalhe(reporte, utilizador) {
   await reporte.populate("historico.por", "nome perfil");
   const dados = { ...reporte.toJSON(), ...flagsParaTecnicos(reporte, utilizador) };
   delete dados.autor;
-  dados.totalGuardados = (await contarGuardados([reporte._id])).get(reporte.id) ?? 0;
+  if (eTecnico(utilizador)) {
+    dados.totalGuardados = (await contarGuardados([reporte._id])).get(reporte.id) ?? 0;
+  }
   dados.historico = dados.historico.map((entrada) => ({
     ...entrada,
     por: entrada.por?.perfil === "tecnico" ? entrada.por.nome : undefined,

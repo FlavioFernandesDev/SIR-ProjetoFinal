@@ -93,11 +93,6 @@ export class ReportesService {
     return this.auth.autenticado() && (this.guardadosAgora().get(reporte.id) ?? reporte.guardado ?? false);
   }
 
-  /** Quantas pessoas guardaram, já a contar com o que se guardou ou retirou agora. */
-  totalGuardados(reporte: Reporte): number {
-    return (reporte.totalGuardados ?? 0) + Number(this.estaGuardado(reporte)) - Number(reporte.guardado ?? false);
-  }
-
   /** Guarda ou retira dos guardados. Muda logo no ecrã e, se a API falhar, volta ao que estava. */
   async guardar(reporte: Reporte, guardado: boolean): Promise<void> {
     const marcar = (valor: boolean) => this.guardadosAgora.update((mapa) => new Map(mapa).set(reporte.id, valor));

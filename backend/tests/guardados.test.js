@@ -14,6 +14,7 @@ const { gerarToken } = require("../src/utils/token");
 let mongo;
 let ana;
 let rui;
+let tecnico;
 let reporte;
 let outro;
 
@@ -49,8 +50,9 @@ beforeEach(async () => {
   const utilizadores = await User.create([
     { nome: "Ana Costa", email: "ana@exemplo.pt", password: "segura123" },
     { nome: "Rui Silva", email: "rui@exemplo.pt", password: "segura123" },
+    { nome: "Tiago Técnico", email: "tiago@exemplo.pt", password: "segura123", perfil: "tecnico" },
   ]);
-  [ana, rui] = utilizadores.map((u) => `Bearer ${gerarToken(u)}`);
+  [ana, rui, tecnico] = utilizadores.map((u) => `Bearer ${gerarToken(u)}`);
   [reporte, outro] = await Promise.all([criarReporte("Projetor sem HDMI"), criarReporte("Projetor sem luz")]);
 });
 
@@ -103,22 +105,32 @@ describe("guardados", () => {
     assert.equal("guardado" in (await pedir("get", "")).body.reportes[0], false);
   });
 
-  it("mostra a todos quantas pessoas guardaram cada reporte", async () => {
+  it("só os técnicos veem quantas pessoas guardaram cada reporte", async () => {
     await pedir("put", `/${reporte.id}/guardar`, ana);
     await pedir("put", `/${reporte.id}/guardar`, rui);
     await pedir("put", `/${outro.id}/guardar`, rui);
-    for (const token of [undefined, ana]) {
-      const lista = (await pedir("get", "", token)).body.reportes;
+    const semelhantes = "/semelhantes?bloco=A&piso=2&categoria=Projetor";
+    for (const caminho of ["", semelhantes]) {
+      const lista = (await pedir("get", caminho, tecnico)).body.reportes;
       assert.deepEqual(Object.fromEntries(lista.map((r) => [r.id, r.totalGuardados])), {
         [reporte.id]: 2,
         [outro.id]: 1,
       });
-      assert.equal((await pedir("get", `/${reporte.id}`, token)).body.reporte.totalGuardados, 2);
+    }
+    assert.equal((await pedir("get", `/${reporte.id}`, tecnico)).body.reporte.totalGuardados, 2);
+
+    for (const token of [undefined, ana]) {
+      for (const caminho of ["", semelhantes]) {
+        const lista = (await pedir("get", caminho, token)).body.reportes;
+        assert.equal(lista.length, 2);
+        assert.ok(lista.every((r) => !("totalGuardados" in r)));
+      }
+      assert.equal("totalGuardados" in (await pedir("get", `/${reporte.id}`, token)).body.reporte, false);
     }
     await pedir("delete", `/${reporte.id}/guardar`, rui);
     await pedir("delete", `/${outro.id}/guardar`, rui);
-    assert.equal((await pedir("get", `/${reporte.id}`)).body.reporte.totalGuardados, 1);
-    assert.equal((await pedir("get", `/${outro.id}`)).body.reporte.totalGuardados, 0);
+    assert.equal((await pedir("get", `/${reporte.id}`, tecnico)).body.reporte.totalGuardados, 1);
+    assert.equal((await pedir("get", `/${outro.id}`, tecnico)).body.reporte.totalGuardados, 0);
   });
 
   it("funciona em contas criadas antes de haver guardados", async () => {

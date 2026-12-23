@@ -71,7 +71,7 @@ export class DetalhePage {
   protected readonly auth = inject(AuthService);
   private readonly nav = inject(NavController);
   private readonly toasts = inject(ToastController);
-  protected readonly reportes = inject(ReportesService);
+  private readonly reportes = inject(ReportesService);
   protected readonly ecra = inject(EcraService);
   protected readonly idioma = inject(IdiomaService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';

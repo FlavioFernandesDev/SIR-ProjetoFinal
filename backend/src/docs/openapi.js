@@ -167,7 +167,11 @@ module.exports = {
             type: "boolean",
             description: "Só vem com sessão iniciada: se o utilizador já votou (o autor conta sempre como votado)",
           },
-          totalGuardados: { type: "integer", example: 4, description: "Quantas pessoas guardaram o reporte" },
+          totalGuardados: {
+            type: "integer",
+            example: 4,
+            description: "Só vem para técnicos: quantas pessoas guardaram o reporte",
+          },
           guardado: {
             type: "boolean",
             description: "Só vem com sessão iniciada: se o utilizador tem o reporte nos guardados",

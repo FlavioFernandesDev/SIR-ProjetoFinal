@@ -91,7 +91,7 @@ Corpo do `POST` (JSON, sem foto):
 
 ### Guardados
 
-Cada utilizador tem a sua lista de guardados e só ele a vê; o que é público é o número de pessoas que guardaram cada reporte (`totalGuardados`). Com sessão iniciada, a lista, o detalhe e os semelhantes trazem também `guardado: true|false` em cada reporte.
+Cada utilizador tem a sua lista de guardados e só ele a vê. O número de pessoas que guardaram cada reporte (`totalGuardados`) só vem para os técnicos. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem também `guardado: true|false` em cada reporte.
 
 ### Estados (só técnicos)
 

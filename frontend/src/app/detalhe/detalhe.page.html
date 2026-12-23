@@ -6,10 +6,12 @@
     <ion-title>{{ 'detalhe.titulo' | translate }}</ion-title>
     @if (!naoExiste() && reporte(); as r) {
     <ion-buttons slot="end">
-      <span class="guardados" aria-live="polite" [title]="idioma.plural('vezesGuardada', reportes.totalGuardados(r))">
-        <span aria-hidden="true">{{ reportes.totalGuardados(r) }}</span>
-        <span class="fmc-sr-only">{{ idioma.plural('vezesGuardada', reportes.totalGuardados(r)) }}</span>
+      @if (auth.tecnico()) {
+      <span class="guardados" [title]="idioma.plural('vezesGuardada', r.totalGuardados ?? 0)">
+        <span aria-hidden="true">{{ r.totalGuardados ?? 0 }}</span>
+        <span class="fmc-sr-only">{{ idioma.plural('vezesGuardada', r.totalGuardados ?? 0) }}</span>
       </span>
+      }
       <app-guardar [reporte]="r" />
     </ion-buttons>
     }

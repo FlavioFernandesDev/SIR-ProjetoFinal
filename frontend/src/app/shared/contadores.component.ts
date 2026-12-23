@@ -2,11 +2,11 @@ import { Component, computed, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowUp, lucideBookmark } from '@ng-icons/lucide';
 
+import { AuthService } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte } from '../core/modelos';
-import { ReportesService } from '../core/reportes.service';
 
-/** Etiquetas pequenas por cima da foto: quantas pessoas a avaria afeta e quantas a guardaram. */
+/** Etiquetas pequenas por cima da foto: quantas pessoas a avaria afeta e, só para os técnicos, quantas a guardaram. */
 @Component({
   selector: 'app-contadores',
   template: `
@@ -15,11 +15,13 @@ import { ReportesService } from '../core/reportes.service';
       <span aria-hidden="true">{{ reporte().totalVotos }}</span>
       <span class="fmc-sr-only">{{ textoAfetados() }}</span>
     </span>
-    <span class="fmc-tag guardados" [class.guardado]="guardado()" [title]="textoGuardados()">
-      <ng-icon name="lucideBookmark" size="14" aria-hidden="true" />
-      <span aria-hidden="true">{{ totalGuardados() }}</span>
-      <span class="fmc-sr-only">{{ textoGuardados() }}</span>
-    </span>
+    @if (auth.tecnico()) {
+      <span class="fmc-tag guardados" [title]="textoGuardados()">
+        <ng-icon name="lucideBookmark" size="14" aria-hidden="true" />
+        <span aria-hidden="true">{{ totalGuardados() }}</span>
+        <span class="fmc-sr-only">{{ textoGuardados() }}</span>
+      </span>
+    }
   `,
   styles: `
     :host {
@@ -44,12 +46,11 @@ import { ReportesService } from '../core/reportes.service';
   viewProviders: [provideIcons({ lucideArrowUp, lucideBookmark })],
 })
 export class ContadoresComponent {
+  protected readonly auth = inject(AuthService);
   private readonly idioma = inject(IdiomaService);
-  private readonly reportes = inject(ReportesService);
   readonly reporte = input.required<Reporte>();
 
-  protected readonly guardado = computed(() => this.reportes.estaGuardado(this.reporte()));
-  protected readonly totalGuardados = computed(() => this.reportes.totalGuardados(this.reporte()));
+  protected readonly totalGuardados = computed(() => this.reporte().totalGuardados ?? 0);
 
   /** Textos completos para leitores de ecrã e ao passar o rato. */
   protected readonly textoAfetados = computed(() => {
