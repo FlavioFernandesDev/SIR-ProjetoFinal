@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonBackButton,
@@ -25,6 +25,7 @@ import { AuthService } from '../core/auth.service';
 import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte, ReporteDetalhe } from '../core/modelos';
+import { NotificacoesService } from '../core/notificacoes.service';
 import { ReportesService } from '../core/reportes.service';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { mensagemDeErro } from '../shared/erros';
@@ -118,6 +119,22 @@ export class DetalhePage {
   );
 
   protected readonly aVotar = signal(false);
+
+  private readonly notificacoes = inject(NotificacoesService);
+  /** A mudança de estado mais recente desta avaria que foi notificada. */
+  private readonly ultimaMudanca = computed(() => this.notificacoes.lista().find((n) => n.reporte === this.id)?.id);
+
+  constructor() {
+    // Se o estado mudar com a página aberta, volta a pedir os dados: abrir a notificação não cria outra página.
+    effect(() => {
+      const id = this.ultimaMudanca();
+      untracked(() => {
+        const mudanca = this.notificacoes.lista().find((n) => n.id === id);
+        const atual = this.reporte();
+        if (mudanca && atual && mudanca.estado !== atual.estado) this.dados.reload();
+      });
+    });
+  }
 
   protected data(valor: string): string {
     return this.formatoData().format(new Date(valor));

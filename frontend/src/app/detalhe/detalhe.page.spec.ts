@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
@@ -8,6 +9,7 @@ import { NavController, ToastController } from '@ionic/angular';
 import { reporteFalso } from '../../testing/reportes-falsos';
 import { CHAVE_SESSAO } from '../core/auth.service';
 import type { Reporte, ReporteDetalhe } from '../core/modelos';
+import { NotificacoesService, type Notificacao } from '../core/notificacoes.service';
 
 import { DetalhePage } from './detalhe.page';
 
@@ -15,6 +17,7 @@ describe('DetalhePage', () => {
   let fixture: ComponentFixture<DetalhePage>;
   let http: HttpTestingController;
   const toast = vi.fn();
+  const notificacoes = signal<Notificacao[]>([]);
 
   const el = (): HTMLElement => fixture.nativeElement;
   const botao = (): HTMLElement | null => el().querySelector('.votar ion-button');
@@ -29,6 +32,7 @@ describe('DetalhePage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        { provide: NotificacoesService, useValue: { lista: notificacoes } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '7' }) } } },
         {
           provide: ToastController,
@@ -62,10 +66,24 @@ describe('DetalhePage', () => {
   beforeEach(() => {
     localStorage.clear();
     toast.mockClear();
+    notificacoes.set([]);
   });
   afterEach(() => {
     http.verify();
     localStorage.clear();
+  });
+
+  it('volta a pedir os dados quando chega uma mudança de estado desta avaria', async () => {
+    criar(false);
+    await responder();
+    const nova = { id: 'n1', reporte: '8', titulo: 't', estado: 'Em Curso' as const, data: '', lida: false };
+    notificacoes.set([nova]); // de outra avaria
+    TestBed.tick();
+    http.expectNone((p) => p.url.endsWith('/reportes/7'));
+    notificacoes.set([{ ...nova, id: 'n2', reporte: '7' }, nova]);
+    TestBed.tick();
+    await responder({ estado: 'Em Curso' });
+    expect(el().querySelector('.etiquetas .fmc-badge')?.textContent).toContain('Em Curso');
   });
 
   it('mostra todos os dados e o histórico', async () => {

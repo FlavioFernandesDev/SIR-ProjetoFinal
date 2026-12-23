@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NavController } from '@ionic/angular';
 
 import { NotificacoesService } from '../core/notificacoes.service';
 
@@ -15,6 +16,23 @@ describe('NotificacoesComponent', () => {
     const el: HTMLElement = criar().nativeElement;
     expect(el.querySelector('.sino')?.getAttribute('aria-label')).toBe('Notificações');
     expect(el.querySelector('.contador')).toBeNull();
+  });
+
+  it('tocar numa notificação marca-a como lida, fecha o painel e abre a página da avaria', async () => {
+    const fixture = criar();
+    const notificacoes = TestBed.inject(NotificacoesService);
+    const navegar = vi.spyOn(TestBed.inject(NavController), 'navigateForward').mockResolvedValue(true);
+    const data = new Date().toISOString();
+    notificacoes.adicionar({ id: 'n1', reporte: 'r7', titulo: 't', estado: 'Em Curso', lida: false, data });
+    const popover: HTMLIonPopoverElement = fixture.nativeElement.querySelector('ion-popover');
+    const fechar = vi.fn().mockResolvedValue(true);
+    popover.dismiss = fechar;
+    popover.dispatchEvent(new CustomEvent('ionMount'));
+    fixture.detectChanges();
+    popover.querySelector<HTMLElement>('ion-item')!.click();
+    await vi.waitFor(() => expect(navegar).toHaveBeenCalledWith(['/avarias', 'r7']));
+    expect(fechar).toHaveBeenCalled();
+    expect(notificacoes.naoLidas()).toBe(0);
   });
 
   it('mostra quantas notificações há por ler (no máximo "9+")', () => {

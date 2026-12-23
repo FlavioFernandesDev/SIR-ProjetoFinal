@@ -9,6 +9,7 @@ import {
   IonListHeader,
   IonNote,
   IonPopover,
+  NavController,
 } from '@ionic/angular';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell, lucideBellOff } from '@ng-icons/lucide';
@@ -16,7 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
-import { NotificacoesService } from '../core/notificacoes.service';
+import { NotificacoesService, type Notificacao } from '../core/notificacoes.service';
 
 import { haQuantoTempo } from './formatos';
 
@@ -48,6 +49,7 @@ export class NotificacoesComponent {
   protected readonly idioma = inject(IdiomaService);
 
   private readonly ecra = inject(EcraService);
+  private readonly nav = inject(NavController);
 
   protected readonly aberto = signal(false);
   /** O clique que abriu o painel: o popover aparece junto ao botão. */
@@ -67,6 +69,13 @@ export class NotificacoesComponent {
 
   /** No desktop o sino não está sempre no mesmo sítio: o painel alinha-se com ele ao abrir. */
   protected readonly margem = signal<number | null>(null);
+
+  /** Abre a página da avaria. O painel fecha-se antes: ao sair da página o Ionic congela-a e ele ficava aberto. */
+  protected async verAvaria(notificacao: Notificacao, painel: IonPopover): Promise<void> {
+    this.notificacoes.marcarLida(notificacao.id);
+    await painel.dismiss();
+    void this.nav.navigateForward(['/avarias', notificacao.reporte]);
+  }
 
   protected abrir(evento: Event): void {
     const sino = (evento.currentTarget as HTMLElement).getBoundingClientRect();
