@@ -59,11 +59,11 @@ import { mensagemDeErro } from './erros';
       justify-content: center;
       width: 40px;
       height: 40px;
-      color: var(--fmc-guardado-traco);
     }
 
-    .guardado {
-      --color: var(--fmc-guardado-traco);
+    /* No próprio ícone: dentro de uma toolbar o Ionic troca a cor do botão pela da toolbar. */
+    .guardado ng-icon {
+      color: var(--fmc-guardado-traco);
     }
   `,
   imports: [IonButton, NgIcon, TranslatePipe],
