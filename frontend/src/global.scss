@@ -284,6 +284,19 @@ ion-searchbar.sc-ion-searchbar-md-h {
   --placeholder-color: var(--fmc-gray-400);
   --placeholder-opacity: 1;
   padding: 0 !important;
+
+  /* A lupa fica no fim. Com texto escrito, o botão de limpar ocupa o lugar dela. */
+  .searchbar-search-icon.sc-ion-searchbar-md {
+    inset-inline: auto 16px;
+  }
+
+  &.searchbar-has-value .searchbar-search-icon.sc-ion-searchbar-md {
+    display: none;
+  }
+
+  .searchbar-input.sc-ion-searchbar-md {
+    padding-inline-start: var(--fmc-space-4);
+  }
 }
 
 ion-checkbox {
