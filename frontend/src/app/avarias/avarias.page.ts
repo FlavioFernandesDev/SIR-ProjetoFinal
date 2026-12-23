@@ -19,7 +19,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideTriangleAlert } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { AuthService } from '../core/auth.service';
 import { EcraService } from '../core/ecra.service';
 import { IdiomaService } from '../core/idioma.service';
 import { CATEGORIAS, ORDENS, type Categoria, type Estado, type Ordem, type Reporte } from '../core/modelos';
@@ -27,7 +26,6 @@ import { PesquisaService } from '../core/pesquisa.service';
 import { ReportesService } from '../core/reportes.service';
 import { normalizar } from '../shared/formatos';
 import { HeaderComponent } from '../shared/header.component';
-import { MudarEstadoComponent } from '../shared/mudar-estado.component';
 
 import { ReporteCardComponent } from './reporte-card.component';
 import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
@@ -56,13 +54,11 @@ import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
     ReporteCardComponent,
     ReporteEsqueletoComponent,
     HeaderComponent,
-    MudarEstadoComponent,
   ],
   viewProviders: [provideIcons({ lucideArrowDownUp, lucideListFilter, lucideSearchX, lucideTriangleAlert })],
 })
 export class AvariasPage {
   private readonly idioma = inject(IdiomaService);
-  protected readonly auth = inject(AuthService);
 
   protected readonly opcoesCategoria = CATEGORIAS;
   /** Os que estão por aprovar têm a sua página, só para os técnicos. */

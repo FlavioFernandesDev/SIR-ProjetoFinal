@@ -12,19 +12,31 @@ import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
 import { ContadoresComponent } from '../shared/contadores.component';
 import { fotoParaCartao, haQuantoTempo, textoLocal } from '../shared/formatos';
 import { GuardarComponent } from '../shared/guardar.component';
+import { MudarEstadoComponent } from '../shared/mudar-estado.component';
 
 /** Cartão de uma avaria: foto em cima e os detalhes por baixo. Ao tocar abre a página da avaria. */
 @Component({
   selector: 'app-reporte-card',
   templateUrl: 'reporte-card.component.html',
   styleUrls: ['reporte-card.component.scss'],
-  imports: [RouterLink, IonCard, IonRouterLink, NgIcon, TranslatePipe, ContadoresComponent, GuardarComponent],
+  imports: [
+    RouterLink,
+    IonCard,
+    IonRouterLink,
+    NgIcon,
+    TranslatePipe,
+    ContadoresComponent,
+    GuardarComponent,
+    MudarEstadoComponent,
+  ],
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideClock, lucideImageOff, lucideMapPin })],
 })
 export class ReporteCardComponent {
   protected readonly auth = inject(AuthService);
   private readonly idioma = inject(IdiomaService);
   readonly reporte = input.required<Reporte>();
+  /** Mostra aos técnicos o menu para mudar o estado. */
+  readonly acoes = input(false);
 
   /** Se a foto não carregar, mostra-se o mesmo marcador de quando não há foto. */
   protected readonly fotoFalhou = signal(false);

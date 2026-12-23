@@ -104,6 +104,8 @@ export const en: Textos = {
     nadaPorAprovar: 'Nothing to approve',
     nadaPorAprovarTexto: 'When a report looks suspicious, it shows up here.',
     nota: 'Note (optional)',
+    acoes: 'Actions: {{titulo}}',
+    passarA: 'Move to {{estado}}',
     aprovar: { botao: 'Approve', feito: 'Report approved. It is now in the issues.' },
     rejeitar: { botao: 'Reject', titulo: 'Reject this report?', feito: 'Report rejected.' },
     comecar: { botao: 'Start', titulo: 'Start working on this issue?', feito: 'The issue is in progress.' },

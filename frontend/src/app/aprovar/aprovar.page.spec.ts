@@ -118,4 +118,30 @@ describe('aprovar e mudar o estado', () => {
     expect(botaoPara('Resolvido')).toBeNull();
     expect(botaoPara('Rejeitado')).toBeNull();
   });
+
+  it('no menu do cartão mostra as ações de cada estado e envia a escolhida', async () => {
+    const abrir = async (estado: Estado) => {
+      const fixture = TestBed.createComponent(MudarEstadoComponent);
+      fixture.componentRef.setInput('reporte', reporteFalso({ id: '5', estado }));
+      fixture.componentRef.setInput('menu', true);
+      fixture.detectChanges();
+      const popover: HTMLElement | null = fixture.nativeElement.querySelector('ion-popover');
+      popover?.dispatchEvent(new CustomEvent('ionMount'));
+      fixture.detectChanges();
+      return Array.from(popover?.querySelectorAll<HTMLElement>('ion-item') ?? []);
+    };
+    const textos = (itens: HTMLElement[]) => itens.map((i) => i.textContent?.trim());
+
+    expect(textos(await abrir('Em Curso'))).toEqual(['Passar a Resolvido']);
+    expect(await abrir('Resolvido')).toEqual([]);
+
+    const itens = await abrir('Pendente');
+    expect(textos(itens)).toEqual(['Passar a Em Curso', 'Rejeitar']);
+    resposta = { role: 'confirm', data: { values: { nota: '' } } };
+    itens[1].click();
+    await new Promise((r) => setTimeout(r));
+    const pedido = http.expectOne((p) => p.method === 'PATCH');
+    expect(pedido.request.body.estado).toBe('Rejeitado');
+    pedido.flush({ reporte: reporteFalso({ estado: 'Rejeitado' }) });
+  });
 });

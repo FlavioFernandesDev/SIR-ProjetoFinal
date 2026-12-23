@@ -135,12 +135,7 @@
     } @else {
     <div class="grelha" [class.a-atualizar]="aCarregar()">
       @for (reporte of reportes(); track reporte.id) {
-      <div class="fmc-cartao-acao">
-        <app-reporte-card [reporte]="reporte" />
-        @if (auth.tecnico()) {
-        <app-mudar-estado [reporte]="reporte" />
-        }
-      </div>
+      <app-reporte-card [reporte]="reporte" [acoes]="true" />
       }
     </div>
     }

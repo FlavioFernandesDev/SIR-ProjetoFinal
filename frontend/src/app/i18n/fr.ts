@@ -105,6 +105,8 @@ export const fr: Textos = {
     nadaPorAprovar: 'Rien à approuver',
     nadaPorAprovarTexto: 'Quand un signalement semble suspect, il apparaît ici.',
     nota: 'Note (facultatif)',
+    acoes: 'Actions : {{titulo}}',
+    passarA: 'Passer à {{estado}}',
     aprovar: { botao: 'Approuver', feito: 'Signalement approuvé. Il est maintenant dans les pannes.' },
     rejeitar: { botao: 'Rejeter', titulo: 'Rejeter ce signalement ?', feito: 'Signalement rejeté.' },
     comecar: { botao: 'Commencer', titulo: 'Commencer à traiter cette panne ?', feito: 'La panne est en cours.' },

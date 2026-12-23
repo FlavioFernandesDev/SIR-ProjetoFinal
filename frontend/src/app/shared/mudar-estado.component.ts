@@ -1,5 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { AlertController, IonButton, ToastController } from '@ionic/angular';
+import { AlertController, IonButton, IonItem, IonLabel, IonList, IonPopover, ToastController } from '@ionic/angular';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCheck, lucideCircleCheck, lucideEllipsisVertical, lucidePlay, lucideTrash2 } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { IdiomaService } from '../core/idioma.service';
@@ -11,33 +13,67 @@ import { mensagemDeErro } from './erros';
 interface Passo {
   para: Estado;
   chave: 'aprovar' | 'comecar' | 'resolver' | 'rejeitar';
+  icone: string;
 }
 
 /** O passo seguinte de cada estado. Um reporte resolvido ou rejeitado já não tem. */
 const PASSOS: Partial<Record<Estado, Passo>> = {
-  'Em Revisão': { para: 'Pendente', chave: 'aprovar' },
-  Pendente: { para: 'Em Curso', chave: 'comecar' },
-  'Em Curso': { para: 'Resolvido', chave: 'resolver' },
+  'Em Revisão': { para: 'Pendente', chave: 'aprovar', icone: 'lucideCheck' },
+  Pendente: { para: 'Em Curso', chave: 'comecar', icone: 'lucidePlay' },
+  'Em Curso': { para: 'Resolvido', chave: 'resolver', icone: 'lucideCircleCheck' },
 };
 
-const REJEITAR: Passo = { para: 'Rejeitado', chave: 'rejeitar' };
+const REJEITAR: Passo = { para: 'Rejeitado', chave: 'rejeitar', icone: 'lucideTrash2' };
 
 /**
  * Botões dos técnicos para passar um reporte ao estado seguinte ou, antes de começar, para o rejeitar.
  * Só aprovar é imediato; os outros pedem confirmação e uma nota opcional.
+ * Com `menu`, as mesmas ações ficam num menu que abre num botão de três pontos (para os cartões).
  */
 @Component({
   selector: 'app-mudar-estado',
   template: `
-    @if (passo(); as p) {
-      <ion-button expand="block" [size]="tamanho()" [disabled]="aEnviar()" (click)="mudar(p)">
-        {{ 'tecnico.' + p.chave + '.botao' | translate }}
-      </ion-button>
-    }
-    @if (podeRejeitar()) {
-      <ion-button expand="block" fill="outline" [size]="tamanho()" [disabled]="aEnviar()" (click)="mudar(rejeitar)">
-        {{ 'tecnico.rejeitar.botao' | translate }}
-      </ion-button>
+    @if (menu()) {
+      @if (passo(); as p) {
+        <ion-button
+          class="pontos"
+          fill="clear"
+          shape="round"
+          aria-haspopup="true"
+          [id]="'acoes-' + reporte().id"
+          [disabled]="aEnviar()"
+          [attr.aria-label]="'tecnico.acoes' | translate: { titulo: reporte().titulo }"
+        >
+          <ng-icon slot="icon-only" name="lucideEllipsisVertical" size="20" aria-hidden="true" />
+        </ion-button>
+        <ion-popover [trigger]="'acoes-' + reporte().id" side="bottom" alignment="end" [dismissOnSelect]="true">
+          <ng-template>
+            <ion-list lines="none">
+              <ion-item button [detail]="false" (click)="mudar(p)">
+                <ng-icon slot="start" [name]="p.icone" size="18" aria-hidden="true" />
+                <ion-label>{{ 'tecnico.passarA' | translate: { estado: 'estados.' + p.para | translate } }}</ion-label>
+              </ion-item>
+              @if (podeRejeitar()) {
+                <ion-item button class="rejeitar" [detail]="false" (click)="mudar(rejeitar)">
+                  <ng-icon slot="start" [name]="rejeitar.icone" size="18" aria-hidden="true" />
+                  <ion-label>{{ 'tecnico.rejeitar.botao' | translate }}</ion-label>
+                </ion-item>
+              }
+            </ion-list>
+          </ng-template>
+        </ion-popover>
+      }
+    } @else {
+      @if (passo(); as p) {
+        <ion-button expand="block" [size]="tamanho()" [disabled]="aEnviar()" (click)="mudar(p)">
+          {{ 'tecnico.' + p.chave + '.botao' | translate }}
+        </ion-button>
+      }
+      @if (podeRejeitar()) {
+        <ion-button expand="block" fill="outline" [size]="tamanho()" [disabled]="aEnviar()" (click)="mudar(rejeitar)">
+          {{ 'tecnico.rejeitar.botao' | translate }}
+        </ion-button>
+      }
     }
   `,
   styles: `
@@ -50,8 +86,32 @@ const REJEITAR: Passo = { para: 'Rejeitado', chave: 'rejeitar' };
       flex: 1;
       margin: 0;
     }
+
+    /* Sem fundo, como o botão de guardar: o contorno na cor da superfície deixa ver os pontos por cima de qualquer foto. */
+    .pontos {
+      --color: var(--fmc-text);
+      --border-radius: 50%;
+      --background-hover: transparent;
+      --padding-start: 0;
+      --padding-end: 0;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      filter: drop-shadow(0 0 0.5px var(--fmc-surface)) drop-shadow(0 0 0.5px var(--fmc-surface))
+        drop-shadow(0 0 1px var(--fmc-surface));
+    }
+
+    ion-item ng-icon {
+      margin-inline-end: var(--fmc-space-3);
+    }
+
+    .rejeitar {
+      --color: var(--ion-color-danger);
+    }
   `,
-  imports: [IonButton, TranslatePipe],
+  imports: [IonButton, IonItem, IonLabel, IonList, IonPopover, NgIcon, TranslatePipe],
+  viewProviders: [provideIcons({ lucideCheck, lucideCircleCheck, lucideEllipsisVertical, lucidePlay, lucideTrash2 })],
 })
 export class MudarEstadoComponent {
   private readonly alertas = inject(AlertController);
@@ -61,6 +121,7 @@ export class MudarEstadoComponent {
 
   readonly reporte = input.required<Reporte>();
   readonly tamanho = input<'default' | 'large'>('default');
+  readonly menu = input(false);
   /** O reporte já atualizado, com o histórico. */
   readonly mudou = output<ReporteDetalhe>();
 

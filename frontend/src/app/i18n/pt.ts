@@ -103,6 +103,8 @@ export const pt = {
     nadaPorAprovar: 'Nada por aprovar',
     nadaPorAprovarTexto: 'Quando um reporte parecer suspeito, aparece aqui.',
     nota: 'Nota (opcional)',
+    acoes: 'Ações: {{titulo}}',
+    passarA: 'Passar a {{estado}}',
     aprovar: { botao: 'Aprovar', feito: 'Reporte aprovado. Já está nas avarias.' },
     rejeitar: { botao: 'Rejeitar', titulo: 'Rejeitar este reporte?', feito: 'Reporte rejeitado.' },
     comecar: { botao: 'Começar', titulo: 'Começar a tratar desta avaria?', feito: 'A avaria está em curso.' },
