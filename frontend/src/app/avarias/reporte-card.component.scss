@@ -1,0 +1,155 @@
+:host {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+
+  /* Como o cartão é um link, o Ionic põe o conteúdo dentro de um <a>: a coluna tem de continuar lá dentro. */
+  &::part(native) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+}
+
+/* Com rato, o cartão levanta-se um pouco para se ver que abre. */
+@media (hover: hover) and (min-width: 992px) {
+  .cartao {
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  :host(:hover) .cartao {
+    border-color: var(--fmc-border-strong);
+    box-shadow: var(--fmc-shadow-float);
+  }
+}
+
+/* Foto (3:4, como as do telemóvel) */
+.media {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: var(--fmc-muted);
+  border-bottom: 1px solid var(--fmc-border);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.sem-foto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fmc-space-2);
+  height: 100%;
+  color: var(--fmc-gray-400);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--fmc-text-xs);
+  }
+}
+
+/* Badge do estado por cima da foto: a cor do estado sobre a superfície opaca,
+ * para se ler sobre qualquer imagem (no escuro a cor do badge é transparente). */
+.media .estado {
+  position: absolute;
+  bottom: var(--fmc-space-3);
+  left: var(--fmc-space-3);
+  background: linear-gradient(var(--fmc-badge-bg), var(--fmc-badge-bg)), var(--fmc-surface);
+}
+
+.media .contadores {
+  position: absolute;
+  right: var(--fmc-space-3);
+  bottom: var(--fmc-space-3);
+}
+
+.canto {
+  position: absolute;
+  top: var(--fmc-space-2);
+  right: var(--fmc-space-2);
+  z-index: 1;
+}
+
+:host .cartao.selecionado {
+  border-color: var(--fmc-text);
+}
+
+/* Uma avaria sem ações não se seleciona, nem se abre por engano. */
+.cartao.fora {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Cobre o cartão todo, com a caixa no canto. O fundo da caixa é opaco para se ver sobre qualquer foto. */
+.selecionar {
+  --checkbox-background: var(--fmc-surface);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  padding: var(--fmc-space-3);
+}
+
+/* Detalhes */
+.corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fmc-space-2);
+  flex: 1;
+  padding: var(--fmc-space-4);
+}
+
+.categoria {
+  margin-bottom: var(--fmc-space-1);
+}
+
+.titulo {
+  font-size: var(--fmc-text-base);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: var(--fmc-space-2) 0 0;
+
+  div {
+    display: flex;
+    align-items: center;
+    gap: var(--fmc-space-2);
+  }
+
+  dt {
+    display: flex;
+    color: var(--fmc-gray-400);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--fmc-gray-600);
+    font-size: var(--fmc-text-xs);
+  }
+}

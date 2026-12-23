@@ -1,0 +1,55 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/definicoes" text="" [attr.aria-label]="'comum.voltar' | translate" />
+    </ion-buttons>
+    <ion-title>{{ 'definicoes.mudarPassword' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="fmc-page">
+    <form class="fmc-stack" [formGroup]="form" (ngSubmit)="guardar()">
+      <ion-input
+        formControlName="passwordAtual"
+        type="password"
+        [label]="'palavraPasse.atual' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        autocomplete="current-password"
+        [errorText]="'palavraPasse.atualErro' | translate"
+      >
+        <ion-input-password-toggle slot="end" />
+      </ion-input>
+      <ion-input
+        formControlName="password"
+        type="password"
+        [label]="'palavraPasse.nova' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        autocomplete="new-password"
+        [errorText]="'login.passwordCurta' | translate"
+      >
+        <ion-input-password-toggle slot="end" />
+      </ion-input>
+      <ion-input
+        formControlName="confirmar"
+        type="password"
+        [label]="'palavraPasse.confirmar' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        autocomplete="new-password"
+        [errorText]="'login.confirmarErro' | translate"
+      >
+        <ion-input-password-toggle slot="end" />
+      </ion-input>
+
+      @if (erro(); as mensagem) {
+      <p class="fmc-erro" role="alert">{{ mensagem }}</p>
+      }
+      <ion-button type="submit" expand="block" size="large" [disabled]="aGuardar()">
+        {{ (aGuardar() ? 'comum.aGuardar' : 'comum.guardar') | translate }}
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

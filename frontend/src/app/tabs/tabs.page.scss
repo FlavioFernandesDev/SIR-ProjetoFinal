@@ -1,0 +1,9 @@
+ion-tab-button ng-icon {
+  margin-bottom: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ion-tab-button {
+    transition: color 0.2s ease;
+  }
+}
