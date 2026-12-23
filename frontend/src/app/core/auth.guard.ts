@@ -34,7 +34,7 @@ export const exigirSessao: CanActivateFn = (_rota, estado) => {
 export const exigirTecnico: CanActivateFn = () =>
   inject(AuthService).tecnico() || inject(Router).createUrlTree(['/tabs/avarias']);
 
-/** Os técnicos não criam reportes: em vez disso veem os que estão por aprovar. Usar depois do exigirSessao. */
+/** Os técnicos não criam nem guardam reportes: em vez disso veem os que estão por aprovar. Usar depois do exigirSessao. */
 export const exigirMembro: CanActivateFn = () =>
   !inject(AuthService).tecnico() || inject(Router).createUrlTree(['/tabs/aprovar']);
 

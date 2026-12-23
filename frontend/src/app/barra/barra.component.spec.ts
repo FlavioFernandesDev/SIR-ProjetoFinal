@@ -39,7 +39,7 @@ describe('BarraComponent', () => {
 
   it('um técnico tem Aprovar em vez dos seus reportes e não tem o botão Reportar', () => {
     const el = criar(true, 'tecnico');
-    expect(ligacoes(el)).toEqual(['Aprovar', 'Avarias', 'Guardados']);
+    expect(ligacoes(el)).toEqual(['Aprovar', 'Avarias']);
     expect(el.querySelector('.reportar')).toBeNull();
   });
 

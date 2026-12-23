@@ -77,12 +77,15 @@ export class BarraComponent {
   /** Os meus reportes e os guardados só existem com sessão; os técnicos aprovam reportes em vez de os criar. */
   protected readonly ligacoes = computed((): Ligacao[] => {
     const avarias = { url: AVARIAS, texto: 'tabs.avarias' };
-    const guardados = { url: '/definicoes/guardados', texto: 'definicoes.guardados' };
     if (this.auth.tecnico()) {
-      return [{ url: '/tabs/aprovar', texto: 'tabs.aprovar', contador: true }, avarias, guardados];
+      return [{ url: '/tabs/aprovar', texto: 'tabs.aprovar', contador: true }, avarias];
     }
     if (!this.auth.autenticado()) return [avarias];
-    return [avarias, { url: '/definicoes/meus-reportes', texto: 'definicoes.meusReportes' }, guardados];
+    return [
+      avarias,
+      { url: '/definicoes/meus-reportes', texto: 'definicoes.meusReportes' },
+      { url: '/definicoes/guardados', texto: 'definicoes.guardados' },
+    ];
   });
   /** O detalhe de uma avaria conta como estar nas avarias. */
   protected readonly ativa = computed(() => (this.caminho().startsWith('/avarias/') ? AVARIAS : this.caminho()));

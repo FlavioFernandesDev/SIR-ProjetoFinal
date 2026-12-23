@@ -103,7 +103,7 @@ Cada utilizador tem a sua lista de guardados e só ele a vê; o que é público 
 | Em Curso | Resolvido | |
 | Resolvido | Em Curso | Reabrir: a nota com o motivo é obrigatória |
 
-Um reporte `Em Revisão` só o veem o autor (em `/meus` e no detalhe) e os técnicos (com `?estado=Em Revisão`); para os outros não existe (404) e não aparece na lista nem nos semelhantes. Os técnicos não criam reportes (403).
+Um reporte `Em Revisão` só o veem o autor (em `/meus` e no detalhe) e os técnicos (com `?estado=Em Revisão`); para os outros não existe (404) e não aparece na lista nem nos semelhantes. Os técnicos não criam nem guardam reportes (403).
 
 Qualquer outra mudança (saltar passos, voltar a `Pendente`, repetir o estado) responde 400. Cada mudança fica no `historico` com o estado, o técnico, a data e a nota. A resposta é o detalhe do reporte já atualizado.
 

@@ -5,6 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClock, lucideImageOff, lucideMapPin } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AuthService } from '../core/auth.service';
 import { IdiomaService } from '../core/idioma.service';
 import type { Reporte } from '../core/modelos';
 import { ICONE_CATEGORIA, ICONES_CATEGORIAS } from '../shared/categorias';
@@ -21,6 +22,7 @@ import { GuardarComponent } from '../shared/guardar.component';
   viewProviders: [provideIcons({ ...ICONES_CATEGORIAS, lucideClock, lucideImageOff, lucideMapPin })],
 })
 export class ReporteCardComponent {
+  protected readonly auth = inject(AuthService);
   private readonly idioma = inject(IdiomaService);
   readonly reporte = input.required<Reporte>();
 

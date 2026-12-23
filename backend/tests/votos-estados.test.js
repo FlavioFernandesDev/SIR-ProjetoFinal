@@ -375,6 +375,13 @@ describe("aprovação pelos técnicos", () => {
     assert.equal(res.status, 403);
     assert.equal(await Reporte.countDocuments(), 0);
   });
+
+  it("um técnico não guarda reportes", async () => {
+    const reporte = await criarReporte();
+    const res = await request(app).put(`/api/reportes/${reporte.id}/guardar`).set("Authorization", tokens.tecnico);
+    assert.equal(res.status, 403);
+    assert.equal((await User.findById(tecnico.id)).guardados.length, 0);
+  });
 });
 
 describe("GET /api/reportes/semelhantes", () => {

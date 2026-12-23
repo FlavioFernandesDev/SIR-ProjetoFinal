@@ -43,4 +43,6 @@
   </div>
 </ion-card>
 <!-- Fora do cartão, que é um link: um botão lá dentro abria a página da avaria. -->
-<app-guardar class="guardar" [reporte]="reporte()" />
+@if (!auth.tecnico()) {
+  <app-guardar class="guardar" [reporte]="reporte()" />
+}

@@ -1,6 +1,6 @@
 import type { Routes } from '@angular/router';
 
-import { exigirSessao } from './core/auth.guard';
+import { exigirMembro, exigirSessao } from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -20,7 +20,7 @@ export const routes: Routes = [
   // As páginas abertas a partir das Definições também ocupam o ecrã todo, sem a barra das tabs.
   {
     path: 'definicoes/meus-reportes',
-    canActivate: [exigirSessao],
+    canActivate: [exigirSessao, exigirMembro],
     loadComponent: () => import('./definicoes/meus-reportes.page').then((m) => m.MeusReportesPage),
   },
   {
@@ -30,7 +30,7 @@ export const routes: Routes = [
   },
   {
     path: 'definicoes/guardados',
-    canActivate: [exigirSessao],
+    canActivate: [exigirSessao, exigirMembro],
     loadComponent: () => import('./definicoes/guardados.page').then((m) => m.GuardadosPage),
   },
   {

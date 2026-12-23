@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular';
 
 import { reporteFalso } from '../../testing/reportes-falsos';
+import { ReporteCardComponent } from '../avarias/reporte-card.component';
 import { AuthService, CHAVE_SESSAO } from '../core/auth.service';
 import type { Reporte } from '../core/modelos';
 
@@ -14,9 +15,9 @@ import { GuardarComponent } from './guardar.component';
 describe('GuardarComponent', () => {
   let http: HttpTestingController;
 
-  function criar(comSessao: boolean) {
+  function criar(comSessao: boolean, perfil = 'membro') {
     if (comSessao) {
-      const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil: 'membro' };
+      const utilizador = { id: '1', nome: 'Ana', email: 'ana@ipvc.pt', perfil };
       localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador }));
     }
     TestBed.configureTestingModule({
@@ -72,6 +73,20 @@ describe('GuardarComponent', () => {
     http.expectOne((p) => p.method === 'PUT').flush({}, { status: 500, statusText: 'x' });
     await contadores.whenStable();
     expect(total()).toContain('Guardada por 4 pessoas');
+  });
+
+  it('um técnico só vê o ícone cheio no detalhe, sem botão, e nada no cartão', () => {
+    criar(true, 'tecnico');
+    const [icone, cartao] = [GuardarComponent, ReporteCardComponent].map((componente) => {
+      const fixture = TestBed.createComponent<GuardarComponent | ReporteCardComponent>(componente);
+      fixture.componentRef.setInput('reporte', reporteFalso());
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    });
+    expect(icone.querySelector('ion-button')).toBeNull();
+    expect(icone.querySelector('.guardado ng-icon')).not.toBeNull();
+    expect(cartao.querySelector('app-guardar')).toBeNull();
+    http.expectOne((p) => p.params.get('estado') === 'Em Revisão'); // os técnicos pedem sempre a lista por aprovar
   });
 
   it('dois toques seguidos só fazem um pedido', () => {

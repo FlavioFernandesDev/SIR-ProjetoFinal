@@ -13,20 +13,24 @@ import { ReportesService } from '../core/reportes.service';
 
 import { mensagemDeErro } from './erros';
 
-/** Botão para guardar uma avaria (ou retirá-la dos guardados). Sem sessão abre o login. */
+/** Botão para guardar uma avaria (ou retirá-la dos guardados). Sem sessão abre o login. Os técnicos não guardam: só veem o ícone. */
 @Component({
   selector: 'app-guardar',
   template: `
-    <ion-button
-      fill="clear"
-      shape="round"
-      [class.guardado]="guardado()"
-      [attr.aria-label]="'guardados.guardar' | translate"
-      [attr.aria-pressed]="guardado()"
-      (click)="alternar()"
-    >
-      <ng-icon slot="icon-only" name="lucideBookmark" size="20" aria-hidden="true" />
-    </ion-button>
+    @if (auth.tecnico()) {
+      <span class="guardado fixo"><ng-icon name="lucideBookmark" size="20" aria-hidden="true" /></span>
+    } @else {
+      <ion-button
+        fill="clear"
+        shape="round"
+        [class.guardado]="guardado()"
+        [attr.aria-label]="'guardados.guardar' | translate"
+        [attr.aria-pressed]="guardado()"
+        (click)="alternar()"
+      >
+        <ng-icon slot="icon-only" name="lucideBookmark" size="20" aria-hidden="true" />
+      </ion-button>
+    }
   `,
   styles: `
     :host {
@@ -48,6 +52,16 @@ import { mensagemDeErro } from './erros';
         drop-shadow(0 0 1px var(--fmc-surface));
     }
 
+    /* Mesmo espaço do botão. */
+    .fixo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      color: var(--fmc-guardado-traco);
+    }
+
     .guardado {
       --color: var(--fmc-guardado-traco);
     }
@@ -56,7 +70,7 @@ import { mensagemDeErro } from './erros';
   viewProviders: [provideIcons({ lucideBookmark })],
 })
 export class GuardarComponent {
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly idioma = inject(IdiomaService);
   private readonly nav = inject(NavController);
   private readonly reportes = inject(ReportesService);
