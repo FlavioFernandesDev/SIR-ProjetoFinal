@@ -241,6 +241,7 @@ export const en: Textos = {
       totalPisos: 'Number of floors, e.g. 4',
     },
     totalPisos: { one: '{{n}} floor', other: '{{n}} floors' },
+    adicionar: 'Add',
     novoBlocoTexto:
       'Enter the name and how many floors it has, including the ground floor. You can change them later in Floors.',
     mudarTexto: 'Issues already reported change too.',

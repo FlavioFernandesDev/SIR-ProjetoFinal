@@ -58,6 +58,10 @@ function inteiroEntre(texto: string, { min, max }: { min: number; max: number })
       font-size: var(--fmc-text-sm);
     }
 
+    ion-button [slot='end'] {
+      margin-inline-start: var(--fmc-space-1);
+    }
+
     .onde {
       display: grid;
       grid-auto-columns: minmax(0, 1fr);

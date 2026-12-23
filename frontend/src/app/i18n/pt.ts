@@ -244,6 +244,7 @@ export const pt = {
       totalPisos: 'Número de pisos, ex.: 4',
     },
     totalPisos: { one: '{{n}} piso', other: '{{n}} pisos' },
+    adicionar: 'Adicionar',
     novoBlocoTexto: 'Escreve o nome e quantos pisos tem, a contar com o R/C. Depois podes mudá-los em Pisos.',
     mudarTexto: 'As avarias já reportadas mudam também.',
     mudarOpcao: 'Mudar: {{nome}}',
