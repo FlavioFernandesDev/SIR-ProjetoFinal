@@ -177,6 +177,18 @@ describe('ReportarPage', () => {
     expect(el().textContent).toContain('Também me afeta');
   });
 
+  it('num reporte semelhante que é meu não há botão de votar', async () => {
+    criar();
+    preencher();
+    await vi.advanceTimersByTimeAsync(450);
+    http
+      .expectOne((p) => p.url === `${url}/semelhantes`)
+      .flush({ total: 1, reportes: [reporteFalso({ id: '9', titulo: 'O meu projetor', jaVotei: true, meu: true })] });
+    fixture.detectChanges();
+    expect(el().querySelector('.semelhantes')?.textContent).toContain('O meu projetor');
+    expect(el().querySelector('.semelhantes ion-button')).toBeNull();
+  });
+
   it('sugere as salas do bloco e piso escolhidos; escolher uma preenche o local', () => {
     criar();
     const campus = TestBed.inject(CampusService);

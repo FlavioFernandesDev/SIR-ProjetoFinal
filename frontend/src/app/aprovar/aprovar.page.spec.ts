@@ -16,6 +16,7 @@ import { AprovarPage } from './aprovar.page';
 describe('aprovar e mudar o estado', () => {
   let http: HttpTestingController;
   const toast = vi.fn();
+  let alerta: { buttons: { role?: string; handler?: (valores: { nota?: string }) => boolean }[] };
   let resposta: { role: string; data?: { values: { nota: string } } };
 
   beforeEach(() => {
@@ -34,7 +35,12 @@ describe('aprovar e mudar o estado', () => {
         },
         {
           provide: AlertController,
-          useValue: { create: () => ({ present: () => undefined, onDidDismiss: async () => resposta }) },
+          useValue: {
+            create: (opcoes: typeof alerta) => {
+              alerta = opcoes;
+              return { present: () => undefined, onDidDismiss: async () => resposta };
+            },
+          },
         },
       ],
     });
@@ -53,13 +59,23 @@ describe('aprovar e mudar o estado', () => {
       .flush({ total: reportes.length, pagina: 1, limite: 100, reportes });
   };
 
+  /** Abre o menu de três pontos de um cartão e devolve as ações. */
+  const abrirMenu = (fixture: ComponentFixture<unknown>, cartao: number) => {
+    const popover = fixture.nativeElement.querySelectorAll('app-reporte-card ion-popover')[cartao] as HTMLElement;
+    popover.dispatchEvent(new CustomEvent('ionMount'));
+    fixture.detectChanges();
+    return Array.from(popover.querySelectorAll<HTMLElement>('ion-item'));
+  };
+
   it('aprovar passa o reporte a Pendente e tira-o da lista', async () => {
     const fixture = TestBed.createComponent(AprovarPage);
     fixture.detectChanges();
     pedirFila([reporteFalso({ id: '5', estado: 'Em Revisão' })]);
     await estabilizar(fixture);
     const el: HTMLElement = fixture.nativeElement;
-    el.querySelector<HTMLElement>('app-mudar-estado ion-button')!.click();
+    const acoes = abrirMenu(fixture, 0);
+    expect(acoes.map((a) => a.textContent?.trim())).toEqual(['Aprovar', 'Rejeitar']);
+    acoes[0].click();
     const pedido = http.expectOne((p) => p.method === 'PATCH' && p.url.endsWith('/reportes/5/estado'));
     expect(pedido.request.body.estado).toBe('Pendente');
     pedido.flush({ reporte: reporteFalso({ id: '5' }) });
@@ -79,13 +95,13 @@ describe('aprovar e mudar o estado', () => {
     ]);
     await estabilizar(fixture);
     const el: HTMLElement = fixture.nativeElement;
-    const [comFlags, semVerificacao] = Array.from(el.querySelectorAll('app-flags'));
+    const [comFlags, ...outras] = Array.from(el.querySelectorAll('app-flags'));
+    expect(outras).toEqual([]); // sem motivos não mostra nada
     expect(comFlags.textContent).toContain('Foto suspeita');
     expect(comFlags.textContent).toContain('A foto mostra um gato.');
-    expect(semVerificacao.textContent).toContain('Sem verificação automática.');
 
     resposta = { role: 'confirm', data: { values: { nota: 'É falso' } } };
-    el.querySelectorAll<HTMLElement>('app-mudar-estado ion-button')[1].click();
+    abrirMenu(fixture, 0)[1].click();
     await new Promise((r) => setTimeout(r));
     const pedido = http.expectOne((p) => p.method === 'PATCH' && p.url.endsWith('/reportes/5/estado'));
     expect(pedido.request.body).toEqual({ estado: 'Rejeitado', nota: 'É falso' });
@@ -117,8 +133,34 @@ describe('aprovar e mudar o estado', () => {
       expect(pedido.request.body).toEqual({ estado: para, nota: 'Cabo trocado' });
       pedido.flush({ reporte: reporteFalso({ estado: para }) });
     }
-    expect(botaoPara('Resolvido')).toBeNull();
-    expect(botaoPara('Rejeitado')).toBeNull();
+  });
+
+  it('voltar atrás envia o motivo, e o alerta não fecha sem ele', async () => {
+    resposta = { role: 'confirm', data: { values: { nota: 'Foi engano' } } };
+    for (const [de, texto, para] of [
+      ['Em Curso', 'Voltar a Pendente', 'Pendente'],
+      ['Resolvido', 'Reabrir', 'Em Curso'],
+      ['Rejeitado', 'Voltar a rever', 'Em Revisão'],
+    ] as const) {
+      const fixture = TestBed.createComponent(MudarEstadoComponent);
+      fixture.componentRef.setInput('reporte', reporteFalso({ id: '5', estado: de }));
+      fixture.detectChanges();
+      const botoes = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('ion-button'));
+      botoes.find((b) => b.textContent?.trim() === texto)!.click();
+      await new Promise((r) => setTimeout(r));
+      const confirmar = alerta.buttons.find((b) => b.role === 'confirm')!.handler!;
+      expect(confirmar({ nota: '  ' })).toBe(false);
+      expect(confirmar({ nota: 'Foi engano' })).toBe(true);
+      const pedido = http.expectOne((p) => p.method === 'PATCH');
+      expect(pedido.request.body).toEqual({ estado: para, nota: 'Foi engano' });
+      pedido.flush({ reporte: reporteFalso({ estado: para }) });
+    }
+
+    // Nos outros passos a nota continua a ser opcional.
+    botaoPara('Pendente')!.click();
+    await new Promise((r) => setTimeout(r));
+    expect(alerta.buttons.find((b) => b.role === 'confirm')!.handler!({ nota: '' })).toBe(true);
+    http.expectOne((p) => p.method === 'PATCH').flush({ reporte: reporteFalso({ estado: 'Em Curso' }) });
   });
 
   it('no menu do cartão mostra as ações de cada estado e envia a escolhida', async () => {
@@ -134,8 +176,9 @@ describe('aprovar e mudar o estado', () => {
     };
     const textos = (itens: HTMLElement[]) => itens.map((i) => i.textContent?.trim());
 
-    expect(textos(await abrir('Em Curso'))).toEqual(['Passar a Resolvido']);
-    expect(await abrir('Resolvido')).toEqual([]);
+    expect(textos(await abrir('Em Curso'))).toEqual(['Passar a Resolvido', 'Voltar a Pendente']);
+    expect(textos(await abrir('Resolvido'))).toEqual(['Reabrir']);
+    expect(textos(await abrir('Rejeitado'))).toEqual(['Voltar a rever']);
 
     const itens = await abrir('Pendente');
     expect(textos(itens)).toEqual(['Passar a Em Curso', 'Rejeitar']);

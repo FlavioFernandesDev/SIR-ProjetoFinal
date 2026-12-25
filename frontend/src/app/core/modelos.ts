@@ -52,6 +52,8 @@ export interface Reporte {
   totalVotos: number;
   /** Só vem quando há sessão iniciada. */
   jaVotei?: boolean;
+  /** Se foi o utilizador que o criou: no próprio reporte não se vota. Só vem quando há sessão iniciada. */
+  meu?: boolean;
   /** Quantas pessoas guardaram. Só vem para técnicos. */
   totalGuardados?: number;
   /** Se está nos guardados do utilizador. Só vem quando há sessão iniciada. */
@@ -67,7 +69,7 @@ export interface EntradaHistorico {
   estado: Estado;
   data: string;
   nota?: string;
-  /** Nome do técnico (não vem se foi quem reportou, que é anónimo, ou se foi automático). */
+  /** Só vem para técnicos: nome do técnico (não vem se foi quem reportou, que é anónimo, ou se foi automático). */
   por?: string;
 }
 
