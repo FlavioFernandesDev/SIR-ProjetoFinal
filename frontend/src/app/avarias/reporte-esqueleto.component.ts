@@ -27,7 +27,7 @@ import { IonSkeletonText } from '@ionic/angular';
     .foto {
       display: block;
       margin: 0;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 3 / 4;
       height: auto;
       --border-radius: 0;
     }

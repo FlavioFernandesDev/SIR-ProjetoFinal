@@ -37,7 +37,7 @@ export function textoLocal(local: Local, t: Traduzir): string {
  * (em vez da foto original, que pode ter vários MB). Outros URLs ficam iguais.
  */
 export function fotoParaCartao(url: string, largura = 800): string {
-  return transformarFoto(url, `c_fill,g_auto,w_${largura},h_${Math.round((largura * 9) / 16)}`);
+  return transformarFoto(url, `c_fill,g_auto,w_${largura},h_${Math.round((largura * 4) / 3)}`);
 }
 
 /** Foto comprimida mas sem cortes, para a página da avaria. */

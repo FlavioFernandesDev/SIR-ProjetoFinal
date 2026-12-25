@@ -24,7 +24,7 @@ describe('formatos', () => {
   it('fotoParaCartao pede ao Cloudinary uma foto mais pequena', () => {
     const original = 'https://res.cloudinary.com/demo/image/upload/v1/fixmycampus/abc.jpg';
     expect(fotoParaCartao(original)).toBe(
-      'https://res.cloudinary.com/demo/image/upload/c_fill,g_auto,w_800,h_450,q_auto,f_auto/v1/fixmycampus/abc.jpg',
+      'https://res.cloudinary.com/demo/image/upload/c_fill,g_auto,w_800,h_1067,q_auto,f_auto/v1/fixmycampus/abc.jpg',
     );
     expect(fotoParaCartao('https://exemplo.pt/foto.jpg')).toBe('https://exemplo.pt/foto.jpg');
   });

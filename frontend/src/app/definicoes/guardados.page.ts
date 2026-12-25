@@ -16,14 +16,14 @@ import { ReportesService } from '../core/reportes.service';
   styles: `
     .grelha {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: var(--fmc-space-4);
     }
 
     /* No desktop os cartões ficam do tamanho dos da página Avarias, mesmo que haja só um. */
     @media (min-width: 992px) {
       .grelha {
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       }
 
       .grelha .fmc-empty {
