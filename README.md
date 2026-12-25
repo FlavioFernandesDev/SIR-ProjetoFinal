@@ -62,7 +62,7 @@ As contas novas são sempre de membro. Para testar como técnico, usa a [conta d
 
 ### Como membro
 
-- **Encontrar avarias:** pesquisa por texto ou sala, filtra por estado e categoria, e ordena por mais votadas, mais recentes ou mais antigas.
+- **Encontrar avarias:** a lista abre com as avarias pendentes e em curso; para ver as resolvidas, escolhe **Resolvido** em **Filtrar**. Pesquisa por texto ou sala, filtra por estado e categoria, e ordena por mais votadas, mais recentes ou mais antigas.
 - **Votar:** abre uma avaria e toca em **Também me afeta**. Tocar outra vez retira o voto. O teu próprio reporte já começa com o teu voto, e as avarias resolvidas não aceitam votos.
 - **Evitar repetidos:** ao reportar, se já houver uma avaria aberta da mesma categoria no mesmo local, a aplicação sugere votar nela.
 - **Guardar:** toca no marcador de uma avaria para a seguires em **Definições → Guardados**. Também recebes notificações dessas avarias.
