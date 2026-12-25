@@ -1,0 +1,39 @@
+name: Tarefa
+description: Tarefa técnica, documentação, testes ou processo
+title: "chore: "
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: O que fica feito quando a tarefa terminar.
+    validations:
+      required: true
+  - type: textarea
+    id: tarefas
+    attributes:
+      label: Tarefas
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Backend / API
+        - Frontend / Interface
+        - Testes
+        - Documentação
+        - Infraestrutura / CI
+        - Gestão do projeto
+    validations:
+      required: true
+  - type: input
+    id: milestone
+    attributes:
+      label: Sprint / milestone
+      description: Em que sprint deve entrar (opcional).

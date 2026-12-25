@@ -1,0 +1,60 @@
+<!-- O contador fica fora do botão: o ion-button corta o que sai dos seus limites. -->
+<div class="sino-envolvente">
+  <ion-button class="sino" fill="clear" shape="round" [attr.aria-label]="rotulo()" (click)="abrir($event)">
+    <ng-icon name="lucideBell" size="22" aria-hidden="true" />
+  </ion-button>
+  @if (notificacoes.naoLidas() > 0) {
+    <ion-badge class="contador" color="danger" aria-hidden="true">{{ contador() }}</ion-badge>
+  }
+</div>
+
+<ion-popover
+  #painel
+  class="popover-notificacoes"
+  [isOpen]="aberto()"
+  [event]="evento"
+  alignment="end"
+  [style.--margem-direita.px]="margem()"
+  (didDismiss)="aberto.set(false)"
+>
+  <ng-template>
+    <ion-content>
+      <ion-list lines="none" [attr.aria-label]="'notificacoes.titulo' | translate">
+        <ion-list-header>
+          <ion-label>{{ 'notificacoes.titulo' | translate }}</ion-label>
+          @if (notificacoes.naoLidas() > 0) {
+            <ion-button fill="clear" size="small" (click)="notificacoes.marcarTodasLidas()">
+              {{ 'notificacoes.marcarLidas' | translate }}
+            </ion-button>
+          }
+        </ion-list-header>
+
+        @for (n of notificacoes.lista(); track n.id) {
+          <ion-item
+            [button]="notificacoes.podeAbrir(n)"
+            [detail]="false"
+            [class.por-ler]="!n.lida"
+            (click)="verAvaria(n, painel)"
+          >
+            <ion-label class="ion-text-wrap">
+              <h3>{{ n.titulo }}</h3>
+              <p>{{ 'notificacoes.mudouEstado' | translate: { estado: ('estados.' + n.estado | translate) } }}</p>
+              <ion-note>
+                <time [attr.datetime]="n.data">{{ haQuantoTempo(n.data, idioma.locale()) }}</time>
+              </ion-note>
+            </ion-label>
+            @if (!n.lida) {
+              <ion-badge slot="end" color="tertiary">{{ 'notificacoes.nova' | translate }}</ion-badge>
+            }
+          </ion-item>
+        } @empty {
+          <div class="fmc-empty vazio">
+            <ng-icon name="lucideBellOff" size="28" aria-hidden="true" />
+            <p class="vazio-titulo">{{ 'notificacoes.vazio' | translate }}</p>
+            <p>{{ 'notificacoes.vazioTexto' | translate }}</p>
+          </div>
+        }
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-popover>

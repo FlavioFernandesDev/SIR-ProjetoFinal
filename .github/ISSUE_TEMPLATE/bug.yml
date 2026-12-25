@@ -1,0 +1,46 @@
+name: Bug
+description: Reportar um comportamento incorreto na aplicação
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição do problema
+      description: O que aconteceu e o que era esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Entrar como ...
+        2. Abrir ...
+        3. Clicar em ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Backend / API
+        - Frontend / Interface
+        - Base de dados
+        - Deploy / Infraestrutura
+        - Documentação
+    validations:
+      required: true
+  - type: textarea
+    id: evidencias
+    attributes:
+      label: Evidências
+      description: Capturas de ecrã, mensagens de erro ou registos (sem dados pessoais).
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: Confirmei que o problema não está já reportado noutra issue
+          required: true

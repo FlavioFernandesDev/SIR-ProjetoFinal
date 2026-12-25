@@ -1,0 +1,246 @@
+<app-header />
+
+<ion-content>
+  <div class="fmc-page">
+    @if (enviado(); as reporte) {
+    <!-- Confirmação depois de enviar -->
+    <section class="enviado" aria-live="polite">
+      <ng-icon name="lucideCircleCheck" size="44" class="visto" aria-hidden="true" />
+      <h1>{{ 'reportar.enviado' | translate }}</h1>
+      <p class="fmc-muted">
+        {{ (reporte.estado === 'Em Revisão' ? 'reportar.enviadoTexto' : 'reportar.aprovadoTexto') | translate }}
+      </p>
+      <div class="resumo">
+        <app-reporte-card [reporte]="reporte" />
+      </div>
+      <div class="fmc-stack acoes">
+        <ion-button expand="block" size="large" (click)="verMeusReportes()"
+          >{{ 'reportar.verMeus' | translate }}</ion-button
+        >
+        <ion-button expand="block" fill="outline" (click)="novoReporte()"
+          >{{ 'reportar.reportarOutra' | translate }}</ion-button
+        >
+      </div>
+    </section>
+    } @else {
+    <header class="fmc-page-header">
+      <h1>{{ 'reportar.titulo' | translate }}</h1>
+      <p class="fmc-muted">{{ 'reportar.intro' | translate }}</p>
+      <p class="fmc-muted legenda">
+        {{ 'reportar.legendaAntes' | translate }} <span class="obrigatorio">*</span> {{ 'reportar.legendaDepois' |
+        translate }}
+      </p>
+    </header>
+
+    <!-- Obrigatórios: o * está no rótulo; os aria-label evitam que os leitores de ecrã leiam "asterisco"
+         (o ion-input e o ion-select copiam o texto do rótulo); o [required] faz anunciar "obrigatório". -->
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <!-- O quê? -->
+      <h2 class="secao">{{ 'reportar.oQue' | translate }}</h2>
+      <p class="rotulo" id="rotulo-categoria">
+        {{ 'reportar.categoria' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+      </p>
+      <div class="categorias" role="group" aria-labelledby="rotulo-categoria" aria-required="true">
+        @for (c of campus.categorias(); track c) {
+        <ion-chip
+          role="button"
+          tabindex="0"
+          [attr.aria-pressed]="form.controls.categoria.value === c"
+          (click)="escolherCategoria(c)"
+          (keydown.enter)="escolherCategoria(c)"
+          (keydown.space)="$event.preventDefault(); escolherCategoria(c)"
+        >
+          <ng-icon [name]="campus.icone(c)" size="16" aria-hidden="true" />
+          {{ idioma.categoria(c) }}
+        </ion-chip>
+        }
+      </div>
+      @if (form.controls.categoria.touched && form.controls.categoria.invalid) {
+      <p class="erro-campo">{{ 'reportar.categoriaErro' | translate }}</p>
+      }
+
+      <ion-input
+        formControlName="titulo"
+        labelPlacement="stacked"
+        [attr.aria-label]="'reportar.campoTitulo' | translate"
+        [required]="true"
+        fill="outline"
+        [placeholder]="'reportar.campoTituloDica' | translate"
+        [counter]="true"
+        [maxlength]="limites.titulo.max"
+        [errorText]="'reportar.campoTituloErro' | translate"
+      >
+        <div slot="label">
+          {{ 'reportar.campoTitulo' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+        </div>
+      </ion-input>
+      <ion-textarea
+        formControlName="descricao"
+        [label]="'reportar.descricao' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        [placeholder]="'reportar.descricaoDica' | translate"
+        [autoGrow]="true"
+        [rows]="3"
+        [counter]="true"
+        [maxlength]="limites.descricao.max"
+        [errorText]="'reportar.descricaoErro' | translate"
+      />
+
+      <!-- Foto (opcional) -->
+      <input #ficheiro type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="fotoEscolhida($event)" />
+      @if (fotoUrl(); as url) {
+      <div class="foto">
+        <img [src]="url" [alt]="'reportar.fotoEscolhida' | translate" />
+        <div class="foto-acoes">
+          <ion-button size="small" color="light" (click)="ficheiro.click()">
+            <ng-icon name="lucideRefreshCw" size="16" aria-hidden="true" />
+            {{ 'reportar.trocar' | translate }}
+          </ion-button>
+          <ion-button size="small" color="light" (click)="removerFoto()">
+            <ng-icon name="lucideTrash2" size="16" aria-hidden="true" />
+            {{ 'reportar.remover' | translate }}
+          </ion-button>
+        </div>
+      </div>
+      } @else {
+      <ion-button class="escolher-foto" fill="outline" expand="block" (click)="ficheiro.click()">
+        <span class="escolher-foto-conteudo">
+          <ng-icon name="lucideCamera" size="28" aria-hidden="true" />
+          <span>{{ 'reportar.escolherFoto' | translate }}</span>
+          <small class="fmc-muted">{{ 'reportar.escolherFotoDica' | translate }}</small>
+        </span>
+      </ion-button>
+      } @if (erroFoto(); as chave) {
+      <p class="fmc-erro" role="alert">{{ chave | translate }}</p>
+      }
+
+      <!-- Onde? -->
+      <h2 class="secao">{{ 'reportar.onde' | translate }}</h2>
+      <!-- O ion-select só lê o aria-label ao ser criado: recria-se quando o idioma muda (os valores ficam no form). -->
+      @for (codigo of [idioma.idioma()]; track codigo) {
+      <div class="onde">
+        <ion-select
+          formControlName="bloco"
+          labelPlacement="stacked"
+          [attr.aria-label]="'reportar.bloco' | translate"
+          [selectedText]="form.controls.bloco.value ? ('local.bloco' | translate: { bloco: form.controls.bloco.value }) : null"
+          [required]="true"
+          fill="outline"
+          interface="popover"
+          [placeholder]="'reportar.escolher' | translate"
+        >
+          <div slot="label">
+            {{ 'reportar.bloco' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+          </div>
+          @for (b of campus.blocos(); track b) {
+          <ion-select-option [value]="b">{{ 'local.bloco' | translate: { bloco: b } }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-select
+          formControlName="piso"
+          labelPlacement="stacked"
+          [attr.aria-label]="'reportar.piso' | translate"
+          [selectedText]="textoPiso(form.controls.piso.value)"
+          [required]="true"
+          fill="outline"
+          interface="popover"
+          [placeholder]="(pisos().length ? 'reportar.escolher' : 'reportar.escolherBloco') | translate"
+        >
+          <div slot="label">
+            {{ 'reportar.piso' | translate }} <span class="obrigatorio" aria-hidden="true">*</span>
+          </div>
+          <!-- Cada bloco tem os seus pisos -->
+          @for (p of pisos(); track p) {
+          <ion-select-option [value]="p">{{ textoPiso(p) }}</ion-select-option>
+          } @empty {
+          <ion-select-option disabled>{{ 'reportar.escolherBloco' | translate }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+      } @if ((form.controls.bloco.touched && form.controls.bloco.invalid) || (form.controls.piso.touched &&
+      form.controls.piso.invalid)) {
+      <p class="erro-campo">{{ 'reportar.blocoPisoErro' | translate }}</p>
+      }
+      <!-- Texto livre, com sugestões das salas que os técnicos registaram -->
+      <div class="sala" (focusin)="aSugerir.set(true)" (focusout)="sairDaSala($event)">
+        <ion-input
+          formControlName="sala"
+          [label]="'reportar.sala' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          autocomplete="off"
+          [placeholder]="'reportar.salaDica' | translate"
+          [maxlength]="limites.sala.max"
+          [errorText]="'reportar.salaErro' | translate"
+          (ionInput)="aSugerir.set(true)"
+          (keydown.escape)="aSugerir.set(false)"
+        />
+        @if (aSugerir() && sugestoes().length) {
+        <!-- O mousedown não tira o foco ao campo, senão a lista fechava antes do clique. -->
+        <ion-list
+          class="sugestoes"
+          lines="none"
+          [attr.aria-label]="'reportar.salaSugestoes' | translate"
+          (mousedown)="$event.preventDefault()"
+          (keydown.escape)="aSugerir.set(false)"
+        >
+          @for (s of sugestoes(); track s.id) {
+          <ion-item button [detail]="false" (click)="escolherSala(s)">
+            <ion-label>
+              {{ s.nome }}
+              <p>{{ textoLocal({ bloco: s.bloco, piso: s.piso }, idioma.t) }}</p>
+            </ion-label>
+          </ion-item>
+          }
+        </ion-list>
+        }
+      </div>
+
+      <!-- Avarias parecidas no mesmo sítio: votar em vez de duplicar -->
+      @if (semelhantes().length > 0) {
+      <section class="semelhantes" aria-live="polite">
+        <h2>{{ 'reportar.semelhantes' | translate }}</h2>
+        <p class="fmc-muted">{{ 'reportar.semelhantesTexto' | translate }}</p>
+        <ion-list lines="full">
+          @for (r of semelhantes(); track r.id) {
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ r.titulo }}</h3>
+              <ion-note>{{ textoLocal(r.local, idioma.t) }}, {{ idioma.plural('afetados', r.totalVotos) }}</ion-note>
+            </ion-label>
+            @if (!r.meu) {
+            <ion-button
+              slot="end"
+              size="small"
+              [fill]="r.jaVotei ? 'solid' : 'outline'"
+              [disabled]="aVotar() === r.id"
+              (click)="votar(r)"
+            >
+              {{ (r.jaVotei ? 'reportar.votaste' : 'reportar.tambemMeAfeta') | translate }}
+            </ion-button>
+            }
+          </ion-item>
+          }
+        </ion-list>
+      </section>
+      } @if (erro(); as mensagem) {
+      <p class="fmc-erro" role="alert">{{ mensagem }}</p>
+      }
+
+      <ion-button
+        type="submit"
+        expand="block"
+        size="large"
+        [disabled]="aEnviar() || !formValido()"
+        aria-describedby="em-falta"
+      >
+        {{ (aEnviar() ? 'reportar.aCriar' : 'reportar.criar') | translate }}
+      </ion-button>
+      @if (!formValido()) {
+      <p id="em-falta" class="em-falta fmc-muted">{{ 'reportar.falta' | translate: { campos: emFalta() } }}</p>
+      }
+    </form>
+    }
+  </div>
+</ion-content>

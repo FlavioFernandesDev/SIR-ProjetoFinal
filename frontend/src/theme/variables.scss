@@ -1,0 +1,360 @@
+// Tema FixMyCampus: neutro e plano (estilo shadcn), por cima dos componentes do Ionic.
+// Documentação: https://ionicframework.com/docs/theming/
+//
+// Modo claro em :root; modo escuro no mixin `tema-escuro` (fim do ficheiro).
+// O escuro aplica-se quando:
+// - o sistema está em modo escuro e o utilizador não escolheu "claro" (.fmc-tema-claro), ou
+// - o utilizador escolheu "escuro" (.fmc-tema-escuro no <html>).
+// As classes são postas pelo TemaService (src/app/core/tema.service.ts).
+//
+// Regras do tema:
+// - Uma cor de destaque (quase preto no claro, quase branco no escuro); tudo o resto em cinzentos.
+// - Linhas de 1px em vez de sombras.
+// - Cantos: 8px nos controlos, 12px nas superfícies.
+// - Espaçamento em múltiplos de 4px.
+// - As cores dos estados só aparecem nos badges de estado.
+
+:root {
+  color-scheme: light;
+
+  /* Escala de cinzentos (zinc) */
+  --fmc-gray-50: #fafafa;
+  --fmc-gray-100: #f4f4f5;
+  --fmc-gray-200: #e4e4e7;
+  --fmc-gray-300: #d4d4d8;
+  --fmc-gray-400: #a1a1aa;
+  --fmc-gray-500: #71717a;
+  --fmc-gray-600: #52525b;
+  --fmc-gray-700: #3f3f46;
+  --fmc-gray-800: #27272a;
+  --fmc-gray-900: #18181b;
+
+  /* Papéis (usar estes nos ecrãs) */
+  --fmc-bg: var(--fmc-gray-50); // fundo da página
+  --fmc-surface: #ffffff; // cartões, barras, campos
+  --fmc-muted: var(--fmc-gray-100); // fundos suaves (chips, segment)
+  --fmc-border: var(--fmc-gray-200);
+  --fmc-border-strong: var(--fmc-gray-300);
+  --fmc-text: var(--fmc-gray-900);
+  --fmc-text-muted: var(--fmc-gray-500);
+  --fmc-ring: rgba(24, 24, 27, 0.16); // anel de foco
+  --fmc-bar: var(--fmc-surface); // cabeçalho e barra de tabs
+  --fmc-on-accent: #ffffff; // texto sobre a cor de destaque (chip ativo, toast)
+  --fmc-segmento-ativo: #ffffff; // "pílula" da opção escolhida num ion-segment
+
+  /* Estados do reporte (fundo / texto / ponto) */
+  --fmc-revisao-bg: #fffbeb;
+  --fmc-revisao-fg: #b45309;
+  --fmc-revisao-dot: #f59e0b;
+  --fmc-pendente-bg: #fef2f2;
+  --fmc-pendente-fg: #b91c1c;
+  --fmc-pendente-dot: #ef4444;
+  --fmc-analise-bg: #eff6ff;
+  --fmc-analise-fg: #1d4ed8;
+  --fmc-analise-dot: #3b82f6;
+  --fmc-resolvido-bg: #ecfdf5;
+  --fmc-resolvido-fg: #047857;
+  --fmc-resolvido-dot: #10b981;
+  --fmc-guardado: #facc15; // marcador amarelo; o traço é mais escuro para se ver no fundo claro
+  --fmc-guardado-traco: #ca8a04;
+
+  /* Forma */
+  --fmc-radius-sm: 6px;
+  --fmc-radius: 8px; // botões, campos
+  --fmc-radius-lg: 12px; // cartões, modais
+  --fmc-radius-full: 999px; // badges, avatares
+
+  /* Espaçamento (4px) */
+  --fmc-space-1: 4px;
+  --fmc-space-2: 8px;
+  --fmc-space-3: 12px;
+  --fmc-space-4: 16px;
+  --fmc-space-5: 20px;
+  --fmc-space-6: 24px;
+  --fmc-space-8: 32px;
+  --fmc-space-10: 40px;
+
+  /* Tipografia: 13, 15, 17, 22, 28 */
+  --fmc-font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fmc-text-xs: 13px;
+  --fmc-text-sm: 15px;
+  --fmc-text-base: 17px;
+  --fmc-text-lg: 22px;
+  --fmc-text-xl: 28px;
+
+  /* Sombra (só em camadas flutuantes: modais, popovers, toasts) */
+  --fmc-shadow-float: 0 8px 24px rgba(24, 24, 27, 0.08), 0 2px 6px rgba(24, 24, 27, 0.04);
+  --fmc-shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.08); // segmento ativo
+
+  /* Largura máxima do conteúdo no desktop */
+  --fmc-content-max: 720px;
+  --fmc-desktop-max: 1200px; // barra do topo e páginas com grelha de cartões
+  --fmc-deslizar: 0.35s cubic-bezier(0.33, 1, 0.68, 1); // indicador das tabs: arranca depressa e para devagar (ease out)
+  --fmc-barra-altura: 64px;
+
+  /* ======================================================================
+   * Variáveis do Ionic
+   * ==================================================================== */
+  --ion-font-family: var(--fmc-font);
+
+  --ion-background-color: var(--fmc-bg);
+  --ion-background-color-rgb: 250, 250, 250;
+  --ion-text-color: var(--fmc-text);
+  --ion-text-color-rgb: 24, 24, 27;
+  --ion-border-color: var(--fmc-border);
+
+  // Degraus de cinzento usados internamente pelo Ionic (de claro para escuro).
+  --ion-color-step-50: #f4f4f5;
+  --ion-color-step-100: #e4e4e7;
+  --ion-color-step-150: #d9d9dd;
+  --ion-color-step-200: #d4d4d8;
+  --ion-color-step-250: #bdbdc3;
+  --ion-color-step-300: #a1a1aa;
+  --ion-color-step-350: #8d8d96;
+  --ion-color-step-400: #71717a;
+  --ion-color-step-450: #63636b;
+  --ion-color-step-500: #52525b;
+  --ion-color-step-550: #4a4a52;
+  --ion-color-step-600: #3f3f46;
+  --ion-color-step-650: #36363c;
+  --ion-color-step-700: #27272a;
+  --ion-color-step-750: #222225;
+  --ion-color-step-800: #1f1f22;
+  --ion-color-step-850: #1c1c1f;
+  --ion-color-step-900: #18181b;
+  --ion-color-step-950: #121214;
+
+  --ion-toolbar-background: var(--fmc-bar);
+  --ion-toolbar-border-color: var(--fmc-border);
+  --ion-toolbar-color: var(--fmc-text);
+
+  --ion-tab-bar-background: var(--fmc-bar);
+  --ion-tab-bar-border-color: var(--fmc-border);
+  --ion-tab-bar-color: var(--fmc-gray-400);
+  --ion-tab-bar-color-selected: var(--fmc-text);
+
+  --ion-item-background: var(--fmc-surface);
+  --ion-item-border-color: var(--fmc-border);
+  --ion-card-background: var(--fmc-surface);
+  --ion-placeholder-color: var(--fmc-gray-400);
+
+  /* Paleta de cores do Ionic */
+  // primary: destaque quase preto (botões principais, links, seleção).
+  --ion-color-primary: #18181b;
+  --ion-color-primary-rgb: 24, 24, 27;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #000000;
+  --ion-color-primary-tint: #2f2f32;
+
+  // secondary: botões secundários (cinzento claro com texto escuro).
+  --ion-color-secondary: #f4f4f5;
+  --ion-color-secondary-rgb: 244, 244, 245;
+  --ion-color-secondary-contrast: #18181b;
+  --ion-color-secondary-contrast-rgb: 24, 24, 27;
+  --ion-color-secondary-shade: #e4e4e7;
+  --ion-color-secondary-tint: #f8f8f9;
+
+  --ion-color-tertiary: #3b82f6;
+  --ion-color-tertiary-rgb: 59, 130, 246;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #3472d8;
+  --ion-color-tertiary-tint: #4f8ff7;
+
+  --ion-color-success: #047857;
+  --ion-color-success-rgb: 4, 120, 87;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #046a4d;
+  --ion-color-success-tint: #1d8668;
+
+  --ion-color-warning: #d97706;
+  --ion-color-warning-rgb: 217, 119, 6;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #bf6905;
+  --ion-color-warning-tint: #dd851f;
+
+  --ion-color-danger: #dc2626;
+  --ion-color-danger-rgb: 220, 38, 38;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #c22121;
+  --ion-color-danger-tint: #e03c3c;
+
+  --ion-color-medium: #71717a;
+  --ion-color-medium-rgb: 113, 113, 122;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #63636b;
+  --ion-color-medium-tint: #7f7f87;
+
+  --ion-color-light: #f4f4f5;
+  --ion-color-light-rgb: 244, 244, 245;
+  --ion-color-light-contrast: #18181b;
+  --ion-color-light-contrast-rgb: 24, 24, 27;
+  --ion-color-light-shade: #d7d7d8;
+  --ion-color-light-tint: #f5f5f6;
+
+  --ion-color-dark: #18181b;
+  --ion-color-dark-rgb: 24, 24, 27;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #000000;
+  --ion-color-dark-tint: #2f2f32;
+}
+
+/* ==========================================================================
+ * Modo escuro
+ * ======================================================================== */
+@mixin tema-escuro {
+  color-scheme: dark;
+
+  /* Escala de cinzentos invertida: os nomes mantêm o papel (50 = mais perto do fundo). */
+  --fmc-gray-50: #09090b;
+  --fmc-gray-100: #18181b;
+  --fmc-gray-200: #27272a;
+  --fmc-gray-300: #3f3f46;
+  --fmc-gray-400: #71717a;
+  --fmc-gray-500: #a1a1aa;
+  --fmc-gray-600: #d4d4d8;
+  --fmc-gray-700: #e4e4e7;
+  --fmc-gray-800: #f4f4f5;
+  --fmc-gray-900: #fafafa;
+
+  --fmc-bg: #09090b;
+  --fmc-surface: #18181b;
+  --fmc-muted: #27272a;
+  --fmc-border: #27272a;
+  --fmc-border-strong: #3f3f46;
+  --fmc-text: #fafafa;
+  --fmc-text-muted: #a1a1aa;
+  --fmc-ring: rgba(250, 250, 250, 0.24);
+  --fmc-bar: #09090b;
+  --fmc-on-accent: #18181b;
+  --fmc-segmento-ativo: #3f3f46; // mais clara do que o fundo do segment, para se ver qual está escolhida
+
+  --fmc-revisao-bg: rgba(245, 158, 11, 0.16);
+  --fmc-revisao-fg: #fcd34d;
+  --fmc-revisao-dot: #fbbf24;
+  --fmc-pendente-bg: rgba(239, 68, 68, 0.14);
+  --fmc-pendente-fg: #fca5a5;
+  --fmc-pendente-dot: #f87171;
+  --fmc-analise-bg: rgba(59, 130, 246, 0.16);
+  --fmc-analise-fg: #93c5fd;
+  --fmc-analise-dot: #60a5fa;
+  --fmc-resolvido-bg: rgba(16, 185, 129, 0.14);
+  --fmc-resolvido-fg: #6ee7b7;
+  --fmc-resolvido-dot: #34d399;
+  --fmc-guardado-traco: #facc15;
+
+  --fmc-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --fmc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  /* Ionic */
+  --ion-background-color: var(--fmc-bg);
+  --ion-background-color-rgb: 9, 9, 11;
+  --ion-text-color: var(--fmc-text);
+  --ion-text-color-rgb: 250, 250, 250;
+  --ion-border-color: var(--fmc-border);
+
+  --ion-color-step-50: #131316;
+  --ion-color-step-100: #18181b;
+  --ion-color-step-150: #1f1f23;
+  --ion-color-step-200: #27272a;
+  --ion-color-step-250: #333338;
+  --ion-color-step-300: #3f3f46;
+  --ion-color-step-350: #52525b;
+  --ion-color-step-400: #71717a;
+  --ion-color-step-450: #85858e;
+  --ion-color-step-500: #a1a1aa;
+  --ion-color-step-550: #b4b4bb;
+  --ion-color-step-600: #d4d4d8;
+  --ion-color-step-650: #dcdce0;
+  --ion-color-step-700: #e4e4e7;
+  --ion-color-step-750: #ececee;
+  --ion-color-step-800: #f4f4f5;
+  --ion-color-step-850: #f7f7f8;
+  --ion-color-step-900: #fafafa;
+  --ion-color-step-950: #fcfcfc;
+
+  --ion-item-background: var(--fmc-surface);
+  --ion-card-background: var(--fmc-surface);
+  --ion-tab-bar-color: var(--fmc-gray-400);
+
+  --ion-color-primary: #fafafa;
+  --ion-color-primary-rgb: 250, 250, 250;
+  --ion-color-primary-contrast: #18181b;
+  --ion-color-primary-contrast-rgb: 24, 24, 27;
+  --ion-color-primary-shade: #e4e4e7;
+  --ion-color-primary-tint: #ffffff;
+
+  --ion-color-secondary: #27272a;
+  --ion-color-secondary-rgb: 39, 39, 42;
+  --ion-color-secondary-contrast: #fafafa;
+  --ion-color-secondary-contrast-rgb: 250, 250, 250;
+  --ion-color-secondary-shade: #222225;
+  --ion-color-secondary-tint: #3d3d3f;
+
+  --ion-color-tertiary: #60a5fa;
+  --ion-color-tertiary-rgb: 96, 165, 250;
+  --ion-color-tertiary-contrast: #09090b;
+  --ion-color-tertiary-contrast-rgb: 9, 9, 11;
+  --ion-color-tertiary-shade: #5491dc;
+  --ion-color-tertiary-tint: #70aefb;
+
+  --ion-color-success: #34d399;
+  --ion-color-success-rgb: 52, 211, 153;
+  --ion-color-success-contrast: #09090b;
+  --ion-color-success-contrast-rgb: 9, 9, 11;
+  --ion-color-success-shade: #2eba87;
+  --ion-color-success-tint: #48d7a3;
+
+  --ion-color-warning: #fbbf24;
+  --ion-color-warning-rgb: 251, 191, 36;
+  --ion-color-warning-contrast: #09090b;
+  --ion-color-warning-contrast-rgb: 9, 9, 11;
+  --ion-color-warning-shade: #dda820;
+  --ion-color-warning-tint: #fbc53a;
+
+  --ion-color-danger: #f87171;
+  --ion-color-danger-rgb: 248, 113, 113;
+  --ion-color-danger-contrast: #09090b;
+  --ion-color-danger-contrast-rgb: 9, 9, 11;
+  --ion-color-danger-shade: #da6363;
+  --ion-color-danger-tint: #f97f7f;
+
+  --ion-color-medium: #a1a1aa;
+  --ion-color-medium-rgb: 161, 161, 170;
+  --ion-color-medium-contrast: #09090b;
+  --ion-color-medium-contrast-rgb: 9, 9, 11;
+  --ion-color-medium-shade: #8e8e96;
+  --ion-color-medium-tint: #aaaab2;
+
+  --ion-color-light: #27272a;
+  --ion-color-light-rgb: 39, 39, 42;
+  --ion-color-light-contrast: #fafafa;
+  --ion-color-light-contrast-rgb: 250, 250, 250;
+  --ion-color-light-shade: #222225;
+  --ion-color-light-tint: #3d3d3f;
+
+  --ion-color-dark: #fafafa;
+  --ion-color-dark-rgb: 250, 250, 250;
+  --ion-color-dark-contrast: #09090b;
+  --ion-color-dark-contrast-rgb: 9, 9, 11;
+  --ion-color-dark-shade: #dcdcdc;
+  --ion-color-dark-tint: #fbfbfb;
+}
+
+// Segue o sistema, a não ser que o utilizador tenha escolhido "claro".
+@media (prefers-color-scheme: dark) {
+  :root:not(.fmc-tema-claro) {
+    @include tema-escuro;
+  }
+}
+
+// Escolha explícita do utilizador.
+:root.fmc-tema-escuro {
+  @include tema-escuro;
+}

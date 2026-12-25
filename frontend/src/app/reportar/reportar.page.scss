@@ -1,0 +1,146 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fmc-space-4);
+}
+
+.secao {
+  margin-top: var(--fmc-space-2);
+  font-size: var(--fmc-text-base);
+}
+
+/* Campos obrigatórios: asterisco a vermelho */
+.obrigatorio {
+  color: var(--ion-color-danger);
+}
+
+.legenda {
+  font-size: var(--fmc-text-xs);
+}
+
+/* Rótulo da categoria, igual aos rótulos dos campos */
+.rotulo {
+  margin: 0 0 calc(-1 * var(--fmc-space-2));
+  font-size: 12px;
+}
+
+/* Foto */
+.escolher-foto {
+  --border-style: dashed;
+  --border-width: 2px;
+  height: auto;
+  min-height: 140px;
+  margin: 0;
+}
+
+.escolher-foto-conteudo,
+.enviado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fmc-space-1);
+}
+
+.foto {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--fmc-radius-lg);
+  border: 1px solid var(--fmc-border);
+
+  img {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+  }
+}
+
+.foto-acoes {
+  position: absolute;
+  right: var(--fmc-space-2);
+  bottom: var(--fmc-space-2);
+  display: flex;
+  gap: var(--fmc-space-2);
+
+  ng-icon {
+    margin-inline-end: 6px;
+  }
+}
+
+/* Onde? */
+.onde {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--fmc-space-3);
+}
+
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fmc-space-2);
+}
+
+.erro-campo {
+  margin: calc(-1 * var(--fmc-space-2)) 0 0;
+  color: var(--ion-color-danger);
+  font-size: var(--fmc-text-xs);
+}
+
+/* Sala: as sugestões abrem por cima do resto do formulário */
+.sala {
+  position: relative;
+}
+
+.sugestoes {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  border: 1px solid var(--fmc-border-strong);
+  border-radius: var(--fmc-radius);
+  background: var(--fmc-surface);
+}
+
+/* Semelhantes */
+.semelhantes {
+  padding: var(--fmc-space-4);
+  border-radius: var(--fmc-radius-lg);
+  background: var(--fmc-analise-bg);
+
+  h2 {
+    font-size: var(--fmc-text-sm);
+  }
+
+  p {
+    margin: var(--fmc-space-1) 0 var(--fmc-space-3);
+    font-size: var(--fmc-text-xs);
+  }
+
+  ion-list {
+    border-radius: var(--fmc-radius);
+  }
+}
+
+.em-falta {
+  margin: calc(-1 * var(--fmc-space-2)) 0 0;
+  font-size: var(--fmc-text-xs);
+  text-align: center;
+}
+
+/* Confirmação */
+.enviado {
+  text-align: center;
+
+  .visto {
+    color: var(--fmc-resolvido-dot);
+  }
+}
+
+.resumo,
+.acoes {
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--fmc-space-4);
+  text-align: left;
+}

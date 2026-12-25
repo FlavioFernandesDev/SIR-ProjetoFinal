@@ -1,0 +1,65 @@
+<ion-card
+  class="cartao"
+  [class.selecionado]="selecionado()"
+  [class.fora]="aSelecionar() && !selecionavel()"
+  [routerLink]="['/avarias', reporte().id]"
+  [state]="{ reporte: reporte() }"
+>
+  <div class="media">
+    @if (foto(); as url) {
+      <img
+        [src]="url"
+        [alt]="'cartao.foto' | translate: { titulo: reporte().titulo }"
+        loading="lazy"
+        decoding="async"
+        (error)="fotoFalhou.set(true)"
+      />
+    } @else {
+      <div class="sem-foto" aria-hidden="true">
+        <ng-icon [name]="iconeCategoria()" size="36" />
+        <span><ng-icon name="lucideImageOff" size="14" /> {{ 'cartao.semFoto' | translate }}</span>
+      </div>
+    }
+    <span class="fmc-badge estado" [attr.data-estado]="reporte().estado">{{
+      'estados.' + reporte().estado | translate
+    }}</span>
+    <app-contadores class="contadores" [reporte]="reporte()" />
+  </div>
+
+  <div class="corpo">
+    <span class="fmc-tag categoria">
+      <ng-icon [name]="iconeCategoria()" size="14" aria-hidden="true" />
+      {{ idioma.categoria(reporte().categoria) }}
+    </span>
+
+    <h2 class="titulo">{{ reporte().titulo }}</h2>
+
+    <dl class="detalhes">
+      <div>
+        <dt><ng-icon name="lucideMapPin" size="16" [attr.aria-label]="'cartao.local' | translate" /></dt>
+        <dd>{{ local() }}</dd>
+      </div>
+      <div>
+        <dt><ng-icon name="lucideClock" size="16" [attr.aria-label]="'cartao.reportado' | translate" /></dt>
+        <dd>
+          <time [attr.datetime]="reporte().createdAt">{{ quando() }}</time>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</ion-card>
+<!-- Fora do cartão, que é um link: um botão lá dentro abria a página da avaria. -->
+@if (!auth.tecnico()) {
+  <app-guardar class="canto" [reporte]="reporte()" />
+} @else if (aSelecionar()) {
+  @if (selecionavel()) {
+    <ion-checkbox
+      class="selecionar"
+      [checked]="selecionado()"
+      [attr.aria-label]="'tecnico.selecionar' | translate: { titulo: reporte().titulo }"
+      (ionChange)="selecionar.emit($event.detail.checked)"
+    />
+  }
+} @else if (acoes()) {
+  <app-mudar-estado class="canto" [menu]="true" [reporte]="reporte()" />
+}

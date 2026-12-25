@@ -1,0 +1,157 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/avarias" text="" [attr.aria-label]="'comum.voltar' | translate" />
+    </ion-buttons>
+    <ion-title>{{ 'detalhe.titulo' | translate }}</ion-title>
+    @if (!naoExiste() && reporte(); as r) {
+    <ion-buttons slot="end">
+      @if (auth.tecnico()) {
+      <span class="guardados" [title]="idioma.plural('vezesGuardada', r.totalGuardados ?? 0)">
+        <span aria-hidden="true">{{ r.totalGuardados ?? 0 }}</span>
+        <span class="fmc-sr-only">{{ idioma.plural('vezesGuardada', r.totalGuardados ?? 0) }}</span>
+      </span>
+      }
+      <app-guardar [reporte]="r" />
+    </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- O número de votos e, ao lado, o botão para votar. -->
+  <ng-template #votacao let-r>
+    <div class="votos" aria-live="polite" [title]="idioma.plural('afetados', r.totalVotos)">
+      <ng-icon name="lucideArrowUp" size="20" aria-hidden="true" />
+      <span aria-hidden="true">{{ r.totalVotos }}</span>
+      <span class="fmc-sr-only">{{ idioma.plural('afetados', r.totalVotos) }}</span>
+    </div>
+    @if (auth.tecnico()) {
+    <app-mudar-estado tamanho="large" [reporte]="r" (mudou)="reporte.set($event)" />
+    } @else if (!r.meu && (r.estado === 'Pendente' || r.estado === 'Em Curso')) {
+    <ion-button
+      expand="block"
+      size="large"
+      [fill]="r.jaVotei ? 'outline' : 'solid'"
+      [disabled]="aVotar()"
+      (click)="votar()"
+    >
+      {{ (r.jaVotei ? 'detalhe.retirarVoto' : 'reportar.tambemMeAfeta') | translate }}
+    </ion-button>
+    }
+  </ng-template>
+
+  @if (!ecra.desktop() && !naoExiste() && reporte(); as r) {
+  <!-- No telemóvel flutua por cima da página enquanto se faz scroll. -->
+  <div slot="fixed" class="votar">
+    <ng-container [ngTemplateOutlet]="votacao" [ngTemplateOutletContext]="{ $implicit: r }" />
+  </div>
+  }
+
+  <div class="fmc-page">
+    @if (!naoExiste() && reporte(); as r) {
+    <article>
+      <div class="imagem">
+        @if (foto(); as url) {
+        <img
+          class="foto"
+          [src]="url"
+          [alt]="'cartao.foto' | translate: { titulo: r.titulo }"
+          (error)="fotoFalhou.set(true)"
+        />
+        } @else {
+        <div class="foto sem-foto" aria-hidden="true">
+          <ng-icon [name]="campus.icone(r.categoria)" size="36" />
+          <span>{{ 'cartao.semFoto' | translate }}</span>
+        </div>
+        }
+      </div>
+
+      <div class="info">
+        <div class="etiquetas">
+          <span class="fmc-badge" [attr.data-estado]="r.estado">{{ 'estados.' + r.estado | translate }}</span>
+          <span class="fmc-tag">
+            <ng-icon [name]="campus.icone(r.categoria)" size="14" aria-hidden="true" />
+            {{ idioma.categoria(r.categoria) }}
+          </span>
+        </div>
+
+        <h1>{{ r.titulo }}</h1>
+        @if (r.descricao) {
+        <p class="descricao">{{ r.descricao }}</p>
+        }
+
+        <ion-list inset lines="full">
+          <ion-item>
+            <ng-icon slot="start" name="lucideMapPin" size="20" aria-hidden="true" />
+            <ion-label class="ion-text-wrap">
+              <p>{{ 'cartao.local' | translate }}</p>
+              {{ local() }}
+            </ion-label>
+          </ion-item>
+          <ion-item lines="none">
+            <ng-icon slot="start" name="lucideClock" size="20" aria-hidden="true" />
+            <ion-label class="ion-text-wrap">
+              <p>{{ 'cartao.reportado' | translate }}</p>
+              <time [attr.datetime]="r.createdAt">{{ data(r.createdAt) }} ({{ quando() }})</time>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+
+        @if (r.estado === 'Em Revisão' && auth.tecnico() && r.flags?.length) {
+        <app-flags class="flags" [flags]="r.flags!" />
+        } @if (r.estado === 'Em Revisão' && !auth.tecnico()) {
+        <p class="resolvido fmc-muted">{{ 'detalhe.emRevisao' | translate }}</p>
+        } @if (r.estado === 'Rejeitado' && !auth.tecnico()) {
+        <p class="resolvido fmc-muted">{{ 'detalhe.rejeitado' | translate }}</p>
+        } @if (r.estado === 'Resolvido' && !auth.tecnico()) {
+        <p class="resolvido fmc-muted">{{ 'detalhe.resolvido' | translate }}</p>
+        } @if (ecra.desktop()) {
+        <div class="votar-lado">
+          <ng-container [ngTemplateOutlet]="votacao" [ngTemplateOutletContext]="{ $implicit: r }" />
+        </div>
+        }
+      </div>
+
+      <div class="historico">
+        @if (r.historico) {
+        <h2>{{ 'detalhe.historico' | translate }}</h2>
+        <ion-list inset lines="full">
+          @for (h of historico(); track $index) {
+          <ion-item [lines]="$last ? 'none' : 'full'">
+            <ion-label class="ion-text-wrap">
+              <span class="fmc-badge" [attr.data-estado]="h.estado">{{ 'estados.' + h.estado | translate }}</span>
+              @if (h.nota) {
+              <div class="nota">{{ notasDaApi[h.nota] ? (notasDaApi[h.nota] | translate) : h.nota }}</div>
+              }
+              <p>
+                <time [attr.datetime]="h.data">{{ data(h.data) }}</time>
+                @if (h.por) { {{ 'detalhe.por' | translate: { nome: h.por } }} }
+              </p>
+            </ion-label>
+          </ion-item>
+          }
+        </ion-list>
+        } @else if (dados.isLoading()) {
+        <div class="fmc-empty"><ion-spinner [attr.aria-label]="'avarias.aCarregar' | translate" /></div>
+        }
+      </div>
+    </article>
+    } @else if (dados.error() && !dados.isLoading()) {
+    <div class="fmc-empty" role="alert">
+      <ng-icon name="lucideTriangleAlert" size="32" aria-hidden="true" />
+      @if (naoExiste()) {
+      <h2>{{ 'erros.reporteNaoEncontrado' | translate }}</h2>
+      } @else {
+      <h2>{{ 'detalhe.erro' | translate }}</h2>
+      <p>{{ 'comum.verificaLigacao' | translate }}</p>
+      <ion-button fill="outline" (click)="dados.reload()">{{ 'comum.tentarOutraVez' | translate }}</ion-button>
+      }
+    </div>
+    } @else {
+    <div class="fmc-empty" aria-busy="true">
+      <ion-spinner [attr.aria-label]="'avarias.aCarregar' | translate" />
+    </div>
+    }
+  </div>
+</ion-content>
