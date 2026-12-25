@@ -199,7 +199,7 @@ npm run criar-tecnico "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 
 O protótipo está em [fixmycampus.siano.me](https://fixmycampus.siano.me), com a aplicação e a API (`/api`) no mesmo domínio. Para ver se está a funcionar, [`/api/health`](https://fixmycampus.siano.me/api/health) deve devolver `"estado":"ok"`.
 
-O endereço da API usado no build de produção vem de `frontend/src/environments/environment.prod.ts`. O protótipo online usa `/api`, mas o ficheiro no repositório ainda tem o endereço antigo do Render: antes de fazer o build, muda `apiUrl` para `'/api'`.
+O endereço da API usado no build de produção é `https://fixmycampus.siano.me/api` e está em `frontend/src/environments/environment.prod.ts`. Se o domínio mudar, muda-o aí.
 
 As palavras-passe e chaves nunca vão para o repositório.
 
