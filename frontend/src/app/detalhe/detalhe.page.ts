@@ -96,6 +96,8 @@ export class DetalhePage {
     source: () => (this.dados.hasValue() ? this.dados.value().reporte : undefined),
     computation: (novo, anterior) => novo ?? anterior?.value ?? this.doCartao,
   });
+  /** Do estado mais recente para o mais antigo (a API devolve pela ordem em que aconteceram). */
+  protected readonly historico = computed(() => [...(this.reporte()?.historico ?? [])].reverse());
   /** 404, ou 400 quando o id do endereço não é válido. */
   protected readonly naoExiste = computed(() => {
     const erro = this.dados.error();

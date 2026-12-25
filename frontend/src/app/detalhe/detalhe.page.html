@@ -117,7 +117,7 @@
         @if (r.historico) {
         <h2>{{ 'detalhe.historico' | translate }}</h2>
         <ion-list inset lines="full">
-          @for (h of r.historico; track $index) {
+          @for (h of historico(); track $index) {
           <ion-item [lines]="$last ? 'none' : 'full'">
             <ion-label class="ion-text-wrap">
               <span class="fmc-badge" [attr.data-estado]="h.estado">{{ 'estados.' + h.estado | translate }}</span>

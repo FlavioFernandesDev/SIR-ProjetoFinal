@@ -95,6 +95,8 @@ describe('DetalhePage', () => {
         { estado: 'Em Curso', data: '2026-12-02T10:00:00Z', nota: 'Cabo encomendado', por: 'João' },
       ],
     });
+    const estados = [...el().querySelectorAll('.historico .fmc-badge')].map((e) => e.textContent?.trim());
+    expect(estados).toEqual(['Em Curso', 'Pendente']); // o mais recente primeiro
     const texto = el().textContent;
     for (const esperado of [
       'Projetor sem cabo HDMI',
