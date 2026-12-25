@@ -32,6 +32,17 @@ No FixMyCampus, quem encontra a avaria indica o que é e onde está, com foto se
 
 > O protótipo guarda dados reais: o que criares fica visível para todos. Não ponhas dados pessoais no texto nem nas fotos.
 
+### Contas de demonstração
+
+Para experimentar sem criar conta, entra com uma destas:
+
+| Perfil | Email | Palavra-passe |
+| ------- | --------------- | ---------- |
+| Membro | `test@gmail.com` | `12345678` |
+| Técnico | `admin@gmail.com` | `12345678` |
+
+São partilhadas por todos: não mudes a palavra-passe nem o perfil destas contas.
+
 ### O que cada pessoa pode fazer
 
 | Ação | Sem conta | Membro | Técnico |
@@ -47,7 +58,7 @@ No FixMyCampus, quem encontra a avaria indica o que é e onde está, com foto se
 | Mudar o estado, de uma ou de várias avarias | | | ✓ |
 | Gerir categorias, blocos, pisos e salas | | | ✓ |
 
-As contas novas são sempre de membro. Para testar como técnico, pede uma conta ao grupo.
+As contas novas são sempre de membro. Para testar como técnico, usa a [conta de demonstração](#contas-de-demonstração).
 
 ### Como membro
 
