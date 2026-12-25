@@ -1,5 +1,4 @@
 :host {
-  container-type: inline-size;
   position: relative;
   display: block;
   height: 100%;
@@ -152,21 +151,5 @@
     margin: 0;
     color: var(--fmc-gray-600);
     font-size: var(--fmc-text-xs);
-  }
-}
-
-/* Num cartão estreito (2 colunas no telemóvel) o estado e os votos não cabem lado a lado. */
-@container (max-width: 220px) {
-  .media .estado {
-    bottom: calc(var(--fmc-space-3) + 32px);
-  }
-
-  .media .contadores {
-    right: auto;
-    left: var(--fmc-space-3);
-  }
-
-  .corpo {
-    padding: var(--fmc-space-3);
   }
 }

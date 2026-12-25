@@ -72,21 +72,15 @@ ion-searchbar {
   }
 }
 
-/* Grelha: 2 colunas no telemóvel, 4 no desktop (as fotos são verticais) */
+/* Grelha: 1 coluna no telemóvel, 4 no desktop */
 .grelha {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: var(--fmc-space-4);
   transition: opacity 0.15s ease;
 
   &.a-atualizar {
     opacity: 0.6;
-  }
-}
-
-@media (min-width: 992px) {
-  .grelha {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
 }
 
