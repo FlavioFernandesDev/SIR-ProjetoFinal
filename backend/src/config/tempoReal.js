@@ -7,7 +7,7 @@ const sala = (utilizadorId) => `utilizador:${utilizadorId}`;
 
 // Liga o Socket.IO ao servidor HTTP. Cada ligação precisa do token da sessão e só recebe o que é desse utilizador.
 function iniciarTempoReal(servidor) {
-  // Fica dentro de /api para passar pelo mesmo proxy que os pedidos do frontend.
+  // Fica dentro de /api, como o resto da API. O frontend usa o mesmo caminho.
   io = new Server(servidor, { path: "/api/socket.io", cors: { origin: "*" } });
 
   io.use(async (socket, next) => {

@@ -2,7 +2,6 @@
 
 export const environment = {
   production: false,
-  // Em desenvolvimento a API é pedida ao próprio `ng serve`, que a reencaminha para
-  // o backend em http://localhost:3000 (ver proxy.conf.json). Assim não há problemas de CORS.
-  apiUrl: '/api',
+  // O browser chama o backend diretamente. A API aceita pedidos de outras origens (CORS em backend/src/app.js).
+  apiUrl: 'http://localhost:3000/api',
 };

@@ -2,6 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { environment } from '../../environments/environment';
+
 import { AuthService, CHAVE_SESSAO } from './auth.service';
 import { LIGAR_TEMPO_REAL, NotificacoesService, type Notificacao } from './notificacoes.service';
 
@@ -41,7 +43,7 @@ describe('NotificacoesService', () => {
   }
 
   async function responder(notificacoes: Notificacao[]) {
-    http.expectOne('/api/notificacoes').flush({ notificacoes });
+    http.expectOne(`${environment.apiUrl}/notificacoes`).flush({ notificacoes });
     await Promise.resolve();
   }
 
@@ -82,10 +84,10 @@ describe('NotificacoesService', () => {
     await responder([nova('b', 2), nova('a', 1)]);
     s.marcarLida('a');
     expect(s.naoLidas()).toBe(1);
-    http.expectOne({ method: 'PATCH', url: '/api/notificacoes/a/lida' }).flush({});
+    http.expectOne({ method: 'PATCH', url: `${environment.apiUrl}/notificacoes/a/lida` }).flush({});
     s.marcarTodasLidas();
     expect(s.naoLidas()).toBe(0);
-    http.expectOne({ method: 'PATCH', url: '/api/notificacoes/lidas' }).flush(null);
+    http.expectOne({ method: 'PATCH', url: `${environment.apiUrl}/notificacoes/lidas` }).flush(null);
   });
 
   it('ao sair desliga e esvazia a lista', async () => {

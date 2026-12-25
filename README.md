@@ -126,6 +126,15 @@ npm install
 npm start
 ```
 
+**Tudo com Docker** (frontend e backend, sem instalar o Node.js), na raiz do projeto e com o `backend/.env` preenchido:
+
+```bash
+docker compose up
+```
+
+A aplicação fica em `http://localhost:4200` e a API em `http://localhost:3000`. As alterações ao código aparecem sem reiniciar. O primeiro arranque demora mais, porque instala as dependências. Para parar: `docker compose down`.
+Se as portas estiverem ocupadas, muda-as com as variáveis `FRONTEND_PORT` e `BACKEND_PORT`. Ao mudar a do backend, muda também o `apiUrl` em `frontend/src/environments/environment.ts`.
+
 **Testes do backend:** `cd backend && npm test` (usam uma base de dados em memória, não tocam no Atlas).
 
 ## Como trabalhamos (Git)
