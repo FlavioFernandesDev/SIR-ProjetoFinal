@@ -95,6 +95,8 @@ describe('DetalhePage', () => {
         { estado: 'Em Curso', data: '2026-12-02T10:00:00Z', nota: 'Cabo encomendado', por: 'João' },
       ],
     });
+    const estados = [...el().querySelectorAll('.historico .fmc-badge')].map((e) => e.textContent?.trim());
+    expect(estados).toEqual(['Em Curso', 'Pendente']); // o mais recente primeiro
     const texto = el().textContent;
     for (const esperado of [
       'Projetor sem cabo HDMI',
@@ -135,7 +137,14 @@ describe('DetalhePage', () => {
     expect(botao()!.textContent).toContain('Também me afeta');
   });
 
-  it('no próprio reporte explica porque não pode votar', async () => {
+  it('no próprio reporte não há botão de votar, só o número de votos', async () => {
+    criar(true);
+    await responder({ jaVotei: true, meu: true });
+    expect(botao()).toBeNull();
+    expect(el().querySelector('.votar .votos')?.textContent).toContain('3 pessoas afetadas');
+  });
+
+  it('se a API recusar o voto explica porquê', async () => {
     criar(true);
     await responder({ jaVotei: true });
     botao()!.click();

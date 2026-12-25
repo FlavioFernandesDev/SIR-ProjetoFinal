@@ -180,6 +180,27 @@ describe("estatísticas em GET /api/auth/me", () => {
   });
 });
 
+describe("meu nas respostas", () => {
+  it("só diz a quem criou o reporte que é seu, na lista, nos semelhantes e no detalhe", async () => {
+    const reporte = await criarReporte();
+    const caminhos = ["", "/semelhantes?bloco=A&piso=2&categoria=Projetor", `/${reporte.id}`];
+    for (const [token, esperado] of [
+      [undefined, undefined],
+      [tokens.membro, false],
+      [tokens.tecnico, false],
+      [tokens.autor, true],
+    ]) {
+      for (const caminho of caminhos) {
+        const pedido = request(app).get(`/api/reportes${caminho}`);
+        const { body } = await (token ? pedido.set("Authorization", token) : pedido);
+        const recebido = body.reporte ?? body.reportes[0];
+        assert.equal(recebido.meu, esperado, caminho);
+        assert.equal(recebido.autor, undefined);
+      }
+    }
+  });
+});
+
 describe("jaVotei nas respostas", () => {
   it("só aparece com sessão iniciada, na lista e no detalhe", async () => {
     const reporte = await criarReporte();
@@ -248,6 +269,20 @@ describe("PATCH /api/reportes/:id/estado", () => {
     assert.equal(resolvido.body.reporte.autor, undefined);
   });
 
+  it("só os técnicos veem no histórico quem mudou o estado", async () => {
+    const reporte = await criarReporte();
+    const porDe = async (token) => {
+      const pedido = request(app).get(`/api/reportes/${reporte.id}`);
+      const res = await (token ? pedido.set("Authorization", token) : pedido);
+      assert.equal(res.status, 200);
+      return res.body.reporte.historico.map((h) => h.por);
+    };
+    for (const token of [undefined, tokens.membro, tokens.autor]) {
+      assert.deepEqual(await porDe(token), [undefined, undefined]);
+    }
+    assert.deepEqual(await porDe(tokens.tecnico), [undefined, "João Técnico"]);
+  });
+
   it("reabre um reporte resolvido, mas só com o motivo na nota", async () => {
     const reporte = await criarReporte();
     await porEstado(reporte.id, "Em Curso", "Resolvido");
@@ -264,7 +299,36 @@ describe("PATCH /api/reportes/:id/estado", () => {
     assert.equal(reaberto.body.reporte.historico.at(-1).nota, "A avaria voltou");
   });
 
-  it("recusa saltar passos, voltar a Pendente e repetir o estado atual", async () => {
+  it("volta de Em Curso a Pendente e de Rejeitado a Em Revisão, mas só com o motivo na nota", async () => {
+    for (const [de, para] of [
+      ["Em Curso", "Pendente"],
+      ["Rejeitado", "Em Revisão"],
+    ]) {
+      const reporte = await criarReporte();
+      await porEstado(reporte.id, de);
+
+      for (const corpo of [{ estado: para }, { estado: para, nota: "   " }]) {
+        const semMotivo = await mudarEstado(reporte.id, tokens.tecnico, corpo);
+        assert.equal(semMotivo.status, 400);
+        assert.match(semMotivo.body.erro, /motivo/);
+      }
+
+      const voltou = await mudarEstado(reporte.id, tokens.tecnico, { estado: para, nota: "Foi engano" });
+      assert.equal(voltou.status, 200);
+      assert.equal(voltou.body.reporte.estado, para);
+      assert.equal(voltou.body.reporte.historico.at(-1).nota, "Foi engano");
+    }
+  });
+
+  it("um reporte rejeitado só pode voltar à revisão", async () => {
+    const reporte = await criarReporte();
+    await porEstado(reporte.id, "Rejeitado");
+    for (const estado of ["Pendente", "Em Curso", "Resolvido"]) {
+      assert.equal((await mudarEstado(reporte.id, tokens.tecnico, { estado, nota: "x" })).status, 400);
+    }
+  });
+
+  it("recusa saltar passos e repetir o estado atual", async () => {
     const reporte = await criarReporte();
 
     const casos = [
@@ -277,11 +341,7 @@ describe("PATCH /api/reportes/:id/estado", () => {
       assert.match(res.body.erro, esperado);
     }
 
-    await porEstado(reporte.id, "Em Curso");
-    const voltar = await mudarEstado(reporte.id, tokens.tecnico, { estado: "Pendente" });
-    assert.equal(voltar.status, 400);
-
-    await porEstado(reporte.id, "Resolvido");
+    await porEstado(reporte.id, "Em Curso", "Resolvido");
     const voltarDeResolvido = await mudarEstado(reporte.id, tokens.tecnico, { estado: "Pendente", nota: "x" });
     assert.equal(voltarDeResolvido.status, 400);
 

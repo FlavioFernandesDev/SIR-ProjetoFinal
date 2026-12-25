@@ -94,7 +94,7 @@ async function contarGuardados(ids) {
 }
 
 // Junta a cada reporte, só para os técnicos, quantas pessoas o guardaram. Com sessão iniciada, cada reporte diz também
-// se o utilizador já votou (para o botão "Também me afeta") e se o tem nos guardados.
+// se o utilizador já votou (para o botão "Também me afeta"), se o tem nos guardados e se é dele (no próprio não se vota).
 // A lista de quem votou nunca sai da API; só se consulta aqui, para o próprio utilizador.
 async function comContagens(reportes, utilizador) {
   const contagens = eTecnico(utilizador) ? await contarGuardados(reportes.map((r) => r._id)) : null;
@@ -104,12 +104,15 @@ async function comContagens(reportes, utilizador) {
     ...(contagens && { totalGuardados: contagens.get(r.id) ?? 0 }),
   }));
   if (!utilizador) return dados;
-  const votados = await Reporte.find({ _id: { $in: reportes.map((r) => r._id) }, votos: utilizador._id }).distinct(
-    "_id"
-  );
+  const daLista = { _id: { $in: reportes.map((r) => r._id) } };
+  const [votados, criados] = await Promise.all([
+    Reporte.find({ ...daLista, votos: utilizador._id }).distinct("_id"),
+    Reporte.find({ ...daLista, autor: utilizador._id }).distinct("_id"),
+  ]);
   const ids = new Set(votados.map(String));
+  const meus = new Set(criados.map(String));
   const guardados = new Set(utilizador.guardados.map(String));
-  return dados.map((r) => ({ ...r, jaVotei: ids.has(r.id), guardado: guardados.has(r.id) }));
+  return dados.map((r) => ({ ...r, jaVotei: ids.has(r.id), guardado: guardados.has(r.id), meu: meus.has(r.id) }));
 }
 
 // Um reporte por aprovar ou rejeitado só existe para quem o criou e para os técnicos.
@@ -192,7 +195,7 @@ async function retirarGuardado(req, res) {
   res.json({ guardado: false });
 }
 
-// Detalhe de um reporte: anónimo (sem autor) e, no histórico, só com o nome dos técnicos.
+// Detalhe de um reporte: anónimo (sem autor). No histórico, só os técnicos veem que técnico mudou o estado.
 async function respostaDetalhe(reporte, utilizador) {
   await reporte.populate("historico.por", "nome perfil");
   const dados = { ...reporte.toJSON(), ...flagsParaTecnicos(reporte, utilizador) };
@@ -202,11 +205,12 @@ async function respostaDetalhe(reporte, utilizador) {
   }
   dados.historico = dados.historico.map((entrada) => ({
     ...entrada,
-    por: entrada.por?.perfil === "tecnico" ? entrada.por.nome : undefined,
+    por: eTecnico(utilizador) && eTecnico(entrada.por) ? entrada.por.nome : undefined,
   }));
   if (utilizador) {
     dados.jaVotei = reporte.votos.some((id) => id.equals(utilizador._id));
     dados.guardado = utilizador.guardados.some((id) => id.equals(reporte._id));
+    dados.meu = reporte.autor.equals(utilizador._id);
   }
   return dados;
 }
@@ -340,15 +344,16 @@ async function votar(req, res) {
 }
 
 // Mudanças de estado permitidas. Em Revisão → Pendente é aprovar (o reporte passa a público);
-// Resolvido → Em Curso é reabrir (a avaria voltou). Rejeitar também se pode a partir de Pendente,
-// para o caso de a IA ter aprovado um reporte falso.
+// Rejeitar também se pode a partir de Pendente, para o caso de a IA ter aprovado um reporte falso.
 const TRANSICOES = {
   "Em Revisão": ["Pendente", "Rejeitado"],
   Pendente: ["Em Curso", "Rejeitado"],
-  "Em Curso": ["Resolvido"],
+  "Em Curso": ["Resolvido", "Pendente"],
   Resolvido: ["Em Curso"],
-  Rejeitado: [],
+  Rejeitado: ["Em Revisão"],
 };
+// As que voltam atrás (a avaria voltou, ou foi engano) exigem o motivo na nota.
+const RECUOS = { "Em Curso": "Pendente", Resolvido: "Em Curso", Rejeitado: "Em Revisão" };
 const NOTA_MAXIMA = 300;
 
 // Só técnicos (a rota usa exigirPerfil("tecnico")).
@@ -377,9 +382,8 @@ async function mudarEstado(req, res) {
   if (!TRANSICOES[atual].includes(estado)) {
     throw new ErroApi(400, `Não é possível passar de ${atual} para ${estado}`);
   }
-  const reabrir = atual === "Resolvido";
-  if (reabrir && !nota) {
-    throw new ErroApi(400, "Indique na nota o motivo para reabrir o reporte");
+  if (RECUOS[atual] === estado && !nota) {
+    throw new ErroApi(400, `Indique na nota o motivo para voltar a ${estado}`);
   }
 
   // O filtro pelo estado atual impede que dois técnicos mudem o mesmo reporte ao mesmo tempo

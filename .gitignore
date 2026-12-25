@@ -1,7 +1,7 @@
 # Segredos / credenciais
 .env
 
-# Snapshot gerado pelo scripts/moodle_sync.py
+# Materiais descarregados do Moodle
 docs/moodle/moodle_estado.json
 docs/moodle/materiais/
 

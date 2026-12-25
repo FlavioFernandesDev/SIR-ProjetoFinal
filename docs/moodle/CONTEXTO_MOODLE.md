@@ -161,28 +161,8 @@ criado pelo Classroom.
 
 ## 7. Como atualizar este contexto
 
-As credenciais estão em `.env` na raiz (não versionado; modelo em
-`.env.example`). O script `scripts/moodle_sync.py` autentica-se, lê o curso e
-resume o estado:
-
-```bash
-python3 -m pip install -r scripts/requirements.txt   # requests + lxml
-
-python3 scripts/moodle_sync.py                        # resumo no terminal
-python3 scripts/moodle_sync.py --json                 # + docs/moodle/moodle_estado.json
-python3 scripts/moodle_sync.py --download docs/moodle/materiais
-```
-
-O script imprime secções, atividades e datas, anúncios, estado do workshop,
-trabalhos e notas. O `--download` descarrega todos os `resource` do curso, com
-os nomes originais do Moodle (os ficheiros já guardados no repo foram
-renomeados para nomes mais legíveis).
-
-Boas práticas:
-
-- Nunca versionar o `.env` (já está no `.gitignore`).
-- Não imprimir a palavra-passe nem tokens nos logs.
-- Rever este documento quando aparecerem materiais das Fases 2–4.
+A recolha é feita à mão: abrir o curso no Moodle, ver o que mudou e atualizar este
+documento. Rever quando aparecerem materiais das Fases 2 a 4.
 
 ---
 

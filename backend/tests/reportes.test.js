@@ -287,9 +287,9 @@ describe("GET /api/reportes/:id", () => {
       res.body.reporte.historico.map((h) => h.estado),
       ["Pendente", "Em Curso"]
     );
-    // O reporte é anónimo: no histórico só aparece o nome dos técnicos.
+    // O reporte é anónimo: sem sessão de técnico, o histórico não diz quem mudou o estado.
     assert.equal(res.body.reporte.historico[0].por, undefined);
-    assert.equal(res.body.reporte.historico[1].por, "João Técnico");
+    assert.equal(res.body.reporte.historico[1].por, undefined);
   });
 
   it("devolve 404 para um reporte que não existe e 400 para um id inválido", async () => {

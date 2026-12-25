@@ -28,7 +28,7 @@
     </div>
     @if (auth.tecnico()) {
     <app-mudar-estado tamanho="large" [reporte]="r" (mudou)="reporte.set($event)" />
-    } @else if (r.estado === 'Pendente' || r.estado === 'Em Curso') {
+    } @else if (!r.meu && (r.estado === 'Pendente' || r.estado === 'Em Curso')) {
     <ion-button
       expand="block"
       size="large"
@@ -98,8 +98,8 @@
           </ion-item>
         </ion-list>
 
-        @if (r.estado === 'Em Revisão' && auth.tecnico() && r.flags) {
-        <app-flags class="flags" [flags]="r.flags" />
+        @if (r.estado === 'Em Revisão' && auth.tecnico() && r.flags?.length) {
+        <app-flags class="flags" [flags]="r.flags!" />
         } @if (r.estado === 'Em Revisão' && !auth.tecnico()) {
         <p class="resolvido fmc-muted">{{ 'detalhe.emRevisao' | translate }}</p>
         } @if (r.estado === 'Rejeitado' && !auth.tecnico()) {
@@ -117,7 +117,7 @@
         @if (r.historico) {
         <h2>{{ 'detalhe.historico' | translate }}</h2>
         <ion-list inset lines="full">
-          @for (h of r.historico; track $index) {
+          @for (h of historico(); track $index) {
           <ion-item [lines]="$last ? 'none' : 'full'">
             <ion-label class="ion-text-wrap">
               <span class="fmc-badge" [attr.data-estado]="h.estado">{{ 'estados.' + h.estado | translate }}</span>

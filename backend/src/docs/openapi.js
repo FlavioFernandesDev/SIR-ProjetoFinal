@@ -73,6 +73,22 @@ const respostaReporte = (descricao) => ({
   },
 });
 
+const respostaSaude = (descricao, estado, baseDados) => ({
+  description: descricao,
+  content: {
+    "application/json": {
+      schema: {
+        type: "object",
+        properties: {
+          estado: { type: "string", enum: ["ok", "indisponivel"], example: estado },
+          baseDados: { type: "string", enum: ["ligada", "desligada"], example: baseDados },
+          uptime: { type: "integer", example: 12, description: "Segundos desde o arranque" },
+        },
+      },
+    },
+  },
+});
+
 const respostaCampus = (descricao) => ({
   description: descricao,
   content: {
@@ -106,6 +122,7 @@ module.exports = {
       "Os erros vêm sempre no formato `{ \"erro\": \"mensagem\" }`.",
   },
   tags: [
+    { name: "Sistema", description: "Estado da API" },
     { name: "Autenticação", description: "Registo, login e perfil" },
     { name: "Utilizadores", description: "Gestão de utilizadores (só técnicos)" },
     { name: "Reportes", description: "Avarias reportadas pela comunidade" },
@@ -154,7 +171,7 @@ module.exports = {
           estado: { type: "string", enum: Reporte.ESTADOS },
           por: {
             type: "string",
-            description: "Nome do técnico que mudou o estado. Não vem quando foi o autor do reporte ou a aprovação automática.",
+            description: "Só vem para técnicos: nome do técnico que mudou o estado. Não vem quando foi o autor do reporte ou a aprovação automática.",
             example: "João Técnico",
           },
           data: { type: "string", format: "date-time" },
@@ -179,7 +196,12 @@ module.exports = {
           id: { type: "string" },
           titulo: { type: "string", example: "Projetor sem HDMI" },
           descricao: { type: "string", example: "O cabo HDMI da sala não funciona há duas semanas." },
-          foto: { type: "string", example: "/uploads/projetor.jpg" },
+          foto: {
+            type: "string",
+            format: "uri",
+            description: "Endereço da foto no Cloudinary (só vem se existir)",
+            example: "https://res.cloudinary.com/exemplo/image/upload/projetor.jpg",
+          },
           local: { $ref: "#/components/schemas/Local" },
           categoria: { type: "string", example: "Projetor" },
           estado: { type: "string", enum: Reporte.ESTADOS },
@@ -188,6 +210,10 @@ module.exports = {
           jaVotei: {
             type: "boolean",
             description: "Só vem com sessão iniciada: se o utilizador já votou (o autor conta sempre como votado)",
+          },
+          meu: {
+            type: "boolean",
+            description: "Só vem com sessão iniciada: se foi o utilizador que o criou (e por isso não pode votar)",
           },
           totalGuardados: {
             type: "integer",
@@ -305,6 +331,16 @@ module.exports = {
     },
   },
   paths: {
+    "/api/health": {
+      get: {
+        tags: ["Sistema"],
+        summary: "Estado da API e da ligação à base de dados",
+        responses: {
+          200: respostaSaude("A API está a funcionar", "ok", "ligada"),
+          503: respostaSaude("A base de dados não está ligada", "indisponivel", "desligada"),
+        },
+      },
+    },
     "/api/auth/registo": {
       post: {
         tags: ["Autenticação"],
@@ -401,6 +437,7 @@ module.exports = {
             "application/json": {
               schema: {
                 type: "object",
+                required: ["passwordAtual"],
                 properties: {
                   nome: { type: "string" },
                   password: { type: "string", minLength: 8 },
@@ -411,6 +448,7 @@ module.exports = {
             "multipart/form-data": {
               schema: {
                 type: "object",
+                required: ["passwordAtual"],
                 properties: {
                   nome: { type: "string" },
                   password: { type: "string", minLength: 8 },
@@ -432,6 +470,9 @@ module.exports = {
           },
           400: dadosInvalidos,
           401: semSessao,
+          413: erro("A foto tem mais de 5 MB"),
+          502: erro("Não foi possível guardar a foto no Cloudinary"),
+          503: erro("O envio de fotos não está configurado no servidor"),
         },
       },
     },
@@ -522,14 +563,18 @@ module.exports = {
         summary: "Lista reportes, ordenados por votos",
         description:
           "Ordenação: mais votos primeiro; em empate, o mais recente primeiro. " +
-          "A lista é anónima (não inclui o `autor`) e não inclui o `historico` (usar o detalhe).",
+          "A lista é anónima (não inclui o `autor`) e não inclui o `historico` (usar o detalhe). " +
+          "Os reportes `Em Revisão` e `Rejeitado` não aparecem; só os técnicos os podem pedir, com o filtro `estado`.",
         security: segurancaOpcional,
         parameters: parametrosLista,
-        responses: respostaLista,
+        responses: {
+          ...respostaLista,
+          403: erro("Só os técnicos veem os reportes por aprovar ou rejeitados"),
+        },
       },
       post: {
         tags: ["Reportes"],
-        summary: "Cria um reporte (qualquer utilizador autenticado)",
+        summary: "Cria um reporte (só membros)",
         description:
           "O autor é o utilizador autenticado e o estado inicial é `Em Revisão`. Uma IA verifica o título, a descrição, a categoria, o local e a foto: sem suspeitas, o reporte passa logo a `Pendente` (público); com suspeitas, ou se a IA não responder, espera por um técnico. Os técnicos não criam reportes (403). " +
           "Os campos `estado`, `autor`, `votos` e `foto` enviados em JSON são ignorados: " +
@@ -553,6 +598,7 @@ module.exports = {
           },
           400: erro("Dados inválidos, ou foto que não é JPG, PNG ou WebP"),
           401: semSessao,
+          403: erro("Os técnicos não criam reportes"),
           413: erro("A foto tem mais de 5 MB"),
           502: erro("Não foi possível guardar a foto no Cloudinary"),
           503: erro("O envio de fotos não está configurado no servidor"),
@@ -684,6 +730,7 @@ module.exports = {
           },
           400: erro("Identificador inválido"),
           401: semSessao,
+          403: erro("Os técnicos não guardam reportes"),
           404: naoEncontrado,
         },
       },
@@ -711,8 +758,8 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Muda o estado de um reporte (só técnicos)",
         description:
-          "Mudanças permitidas: Em Revisão → Pendente (aprovar), Em Revisão ou Pendente → Rejeitado, Pendente → Em Curso, Em Curso → Resolvido e Resolvido → Em Curso (reabrir). " +
-          "Para reabrir, a `nota` com o motivo é obrigatória. Cada mudança fica registada no histórico.",
+          "Mudanças permitidas: Em Revisão → Pendente (aprovar), Em Revisão ou Pendente → Rejeitado, Pendente → Em Curso e Em Curso → Resolvido. " +
+          "Para voltar atrás: Resolvido → Em Curso (reabrir), Em Curso → Pendente e Rejeitado → Em Revisão. Nestas, a `nota` com o motivo é obrigatória. Cada mudança fica registada no histórico.",
         security: seguranca,
         parameters: [parametroId("Id do reporte")],
         requestBody: {
@@ -732,7 +779,7 @@ module.exports = {
         },
         responses: {
           200: respostaReporte("Reporte com o estado e o histórico atualizados"),
-          400: erro("Estado inválido, mudança não permitida ou falta o motivo para reabrir"),
+          400: erro("Estado inválido, mudança não permitida ou falta o motivo para voltar atrás"),
           401: semSessao,
           403: semPermissao,
           404: naoEncontrado,
