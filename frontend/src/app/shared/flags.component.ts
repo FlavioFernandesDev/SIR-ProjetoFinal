@@ -21,12 +21,6 @@ import type { Flag } from '../core/modelos';
             }
           </ion-label>
         </ion-item>
-      } @empty {
-        <ion-item lines="none">
-          <ion-label class="ion-text-wrap">
-            <p>{{ 'flags.naoVerificado' | translate }}</p>
-          </ion-label>
-        </ion-item>
       }
     </ion-list>
   `,
