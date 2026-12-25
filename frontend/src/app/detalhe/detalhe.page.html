@@ -28,7 +28,7 @@
     </div>
     @if (auth.tecnico()) {
     <app-mudar-estado tamanho="large" [reporte]="r" (mudou)="reporte.set($event)" />
-    } @else if (r.estado === 'Pendente' || r.estado === 'Em Curso') {
+    } @else if (!r.meu && (r.estado === 'Pendente' || r.estado === 'Em Curso')) {
     <ion-button
       expand="block"
       size="large"

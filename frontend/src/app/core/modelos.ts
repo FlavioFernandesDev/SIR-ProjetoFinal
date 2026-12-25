@@ -52,6 +52,8 @@ export interface Reporte {
   totalVotos: number;
   /** Só vem quando há sessão iniciada. */
   jaVotei?: boolean;
+  /** Se foi o utilizador que o criou: no próprio reporte não se vota. Só vem quando há sessão iniciada. */
+  meu?: boolean;
   /** Quantas pessoas guardaram. Só vem para técnicos. */
   totalGuardados?: number;
   /** Se está nos guardados do utilizador. Só vem quando há sessão iniciada. */

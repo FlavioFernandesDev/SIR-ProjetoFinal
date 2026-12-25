@@ -211,6 +211,10 @@ module.exports = {
             type: "boolean",
             description: "Só vem com sessão iniciada: se o utilizador já votou (o autor conta sempre como votado)",
           },
+          meu: {
+            type: "boolean",
+            description: "Só vem com sessão iniciada: se foi o utilizador que o criou (e por isso não pode votar)",
+          },
           totalGuardados: {
             type: "integer",
             example: 4,

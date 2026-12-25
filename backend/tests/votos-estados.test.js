@@ -180,6 +180,27 @@ describe("estatísticas em GET /api/auth/me", () => {
   });
 });
 
+describe("meu nas respostas", () => {
+  it("só diz a quem criou o reporte que é seu, na lista, nos semelhantes e no detalhe", async () => {
+    const reporte = await criarReporte();
+    const caminhos = ["", "/semelhantes?bloco=A&piso=2&categoria=Projetor", `/${reporte.id}`];
+    for (const [token, esperado] of [
+      [undefined, undefined],
+      [tokens.membro, false],
+      [tokens.tecnico, false],
+      [tokens.autor, true],
+    ]) {
+      for (const caminho of caminhos) {
+        const pedido = request(app).get(`/api/reportes${caminho}`);
+        const { body } = await (token ? pedido.set("Authorization", token) : pedido);
+        const recebido = body.reporte ?? body.reportes[0];
+        assert.equal(recebido.meu, esperado, caminho);
+        assert.equal(recebido.autor, undefined);
+      }
+    }
+  });
+});
+
 describe("jaVotei nas respostas", () => {
   it("só aparece com sessão iniciada, na lista e no detalhe", async () => {
     const reporte = await criarReporte();

@@ -94,7 +94,7 @@ async function contarGuardados(ids) {
 }
 
 // Junta a cada reporte, só para os técnicos, quantas pessoas o guardaram. Com sessão iniciada, cada reporte diz também
-// se o utilizador já votou (para o botão "Também me afeta") e se o tem nos guardados.
+// se o utilizador já votou (para o botão "Também me afeta"), se o tem nos guardados e se é dele (no próprio não se vota).
 // A lista de quem votou nunca sai da API; só se consulta aqui, para o próprio utilizador.
 async function comContagens(reportes, utilizador) {
   const contagens = eTecnico(utilizador) ? await contarGuardados(reportes.map((r) => r._id)) : null;
@@ -104,12 +104,15 @@ async function comContagens(reportes, utilizador) {
     ...(contagens && { totalGuardados: contagens.get(r.id) ?? 0 }),
   }));
   if (!utilizador) return dados;
-  const votados = await Reporte.find({ _id: { $in: reportes.map((r) => r._id) }, votos: utilizador._id }).distinct(
-    "_id"
-  );
+  const daLista = { _id: { $in: reportes.map((r) => r._id) } };
+  const [votados, criados] = await Promise.all([
+    Reporte.find({ ...daLista, votos: utilizador._id }).distinct("_id"),
+    Reporte.find({ ...daLista, autor: utilizador._id }).distinct("_id"),
+  ]);
   const ids = new Set(votados.map(String));
+  const meus = new Set(criados.map(String));
   const guardados = new Set(utilizador.guardados.map(String));
-  return dados.map((r) => ({ ...r, jaVotei: ids.has(r.id), guardado: guardados.has(r.id) }));
+  return dados.map((r) => ({ ...r, jaVotei: ids.has(r.id), guardado: guardados.has(r.id), meu: meus.has(r.id) }));
 }
 
 // Um reporte por aprovar ou rejeitado só existe para quem o criou e para os técnicos.
@@ -207,6 +210,7 @@ async function respostaDetalhe(reporte, utilizador) {
   if (utilizador) {
     dados.jaVotei = reporte.votos.some((id) => id.equals(utilizador._id));
     dados.guardado = utilizador.guardados.some((id) => id.equals(reporte._id));
+    dados.meu = reporte.autor.equals(utilizador._id);
   }
   return dados;
 }
