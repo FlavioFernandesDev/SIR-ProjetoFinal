@@ -15,7 +15,6 @@ services:
     <<: *node
     environment:
       PORT: 3000
-    # legacy-watch: o Docker no Windows e no Mac não avisa o contentor quando um ficheiro muda.
     command: >
       sh -c "cmp -s package-lock.json node_modules/.lock-instalado
       || (npm ci && cp package-lock.json node_modules/.lock-instalado)
