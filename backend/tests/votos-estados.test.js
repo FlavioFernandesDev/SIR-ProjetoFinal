@@ -248,6 +248,20 @@ describe("PATCH /api/reportes/:id/estado", () => {
     assert.equal(resolvido.body.reporte.autor, undefined);
   });
 
+  it("só os técnicos veem no histórico quem mudou o estado", async () => {
+    const reporte = await criarReporte();
+    const porDe = async (token) => {
+      const pedido = request(app).get(`/api/reportes/${reporte.id}`);
+      const res = await (token ? pedido.set("Authorization", token) : pedido);
+      assert.equal(res.status, 200);
+      return res.body.reporte.historico.map((h) => h.por);
+    };
+    for (const token of [undefined, tokens.membro, tokens.autor]) {
+      assert.deepEqual(await porDe(token), [undefined, undefined]);
+    }
+    assert.deepEqual(await porDe(tokens.tecnico), [undefined, "João Técnico"]);
+  });
+
   it("reabre um reporte resolvido, mas só com o motivo na nota", async () => {
     const reporte = await criarReporte();
     await porEstado(reporte.id, "Em Curso", "Resolvido");

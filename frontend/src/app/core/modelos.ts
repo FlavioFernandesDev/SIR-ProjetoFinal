@@ -67,7 +67,7 @@ export interface EntradaHistorico {
   estado: Estado;
   data: string;
   nota?: string;
-  /** Nome do técnico (não vem se foi quem reportou, que é anónimo, ou se foi automático). */
+  /** Só vem para técnicos: nome do técnico (não vem se foi quem reportou, que é anónimo, ou se foi automático). */
   por?: string;
 }
 

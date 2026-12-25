@@ -192,7 +192,7 @@ async function retirarGuardado(req, res) {
   res.json({ guardado: false });
 }
 
-// Detalhe de um reporte: anónimo (sem autor) e, no histórico, só com o nome dos técnicos.
+// Detalhe de um reporte: anónimo (sem autor). No histórico, só os técnicos veem que técnico mudou o estado.
 async function respostaDetalhe(reporte, utilizador) {
   await reporte.populate("historico.por", "nome perfil");
   const dados = { ...reporte.toJSON(), ...flagsParaTecnicos(reporte, utilizador) };
@@ -202,7 +202,7 @@ async function respostaDetalhe(reporte, utilizador) {
   }
   dados.historico = dados.historico.map((entrada) => ({
     ...entrada,
-    por: entrada.por?.perfil === "tecnico" ? entrada.por.nome : undefined,
+    por: eTecnico(utilizador) && eTecnico(entrada.por) ? entrada.por.nome : undefined,
   }));
   if (utilizador) {
     dados.jaVotei = reporte.votos.some((id) => id.equals(utilizador._id));

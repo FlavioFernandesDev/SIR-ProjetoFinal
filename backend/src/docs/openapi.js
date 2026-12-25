@@ -171,7 +171,7 @@ module.exports = {
           estado: { type: "string", enum: Reporte.ESTADOS },
           por: {
             type: "string",
-            description: "Nome do técnico que mudou o estado. Não vem quando foi o autor do reporte ou a aprovação automática.",
+            description: "Só vem para técnicos: nome do técnico que mudou o estado. Não vem quando foi o autor do reporte ou a aprovação automática.",
             example: "João Técnico",
           },
           data: { type: "string", format: "date-time" },
