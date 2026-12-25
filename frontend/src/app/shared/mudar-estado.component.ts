@@ -106,9 +106,13 @@ export async function pedirNota(
               @if (passo(); as p) {
                 <ion-item button [detail]="false" (click)="mudar(p)">
                   <ng-icon slot="start" [name]="p.icone" size="18" aria-hidden="true" />
-                  <ion-label>{{
-                    'tecnico.passarA' | translate: { estado: 'estados.' + p.para | translate }
-                  }}</ion-label>
+                  <ion-label>
+                    @if (p.chave === 'aprovar') {
+                      {{ 'tecnico.aprovar.botao' | translate }}
+                    } @else {
+                      {{ 'tecnico.passarA' | translate: { estado: 'estados.' + p.para | translate } }}
+                    }
+                  </ion-label>
                 </ion-item>
               }
               @if (recuo(); as p) {

@@ -59,13 +59,23 @@ describe('aprovar e mudar o estado', () => {
       .flush({ total: reportes.length, pagina: 1, limite: 100, reportes });
   };
 
+  /** Abre o menu de três pontos de um cartão e devolve as ações. */
+  const abrirMenu = (fixture: ComponentFixture<unknown>, cartao: number) => {
+    const popover = fixture.nativeElement.querySelectorAll('app-reporte-card ion-popover')[cartao] as HTMLElement;
+    popover.dispatchEvent(new CustomEvent('ionMount'));
+    fixture.detectChanges();
+    return Array.from(popover.querySelectorAll<HTMLElement>('ion-item'));
+  };
+
   it('aprovar passa o reporte a Pendente e tira-o da lista', async () => {
     const fixture = TestBed.createComponent(AprovarPage);
     fixture.detectChanges();
     pedirFila([reporteFalso({ id: '5', estado: 'Em Revisão' })]);
     await estabilizar(fixture);
     const el: HTMLElement = fixture.nativeElement;
-    el.querySelector<HTMLElement>('app-mudar-estado ion-button')!.click();
+    const acoes = abrirMenu(fixture, 0);
+    expect(acoes.map((a) => a.textContent?.trim())).toEqual(['Aprovar', 'Rejeitar']);
+    acoes[0].click();
     const pedido = http.expectOne((p) => p.method === 'PATCH' && p.url.endsWith('/reportes/5/estado'));
     expect(pedido.request.body.estado).toBe('Pendente');
     pedido.flush({ reporte: reporteFalso({ id: '5' }) });
@@ -85,13 +95,13 @@ describe('aprovar e mudar o estado', () => {
     ]);
     await estabilizar(fixture);
     const el: HTMLElement = fixture.nativeElement;
-    const [comFlags, semVerificacao] = Array.from(el.querySelectorAll('app-flags'));
+    const [comFlags, ...outras] = Array.from(el.querySelectorAll('app-flags'));
+    expect(outras).toEqual([]); // sem motivos não mostra nada
     expect(comFlags.textContent).toContain('Foto suspeita');
     expect(comFlags.textContent).toContain('A foto mostra um gato.');
-    expect(semVerificacao.textContent).toContain('Sem verificação automática.');
 
     resposta = { role: 'confirm', data: { values: { nota: 'É falso' } } };
-    el.querySelectorAll<HTMLElement>('app-mudar-estado ion-button')[1].click();
+    abrirMenu(fixture, 0)[1].click();
     await new Promise((r) => setTimeout(r));
     const pedido = http.expectOne((p) => p.method === 'PATCH' && p.url.endsWith('/reportes/5/estado'));
     expect(pedido.request.body).toEqual({ estado: 'Rejeitado', nota: 'É falso' });

@@ -146,7 +146,6 @@ export const fr: Textos = {
     BAD_CATEGORY: 'Mauvaise catégorie',
     BAD_LOCATION: 'Lieu suspect',
     INAPPROPRIATE: 'Contenu inapproprié',
-    naoVerificado: 'Pas de vérification automatique.',
   },
   login: {
     explicacao: 'Il te faut un compte pour créer un signalement ou voter.',

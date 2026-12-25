@@ -141,7 +141,6 @@ export const en: Textos = {
     BAD_CATEGORY: 'Wrong category',
     BAD_LOCATION: 'Suspicious location',
     INAPPROPRIATE: 'Inappropriate content',
-    naoVerificado: 'Not checked automatically.',
   },
   login: {
     explicacao: 'You need an account to create a report or vote.',

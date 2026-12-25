@@ -28,9 +28,10 @@
     <div class="grelha">
       @for (reporte of lista.value().reportes; track reporte.id) {
       <div class="fmc-cartao-acao">
-        <app-reporte-card [reporte]="reporte" />
-        <app-flags [flags]="reporte.flags ?? []" />
-        <app-mudar-estado [reporte]="reporte" />
+        <app-reporte-card [reporte]="reporte" [acoes]="true" />
+        @if (reporte.flags?.length) {
+        <app-flags [flags]="reporte.flags!" />
+        }
       </div>
       } @empty {
       <div class="fmc-empty">

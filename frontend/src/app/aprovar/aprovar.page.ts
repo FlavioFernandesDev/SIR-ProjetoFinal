@@ -9,7 +9,6 @@ import { ReporteEsqueletoComponent } from '../avarias/reporte-esqueleto.componen
 import { ReportesService } from '../core/reportes.service';
 import { FlagsComponent } from '../shared/flags.component';
 import { HeaderComponent } from '../shared/header.component';
-import { MudarEstadoComponent } from '../shared/mudar-estado.component';
 
 /** Só técnicos: os reportes que a IA não aprovou, com o motivo. Só ficam públicos se forem aprovados aqui. */
 @Component({
@@ -41,7 +40,6 @@ import { MudarEstadoComponent } from '../shared/mudar-estado.component';
     ReporteEsqueletoComponent,
     FlagsComponent,
     HeaderComponent,
-    MudarEstadoComponent,
   ],
   viewProviders: [provideIcons({ lucideClipboardCheck, lucideTriangleAlert })],
 })

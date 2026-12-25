@@ -144,7 +144,6 @@ export const pt = {
     BAD_CATEGORY: 'Categoria errada',
     BAD_LOCATION: 'Local suspeito',
     INAPPROPRIATE: 'Conteúdo impróprio',
-    naoVerificado: 'Sem verificação automática.',
   },
   login: {
     explicacao: 'Para criar um reporte ou votar precisas de uma conta.',

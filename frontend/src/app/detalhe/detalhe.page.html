@@ -98,8 +98,8 @@
           </ion-item>
         </ion-list>
 
-        @if (r.estado === 'Em Revisão' && auth.tecnico() && r.flags) {
-        <app-flags class="flags" [flags]="r.flags" />
+        @if (r.estado === 'Em Revisão' && auth.tecnico() && r.flags?.length) {
+        <app-flags class="flags" [flags]="r.flags!" />
         } @if (r.estado === 'Em Revisão' && !auth.tecnico()) {
         <p class="resolvido fmc-muted">{{ 'detalhe.emRevisao' | translate }}</p>
         } @if (r.estado === 'Rejeitado' && !auth.tecnico()) {
