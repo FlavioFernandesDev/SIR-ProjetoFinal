@@ -63,16 +63,18 @@ As contas novas são sempre de membro. Para testar como técnico, usa a [conta d
 ### Como membro
 
 - **Encontrar avarias:** a lista abre com as avarias pendentes e em curso; para ver as resolvidas, escolhe **Resolvido** em **Filtrar**. Pesquisa por texto ou sala, filtra por estado e categoria, e ordena por mais votadas, mais recentes ou mais antigas.
-- **Votar:** abre uma avaria e toca em **Também me afeta**. Tocar outra vez retira o voto. O teu próprio reporte já começa com o teu voto, e as avarias resolvidas não aceitam votos.
+- **Votar:** abre uma avaria e toca em **Também me afeta**. Tocar outra vez retira o voto. O teu próprio reporte já começa com o teu voto, por isso não mostra o botão. As avarias resolvidas não aceitam votos.
 - **Evitar repetidos:** ao reportar, se já houver uma avaria aberta da mesma categoria no mesmo local, a aplicação sugere votar nela.
 - **Guardar:** toca no marcador de uma avaria para a seguires em **Definições → Guardados**. Também recebes notificações dessas avarias.
-- **Anonimato:** o teu nome não aparece nos reportes, nem na aplicação nem na API pública.
+- **Anonimato:** o teu nome não aparece nos reportes, nem na aplicação nem na API pública. O nome do técnico que mudou o estado só é visível para outros técnicos.
+- **Acompanhar:** a página da avaria mostra o histórico, do estado mais recente para o mais antigo.
 - **Personalizar:** em **Definições** podes escolher tema claro, escuro ou do sistema, e português, inglês ou francês.
 
 ### Como técnico
 
-- **Aprovar:** mostra os reportes que a IA não aprovou, com os motivos de suspeita. Aprova os verdadeiros e rejeita os falsos.
-- **Avarias:** no menu de cada cartão passas a avaria ao estado seguinte, com uma nota opcional. Com **Selecionar várias** mudas muitas de uma vez.
+- **Aprovar:** mostra os reportes que a IA não aprovou, com os motivos de suspeita. No menu de três pontos de cada cartão, aprova os verdadeiros e rejeita os falsos.
+- **Avarias:** no mesmo menu passas a avaria ao estado seguinte, com uma nota opcional, ou voltas atrás, com o motivo obrigatório. Uma avaria pendente também se pode rejeitar. Com **Selecionar várias** avanças ou rejeitas muitas de uma vez; voltar atrás faz-se uma a uma.
+- **Ver as rejeitadas:** escolhe **Rejeitado** em **Filtrar**. Este filtro só aparece aos técnicos.
 - **Definições → Campus:** adiciona, muda ou remove as categorias, os blocos, os pisos e as salas que aparecem no formulário.
 
 ### Os estados de uma avaria
@@ -152,7 +154,9 @@ frontend/
 
 ### API
 
-A documentação interativa (Swagger) está em [fixmycampus.siano.me/api-docs](https://fixmycampus.siano.me/api-docs/). Para usar no Postman, importa [`/api-docs.json`](https://fixmycampus.siano.me/api-docs.json).
+A documentação interativa (Swagger) está em [fixmycampus.siano.me/api-docs](https://fixmycampus.siano.me/api-docs/). Para usar no Postman, importa [`/api-docs.json`](https://fixmycampus.siano.me/api-docs.json). Com o backend a correr localmente, está em `http://localhost:3000/api-docs`.
+
+As regras de cada rota (votos, estados, notificações, verificação com IA e fotos) estão explicadas no [README do backend](backend/README.md).
 
 ## Correr localmente
 
@@ -195,7 +199,7 @@ npm run criar-tecnico "Nome do Técnico" tecnico@ipvc.pt palavraPasse
 
 O protótipo está em [fixmycampus.siano.me](https://fixmycampus.siano.me), com a aplicação e a API (`/api`) no mesmo domínio. Para ver se está a funcionar, [`/api/health`](https://fixmycampus.siano.me/api/health) deve devolver `"estado":"ok"`.
 
-O endereço da API usado no build de produção está em `frontend/src/environments/environment.prod.ts`.
+O endereço da API usado no build de produção vem de `frontend/src/environments/environment.prod.ts`. O protótipo online usa `/api`, mas o ficheiro no repositório ainda tem o endereço antigo do Render: antes de fazer o build, muda `apiUrl` para `'/api'`.
 
 As palavras-passe e chaves nunca vão para o repositório.
 

@@ -162,7 +162,7 @@ module.exports = {
         properties: {
           bloco: { type: "string", example: "A" },
           piso: { type: "integer", example: 2 },
-          sala: { type: "string", example: "A.2.5" },
+          sala: { type: "string", maxLength: 30, example: "A.2.5" },
         },
       },
       EntradaHistorico: {
@@ -205,7 +205,6 @@ module.exports = {
           local: { $ref: "#/components/schemas/Local" },
           categoria: { type: "string", example: "Projetor" },
           estado: { type: "string", enum: Reporte.ESTADOS },
-          autor: { $ref: "#/components/schemas/AutorResumo" },
           totalVotos: { type: "integer", example: 23, description: "Inclui o voto do autor" },
           jaVotei: {
             type: "boolean",
@@ -226,13 +225,46 @@ module.exports = {
           },
           historico: {
             type: "array",
-            description: "Só vem no detalhe (`GET /api/reportes/{id}`)",
+            description: "Só vem no detalhe e na resposta à mudança de estado, do mais antigo para o mais recente",
             items: { $ref: "#/components/schemas/EntradaHistorico" },
           },
           flags: {
             type: "array",
             description: "Só vem para técnicos: o que a IA achou suspeito ao criar",
             items: { $ref: "#/components/schemas/Flag" },
+          },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+      ReporteCriado: {
+        type: "object",
+        description: "O reporte acabado de criar, só para o seu autor: traz o `autor` e o histórico com quem o criou.",
+        properties: {
+          id: { type: "string" },
+          titulo: { type: "string", example: "Projetor sem HDMI" },
+          descricao: { type: "string", example: "O cabo HDMI da sala não funciona." },
+          foto: { type: "string", format: "uri", description: "Endereço da foto no Cloudinary (só vem se existir)" },
+          local: { $ref: "#/components/schemas/Local" },
+          categoria: { type: "string", example: "Projetor" },
+          estado: {
+            type: "string",
+            enum: ["Em Revisão", "Pendente"],
+            description: "`Pendente` se a IA o aprovou; `Em Revisão` se espera por um técnico",
+          },
+          autor: { $ref: "#/components/schemas/AutorResumo" },
+          totalVotos: { type: "integer", example: 1, description: "Começa com o voto do autor" },
+          historico: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                estado: { type: "string", enum: Reporte.ESTADOS },
+                por: { $ref: "#/components/schemas/AutorResumo" },
+                data: { type: "string", format: "date-time" },
+                nota: { type: "string", example: "Reporte criado" },
+              },
+            },
           },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
@@ -249,7 +281,7 @@ module.exports = {
             minimum: 1,
             maximum: Campus.PISO_MAX - Campus.PISO_MIN + 1,
             description:
-              "Quantos pisos tem o bloco. Num novo contam do R/C (0); ao mudar, acrescentam-se ou removem-se os de cima",
+              `Quantos pisos tem o bloco. Num novo contam do R/C (0), até ${Campus.PISO_MAX + 1}; ao mudar, acrescentam-se ou removem-se os de cima`,
           },
           bloco: { type: "string", example: "A" },
           piso: { type: "integer", example: 2 },
@@ -258,6 +290,7 @@ module.exports = {
       Campus: {
         type: "object",
         properties: {
+          id: { type: "string", example: "campus" },
           categorias: {
             type: "array",
             items: {
@@ -301,7 +334,7 @@ module.exports = {
           estado: { type: "string", enum: Reporte.ESTADOS, description: "O estado para que passou" },
           lida: { type: "boolean" },
           data: { type: "string", format: "date-time" },
-          podeAbrir: { type: "boolean", description: "`false` se o reporte foi rejeitado e não é do utilizador" },
+          podeAbrir: { type: "boolean", description: "`false` se o reporte não é público (rejeitado ou em revisão) e não é do utilizador. Não vem ao marcar como lida" },
         },
       },
       NovoReporte: {
@@ -324,7 +357,7 @@ module.exports = {
           categoria: { type: "string", example: "Projetor" },
           "local[bloco]": { type: "string", example: "A" },
           "local[piso]": { type: "integer" },
-          "local[sala]": { type: "string", example: "A.2.5" },
+          "local[sala]": { type: "string", maxLength: 30, example: "A.2.5" },
           foto: { type: "string", format: "binary", description: "JPG, PNG ou WebP, até 5 MB" },
         },
       },
@@ -353,7 +386,7 @@ module.exports = {
                 type: "object",
                 required: ["nome", "email", "password"],
                 properties: {
-                  nome: { type: "string", example: "Ana Costa" },
+                  nome: { type: "string", minLength: 2, maxLength: 80, example: "Ana Costa" },
                   email: { type: "string", example: "ana@ipvc.pt" },
                   password: { type: "string", minLength: 8, example: "segura123" },
                 },
@@ -468,7 +501,7 @@ module.exports = {
               },
             },
           },
-          400: dadosInvalidos,
+          400: erro("Dados inválidos, palavra-passe atual errada ou nada para atualizar"),
           401: semSessao,
           413: erro("A foto tem mais de 5 MB"),
           502: erro("Não foi possível guardar a foto no Cloudinary"),
@@ -491,7 +524,7 @@ module.exports = {
         },
         responses: {
           204: { description: "Palavra-passe certa" },
-          400: dadosInvalidos,
+          400: erro("Palavra-passe errada"),
           401: semSessao,
         },
       },
@@ -560,9 +593,9 @@ module.exports = {
     "/api/reportes": {
       get: {
         tags: ["Reportes"],
-        summary: "Lista reportes, ordenados por votos",
+        summary: "Lista reportes, com filtros, ordem e paginação",
         description:
-          "Ordenação: mais votos primeiro; em empate, o mais recente primeiro. " +
+          "Por omissão, os mais votados primeiro (em empate, o mais recente); muda-se com `ordem`. " +
           "A lista é anónima (não inclui o `autor`) e não inclui o `historico` (usar o detalhe). " +
           "Os reportes `Em Revisão` e `Rejeitado` não aparecem; só os técnicos os podem pedir, com o filtro `estado`.",
         security: segurancaOpcional,
@@ -592,7 +625,7 @@ module.exports = {
             description: "Reporte criado",
             content: {
               "application/json": {
-                schema: { type: "object", properties: { reporte: { $ref: "#/components/schemas/Reporte" } } },
+                schema: { type: "object", properties: { reporte: { $ref: "#/components/schemas/ReporteCriado" } } },
               },
             },
           },
@@ -629,7 +662,7 @@ module.exports = {
       get: {
         tags: ["Reportes"],
         summary: "Detalhe de um reporte, com o histórico de estados",
-        description: "O reporte é anónimo: não inclui o `autor`. No histórico só vem o nome dos técnicos.",
+        description: "O reporte é anónimo: não inclui o `autor`. No histórico, só os técnicos veem que técnico mudou o estado. Os reportes `Em Revisão` e `Rejeitado` só existem para o autor e para os técnicos (404 para os outros).",
         security: segurancaOpcional,
         parameters: [parametroId("Id do reporte")],
         responses: {
@@ -652,7 +685,7 @@ module.exports = {
         summary: "Reportes abertos no mesmo local e categoria",
         description:
           "Para chamar antes de criar um reporte e sugerir votar num que já existe. " +
-          "Devolve até 5 reportes que não estão `Resolvido`, os mais votados primeiro. " +
+          "Devolve até 5 reportes por resolver (`Pendente` ou `Em Curso`), os mais votados primeiro. " +
           "`sala` é opcional e compara-se sem distinguir maiúsculas.",
         security: segurancaOpcional,
         parameters: [
@@ -807,7 +840,7 @@ module.exports = {
           401: semSessao,
           403: semPermissao,
           404: naoEncontrado,
-          409: erro("A opção já existe"),
+          409: erro("A opção já existe, ou as opções mudaram entretanto"),
         },
       },
     },
@@ -825,7 +858,7 @@ module.exports = {
           401: semSessao,
           403: semPermissao,
           404: naoEncontrado,
-          409: erro("A opção já existe"),
+          409: erro("A opção já existe, ou as opções mudaram entretanto"),
         },
       },
       delete: {
@@ -839,7 +872,7 @@ module.exports = {
           401: semSessao,
           403: semPermissao,
           404: naoEncontrado,
-          409: erro("É a última categoria, o último bloco ou o último piso do bloco"),
+          409: erro("É a última categoria, o último bloco ou o último piso do bloco, ou as opções mudaram entretanto"),
         },
       },
     },

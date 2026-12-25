@@ -1,4 +1,4 @@
-# FixMyCampus · Backend
+# FixMyCampus: Backend
 
 API REST em Node.js + Express, com MongoDB (Mongoose).
 
@@ -53,21 +53,21 @@ Os erros são devolvidos no formato `{ "erro": "mensagem" }`.
 
 | Método | Rota | Acesso | Descrição |
 |---|---|---|---|
-| GET | `/api/reportes` | Público | Lista reportes ordenados por votos (empate: o mais recente primeiro) |
+| GET | `/api/reportes` | Público | Lista reportes com filtros, ordem e paginação. Por omissão, os mais votados primeiro (empate: o mais recente) |
 | GET | `/api/reportes/meus` | Autenticado | Os reportes do utilizador com sessão iniciada (aceita os mesmos filtros) |
 | GET | `/api/reportes/guardados` | Autenticado | Os reportes que o utilizador guardou (aceita os mesmos filtros) |
 | GET | `/api/reportes/semelhantes` | Público | Reportes abertos no mesmo local e categoria (para sugerir votar em vez de duplicar) |
 | GET | `/api/reportes/:id` | Público | Detalhe, com o histórico de estados |
 | POST | `/api/reportes` | Membro | Cria um reporte. O autor é o utilizador autenticado, o estado inicial é `Em Revisão` e começa com 1 voto (o do autor) |
 | POST | `/api/reportes/:id/votos` | Autenticado | "Também me afeta": vota ou, se já votou, retira o voto |
-| PUT / DELETE | `/api/reportes/:id/guardar` | Autenticado | Guarda ou retira o reporte dos guardados do utilizador. Responde `{ guardado }` |
-| PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota opcional. Fica registado no histórico |
+| PUT / DELETE | `/api/reportes/:id/guardar` | Membro (PUT), autenticado (DELETE) | Guarda ou retira o reporte dos guardados do utilizador. Responde `{ guardado }` |
+| PATCH | `/api/reportes/:id/estado` | Técnico | Muda o estado, com nota (obrigatória para voltar atrás). Fica registado no histórico |
 
 Filtros da lista (todos opcionais, combináveis): `?bloco=A`, `?piso=2`, `?estado=Em Revisão|Pendente|Em Curso|Resolvido|Rejeitado`,
 `?categoria=Projetor`. Os blocos, pisos e categorias possíveis vêm de `GET /api/campus`. `estado` e `categoria` podem repetir-se para pedir vários (`?estado=Pendente&estado=Em Curso`). Ordem: `?ordem=votos|recentes|antigos` (por omissão `votos`). Paginação: `?pagina=1&limite=20` (máx. 100).
 A resposta é `{ total, pagina, limite, reportes }`.
 
-**O reporte é anónimo**, como foi dito no pitch: a lista e o detalhe públicas não devolvem o `autor`, e no histórico só aparece o nome de quem é técnico. Para o ecrã "Os meus" usar `/api/reportes/meus`.
+**O reporte é anónimo**, como foi dito no pitch: a lista e o detalhe não devolvem o `autor`. No histórico, o nome do técnico que mudou o estado (`por`) só vem para os técnicos. Só a resposta ao criar traz o `autor`, que é o próprio. Para o ecrã "Os meus" usar `/api/reportes/meus`.
 
 Corpo do `POST` (JSON, sem foto):
 
@@ -98,7 +98,7 @@ Corpo do `POST` (JSON, sem foto):
 - `POST /api/reportes/:id/votos` funciona como um botão: o primeiro pedido vota, o seguinte retira o voto. Responde `{ totalVotos, jaVotei }`.
 - Quem cria o reporte já conta como afetado: o reporte começa com 1 voto e o autor não pode votar nem retirar esse voto (403).
 - Não se vota em reportes `Resolvido` (409). Se o reporte for reaberto, volta a aceitar votos.
-- A lista de quem votou nunca sai da API. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem `jaVotei: true|false` em cada reporte, para o frontend mostrar o botão no estado certo. Sem sessão (ou com um token expirado) o campo não vem.
+- A lista de quem votou nunca sai da API. Com sessão iniciada, a lista, o detalhe e os semelhantes trazem em cada reporte `jaVotei: true|false`, para o frontend mostrar o botão no estado certo, e `meu: true|false`, para o esconder no reporte do próprio. Sem sessão (ou com um token expirado) os campos não vêm.
 
 ### Guardados
 
@@ -106,7 +106,7 @@ Cada utilizador tem a sua lista de guardados e só ele a vê. O número de pesso
 
 ### Estados (só técnicos)
 
-`PATCH /api/reportes/:id/estado` com o corpo `{ "estado": "Em Curso", "nota": "A verificar" }`. A nota é opcional (até 300 caracteres).
+`PATCH /api/reportes/:id/estado` com o corpo `{ "estado": "Em Curso", "nota": "A verificar" }`. A nota tem até 300 caracteres e só é obrigatória para voltar atrás, com o motivo.
 
 | De | Para | Notas |
 |---|---|---|
@@ -114,11 +114,13 @@ Cada utilizador tem a sua lista de guardados e só ele a vê. O número de pesso
 | Em Revisão, Pendente | Rejeitado | O reporte é falso: deixa de ser público |
 | Pendente | Em Curso | |
 | Em Curso | Resolvido | |
-| Resolvido | Em Curso | Reabrir: a nota com o motivo é obrigatória |
+| Resolvido | Em Curso | Reabrir: nota obrigatória |
+| Em Curso | Pendente | Voltar atrás: nota obrigatória |
+| Rejeitado | Em Revisão | Voltar a rever: nota obrigatória |
 
 Um reporte `Em Revisão` ou `Rejeitado` só o veem o autor (em `/meus` e no detalhe) e os técnicos (com `?estado=`); para os outros não existe (404) e não aparece na lista nem nos semelhantes. Os técnicos não criam nem guardam reportes (403).
 
-Qualquer outra mudança (saltar passos, voltar a `Pendente`, repetir o estado) responde 400. Cada mudança fica no `historico` com o estado, o técnico, a data e a nota. A resposta é o detalhe do reporte já atualizado.
+Qualquer outra mudança (saltar passos, repetir o estado, voltar atrás sem motivo) responde 400. Cada mudança fica no `historico` com o estado, o técnico, a data e a nota. A resposta é o detalhe do reporte já atualizado.
 
 ### Notificações
 
@@ -132,7 +134,7 @@ Quando um técnico muda o estado de um reporte, o autor e os membros que o têm 
 
 As novas chegam também em tempo real pelo **Socket.IO** (`src/config/tempoReal.js`), no caminho `/api/socket.io`, com o token da sessão em `auth.token`. O evento é `notificacao` e traz `{ id, reporte, titulo, estado, lida, data, podeAbrir }`.
 
-`podeAbrir` é `false` quando o reporte foi rejeitado e quem recebe não é o autor: fica a saber, mas não pode ver o reporte.
+`podeAbrir` é `false` quando o reporte não é público (rejeitado ou em revisão) e quem recebe não é o autor: fica a saber, mas não pode ver o reporte.
 
 ### Verificação com IA (flags)
 
@@ -171,15 +173,9 @@ fetch("/api/reportes", { method: "POST", headers: { Authorization: `Bearer ${tok
 ```
 
 - Formatos: JPG, PNG ou WebP. Tamanho máximo: 5 MB (`413` se passar). O tipo é confirmado pelo conteúdo do ficheiro, não só pelo que o cliente diz.
-- A foto fica no **Cloudinary** e o reporte guarda só o URL em `foto` (o disco do Render apaga os ficheiros a cada deploy).
+- A foto fica no **Cloudinary** e o reporte guarda só o URL em `foto`.
 - Se os dados do reporte forem inválidos, a foto nem chega a ser enviada. Se o reporte não chegar a ser guardado depois do envio, a foto é apagada.
 - Sem as variáveis `CLOUDINARY_*` no `.env`, o servidor funciona mas os pedidos com foto respondem `503`. Os pedidos sem foto não são afetados.
-
-**Para quem trabalha nas issues seguintes**
-
-- **Votos (#5):** o modelo `Reporte` tem `votos` (lista de ids de utilizadores) e `totalVotos`. Basta fazer `push` em `votos` e `save()`: o `totalVotos` recalcula-se sozinho ao guardar (não funciona com `updateOne`/`findOneAndUpdate`). A lista `votos` nunca sai na API.
-- **Estados (#5):** ao mudar o `estado`, acrescentar uma entrada a `historico` (`{ estado, por, nota }`).
-- **Fotos (#6):** já resolvido: `foto` guarda o URL do Cloudinary (ver "Foto do reporte"). O `fotoId` interno (para apagar a imagem) não sai na API.
 
 ## Documentação (Swagger) e Postman
 
