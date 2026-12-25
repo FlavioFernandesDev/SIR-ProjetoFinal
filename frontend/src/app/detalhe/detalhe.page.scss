@@ -1,7 +1,7 @@
 article {
   max-width: 720px;
   margin: 0 auto;
-  padding-bottom: 56px; /* o fim da página não fica escondido atrás do botão de votar */
+  padding-bottom: 112px; /* o fim da página não fica escondido atrás dos botões, que podem ocupar duas linhas */
 }
 
 /* Número de pessoas que guardaram, encostado ao marcador. */
@@ -11,7 +11,7 @@ article {
   font-weight: 600;
 }
 
-/* Foto inteira, sem cortes (no cartão é cortada a 16:9). */
+/* Foto inteira, sem cortes (no cartão é cortada a 3:4). */
 .foto {
   display: block;
   width: 100%;

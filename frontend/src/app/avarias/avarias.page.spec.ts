@@ -186,11 +186,13 @@ describe('AvariasPage', () => {
     await entrar;
     expect(pagina.opcoesEstado()).toContain('Rejeitado');
     pagina.alternarEstado('Rejeitado');
-    pagina.alternarEstado('Em Curso');
+    pagina.alternarEstado('Pendente'); // tira-o: vem escolhido de início
     TestBed.tick();
     // Também apanha a fila por aprovar e o pedido do login, que este substituiu.
-    const pedido = http.match((p) => p.url === url).find((p) => p.request.params.get('estado') === 'Rejeitado');
-    expect(pedido?.request.params.getAll('estado')).toEqual(['Rejeitado', 'Em Curso']);
+    const pedido = http
+      .match((p) => p.url === url)
+      .find((p) => p.request.params.getAll('estado')?.includes('Rejeitado'));
+    expect(pedido?.request.params.getAll('estado')).toEqual(['Em Curso', 'Rejeitado']);
 
     auth.sair();
     expect((await responder(reportes)).params.getAll('estado')).toEqual(['Em Curso']);
@@ -201,12 +203,13 @@ describe('AvariasPage', () => {
     const pedido = await responder(reportes);
     expect(pedido.params.get('limite')).toBe('100');
     expect(pedido.params.has('categoria')).toBe(false);
+    expect(pedido.params.getAll('estado')).toEqual(['Pendente', 'Em Curso']); // as resolvidas não aparecem
     expect(titulos()).toEqual(['Ar condicionado não arrefece', 'Projetor sem cabo HDMI', 'Wi-Fi lento']);
     expect(el().querySelector('.varias')).toBeNull(); // só para técnicos
     expect(el().textContent).toContain('3 avarias');
   });
 
-  it('os filtros e a ordem vão para a API, e limpar volta a pedir tudo', async () => {
+  it('os filtros e a ordem vão para a API, e limpar volta aos filtros iniciais', async () => {
     const pagina = fixture.componentInstance as unknown as {
       alternarCategoria(c: string): void;
       alternarEstado(e: string): void;
@@ -217,18 +220,27 @@ describe('AvariasPage', () => {
     pagina.alternarCategoria('Projetor');
     pagina.alternarCategoria('Wi-Fi');
     pagina.alternarEstado('Em Curso');
+    pagina.alternarEstado('Resolvido');
     pagina.ordem.set('recentes');
     const { params } = await responder([reportes[1]]);
     expect(params.getAll('categoria')).toEqual(['Projetor', 'Wi-Fi']);
-    expect(params.getAll('estado')).toEqual(['Em Curso']);
+    expect(params.getAll('estado')).toEqual(['Pendente', 'Resolvido']);
     expect(params.get('ordem')).toBe('recentes');
-    expect(el().querySelector('#avarias-filtrar ion-badge')?.textContent).toBe('3');
+    expect(el().querySelector('#avarias-filtrar ion-badge')?.textContent).toBe('4');
 
     pagina.alternarCategoria('Wi-Fi'); // outra vez tira-o
     expect((await responder([reportes[1]])).params.getAll('categoria')).toEqual(['Projetor']);
     pagina.limparFiltros();
-    expect((await responder(reportes)).params.has('categoria')).toBe(false);
-    expect(el().querySelector('#avarias-filtrar ion-badge')).toBeNull();
+    const limpo = await responder(reportes);
+    expect(limpo.params.has('categoria')).toBe(false);
+    expect(limpo.params.getAll('estado')).toEqual(['Pendente', 'Em Curso']);
+    expect(el().querySelector('#avarias-filtrar ion-badge')?.textContent).toBe('2');
+  });
+
+  it('sem avarias por resolver diz onde estão as resolvidas', async () => {
+    await responder([]);
+    expect(el().textContent).toContain('Não há avarias por resolver');
+    expect(el().textContent).toContain('escolhe Resolvido em Filtrar');
   });
 
   it('a pesquisa filtra por título, sala e sem ligar a acentos', async () => {

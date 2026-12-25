@@ -85,7 +85,7 @@
             </ion-list>
           </ion-content>
           <ion-footer>
-            <ion-button fill="clear" expand="block" [disabled]="numeroFiltros() === 0" (click)="limparEscolhas()">
+            <ion-button fill="clear" expand="block" [disabled]="!filtrosMudados()" (click)="limparEscolhas()">
               {{ 'avarias.limparFiltros' | translate }}
             </ion-button>
           </ion-footer>

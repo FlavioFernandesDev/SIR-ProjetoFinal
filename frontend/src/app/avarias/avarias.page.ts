@@ -40,6 +40,9 @@ import { seguinte } from '../shared/mudar-estado.component';
 import { ReporteCardComponent } from './reporte-card.component';
 import { ReporteEsqueletoComponent } from './reporte-esqueleto.component';
 
+/** Os estados que a lista mostra ao abrir: as resolvidas só aparecem a quem as pedir no filtro. */
+const ESTADOS_INICIAIS: readonly Estado[] = ['Pendente', 'Em Curso'];
+
 @Component({
   selector: 'app-avarias',
   templateUrl: 'avarias.page.html',
@@ -86,7 +89,7 @@ export class AvariasPage {
   protected readonly ordens = ORDENS;
   protected readonly esqueletos = [1, 2, 3, 4, 5, 6];
 
-  /** Os filtros e a ordem são feitos pela API. Sem nada escolhido mostra tudo. */
+  /** Os filtros e a ordem são feitos pela API. Sem nenhum estado escolhido mostra todos, menos os por aprovar e os rejeitados. */
   protected readonly categorias = linkedSignal<readonly string[], readonly string[]>({
     source: this.opcoesCategoria,
     // Um técnico pode ter mudado as categorias: as que já não existem saem do filtro, senão a API recusava o pedido.
@@ -96,13 +99,26 @@ export class AvariasPage {
       return validas.length === escolhidas.length ? escolhidas : validas; // a mesma lista não volta a fazer o pedido
     },
   });
-  /** Ao sair da conta de técnico perde-se o filtro que só ele pode usar, senão a API recusava o pedido. */
+  /**
+   * Começa só com as avarias por resolver. Ao sair da conta de técnico perde-se o filtro que só ele pode usar,
+   * senão a API recusava o pedido.
+   */
   protected readonly estados = linkedSignal<Estado[], readonly Estado[]>({
     source: this.opcoesEstado,
-    computation: (opcoes, anterior) => (anterior?.value ?? []).filter((e) => opcoes.includes(e)),
+    computation: (opcoes, anterior) => {
+      if (!anterior) return ESTADOS_INICIAIS;
+      const validos = anterior.value.filter((e) => opcoes.includes(e));
+      return validos.length || !anterior.value.length ? validos : ESTADOS_INICIAIS;
+    },
   });
   protected readonly ordem = signal<Ordem>('votos');
   protected readonly numeroFiltros = computed(() => this.categorias().length + this.estados().length);
+  private readonly estadosIniciais = computed(
+    () =>
+      this.estados().length === ESTADOS_INICIAIS.length && ESTADOS_INICIAIS.every((e) => this.estados().includes(e)),
+  );
+  /** Se os filtros são diferentes dos iniciais, e por isso há o que limpar. */
+  protected readonly filtrosMudados = computed(() => this.categorias().length > 0 || !this.estadosIniciais());
 
   /** Pesquisa por texto: a API ainda não a tem, por isso é feita aqui sobre os reportes recebidos. */
   protected readonly pesquisa = inject(PesquisaService).termo;
@@ -152,7 +168,7 @@ export class AvariasPage {
       : [],
   );
 
-  protected readonly temFiltros = computed(() => this.numeroFiltros() > 0 || this.pesquisa().trim() !== '');
+  protected readonly temFiltros = computed(() => this.filtrosMudados() || this.pesquisa().trim() !== '');
 
   protected readonly resumo = computed(() => {
     const n = this.reportes().length;
@@ -194,9 +210,10 @@ export class AvariasPage {
     this.estados.update((lista) => alternar(lista, estado));
   }
 
+  /** Volta aos filtros iniciais. */
   protected limparEscolhas(): void {
     this.categorias.update((lista) => (lista.length ? [] : lista)); // já vazia: não volta a pedir a lista
-    this.estados.update((lista) => (lista.length ? [] : lista));
+    if (!this.estadosIniciais()) this.estados.set(ESTADOS_INICIAIS);
   }
 
   protected pesquisar(evento: CustomEvent<{ value?: string | null }>): void {

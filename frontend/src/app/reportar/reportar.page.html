@@ -209,6 +209,7 @@
               <h3>{{ r.titulo }}</h3>
               <ion-note>{{ textoLocal(r.local, idioma.t) }}, {{ idioma.plural('afetados', r.totalVotos) }}</ion-note>
             </ion-label>
+            @if (!r.meu) {
             <ion-button
               slot="end"
               size="small"
@@ -218,6 +219,7 @@
             >
               {{ (r.jaVotei ? 'reportar.votaste' : 'reportar.tambemMeAfeta') | translate }}
             </ion-button>
+            }
           </ion-item>
           }
         </ion-list>
