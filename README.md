@@ -135,12 +135,11 @@ frontend/
     ├── core/           serviços, guards e modelos
     ├── shared/         componentes reutilizados
     └── i18n/           textos em português, inglês e francês
-docs/                   enunciado, materiais da UC e pitch
 ```
 
 ### API
 
-A documentação interativa (Swagger) está em [fixmycampus.siano.me/api-docs](https://fixmycampus.siano.me/api-docs/). Para usar no Postman, importa [`/api-docs.json`](https://fixmycampus.siano.me/api-docs.json). As rotas e as regras estão explicadas em [`backend/README.md`](backend/README.md).
+A documentação interativa (Swagger) está em [fixmycampus.siano.me/api-docs](https://fixmycampus.siano.me/api-docs/). Para usar no Postman, importa [`/api-docs.json`](https://fixmycampus.siano.me/api-docs.json).
 
 ## Correr localmente
 
@@ -192,9 +191,3 @@ As palavras-passe e chaves nunca vão para o repositório.
 - Uma branch por issue (`feature/<número>-<nome>`), com `Closes #<número>` na descrição do Pull Request.
 - Os Pull Requests vão para `dev`; no fim de cada sprint, `dev` passa para `master`.
 - Cada um faz merge do próprio PR quando os testes passam. Se mexer em código partilhado (modelos, autenticação, `app.js`), pede antes uma review.
-
-## Documentação do projeto
-
-- [Enunciado oficial](docs/moodle/SIR_2026_27_Enunciado_Geral_e_Fases.pdf): requisitos e fases
-- [Contexto da UC](docs/moodle/CONTEXTO_MOODLE.md): prazos, anúncios e avaliações
-- [Pitch da Fase 1](docs/pitch/FixMyCampus-Pitch-G07-v3.pdf), apresentado a 9 de novembro de 2026, e a [análise e guião](docs/pitch/ANALISE_E_DECK_V3.md)
