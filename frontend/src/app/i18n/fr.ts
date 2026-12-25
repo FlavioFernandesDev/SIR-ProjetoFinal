@@ -105,6 +105,7 @@ export const fr: Textos = {
     nadaPorAprovar: 'Rien à approuver',
     nadaPorAprovarTexto: 'Quand un signalement semble suspect, il apparaît ici.',
     nota: 'Note (facultatif)',
+    motivo: 'Motif (obligatoire)',
     acoes: 'Actions : {{titulo}}',
     passarA: 'Passer à {{estado}}',
     selecionar: 'Sélectionner : {{titulo}}',
@@ -124,6 +125,17 @@ export const fr: Textos = {
       botao: 'Marquer comme résolue',
       titulo: 'Marquer cette panne comme résolue ?',
       feito: 'Panne résolue.',
+    },
+    reabrir: { botao: 'Rouvrir', titulo: 'Rouvrir cette panne ?', feito: 'Panne rouverte.' },
+    voltar: {
+      botao: 'Remettre : En attente',
+      titulo: 'Remettre cette panne à l’état « En attente » ?',
+      feito: 'La panne est revenue à l’état « En attente ».',
+    },
+    rever: {
+      botao: 'Réexaminer',
+      titulo: 'Remettre ce signalement en révision ?',
+      feito: 'Le signalement est revenu dans la liste à approuver.',
     },
   },
   flags: {

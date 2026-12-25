@@ -754,8 +754,8 @@ module.exports = {
         tags: ["Reportes"],
         summary: "Muda o estado de um reporte (só técnicos)",
         description:
-          "Mudanças permitidas: Em Revisão → Pendente (aprovar), Em Revisão ou Pendente → Rejeitado, Pendente → Em Curso, Em Curso → Resolvido e Resolvido → Em Curso (reabrir). " +
-          "Para reabrir, a `nota` com o motivo é obrigatória. Cada mudança fica registada no histórico.",
+          "Mudanças permitidas: Em Revisão → Pendente (aprovar), Em Revisão ou Pendente → Rejeitado, Pendente → Em Curso e Em Curso → Resolvido. " +
+          "Para voltar atrás: Resolvido → Em Curso (reabrir), Em Curso → Pendente e Rejeitado → Em Revisão. Nestas, a `nota` com o motivo é obrigatória. Cada mudança fica registada no histórico.",
         security: seguranca,
         parameters: [parametroId("Id do reporte")],
         requestBody: {
@@ -775,7 +775,7 @@ module.exports = {
         },
         responses: {
           200: respostaReporte("Reporte com o estado e o histórico atualizados"),
-          400: erro("Estado inválido, mudança não permitida ou falta o motivo para reabrir"),
+          400: erro("Estado inválido, mudança não permitida ou falta o motivo para voltar atrás"),
           401: semSessao,
           403: semPermissao,
           404: naoEncontrado,

@@ -16,6 +16,7 @@ import { AprovarPage } from './aprovar.page';
 describe('aprovar e mudar o estado', () => {
   let http: HttpTestingController;
   const toast = vi.fn();
+  let alerta: { buttons: { role?: string; handler?: (valores: { nota?: string }) => boolean }[] };
   let resposta: { role: string; data?: { values: { nota: string } } };
 
   beforeEach(() => {
@@ -34,7 +35,12 @@ describe('aprovar e mudar o estado', () => {
         },
         {
           provide: AlertController,
-          useValue: { create: () => ({ present: () => undefined, onDidDismiss: async () => resposta }) },
+          useValue: {
+            create: (opcoes: typeof alerta) => {
+              alerta = opcoes;
+              return { present: () => undefined, onDidDismiss: async () => resposta };
+            },
+          },
         },
       ],
     });
@@ -117,8 +123,34 @@ describe('aprovar e mudar o estado', () => {
       expect(pedido.request.body).toEqual({ estado: para, nota: 'Cabo trocado' });
       pedido.flush({ reporte: reporteFalso({ estado: para }) });
     }
-    expect(botaoPara('Resolvido')).toBeNull();
-    expect(botaoPara('Rejeitado')).toBeNull();
+  });
+
+  it('voltar atrás envia o motivo, e o alerta não fecha sem ele', async () => {
+    resposta = { role: 'confirm', data: { values: { nota: 'Foi engano' } } };
+    for (const [de, texto, para] of [
+      ['Em Curso', 'Voltar a Pendente', 'Pendente'],
+      ['Resolvido', 'Reabrir', 'Em Curso'],
+      ['Rejeitado', 'Voltar a rever', 'Em Revisão'],
+    ] as const) {
+      const fixture = TestBed.createComponent(MudarEstadoComponent);
+      fixture.componentRef.setInput('reporte', reporteFalso({ id: '5', estado: de }));
+      fixture.detectChanges();
+      const botoes = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('ion-button'));
+      botoes.find((b) => b.textContent?.trim() === texto)!.click();
+      await new Promise((r) => setTimeout(r));
+      const confirmar = alerta.buttons.find((b) => b.role === 'confirm')!.handler!;
+      expect(confirmar({ nota: '  ' })).toBe(false);
+      expect(confirmar({ nota: 'Foi engano' })).toBe(true);
+      const pedido = http.expectOne((p) => p.method === 'PATCH');
+      expect(pedido.request.body).toEqual({ estado: para, nota: 'Foi engano' });
+      pedido.flush({ reporte: reporteFalso({ estado: para }) });
+    }
+
+    // Nos outros passos a nota continua a ser opcional.
+    botaoPara('Pendente')!.click();
+    await new Promise((r) => setTimeout(r));
+    expect(alerta.buttons.find((b) => b.role === 'confirm')!.handler!({ nota: '' })).toBe(true);
+    http.expectOne((p) => p.method === 'PATCH').flush({ reporte: reporteFalso({ estado: 'Em Curso' }) });
   });
 
   it('no menu do cartão mostra as ações de cada estado e envia a escolhida', async () => {
@@ -134,8 +166,9 @@ describe('aprovar e mudar o estado', () => {
     };
     const textos = (itens: HTMLElement[]) => itens.map((i) => i.textContent?.trim());
 
-    expect(textos(await abrir('Em Curso'))).toEqual(['Passar a Resolvido']);
-    expect(await abrir('Resolvido')).toEqual([]);
+    expect(textos(await abrir('Em Curso'))).toEqual(['Passar a Resolvido', 'Voltar a Pendente']);
+    expect(textos(await abrir('Resolvido'))).toEqual(['Reabrir']);
+    expect(textos(await abrir('Rejeitado'))).toEqual(['Voltar a rever']);
 
     const itens = await abrir('Pendente');
     expect(textos(itens)).toEqual(['Passar a Em Curso', 'Rejeitar']);

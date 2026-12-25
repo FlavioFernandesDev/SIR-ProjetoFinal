@@ -103,6 +103,7 @@ export const pt = {
     nadaPorAprovar: 'Nada por aprovar',
     nadaPorAprovarTexto: 'Quando um reporte parecer suspeito, aparece aqui.',
     nota: 'Nota (opcional)',
+    motivo: 'Motivo (obrigatório)',
     acoes: 'Ações: {{titulo}}',
     passarA: 'Passar a {{estado}}',
     selecionar: 'Selecionar: {{titulo}}',
@@ -122,6 +123,17 @@ export const pt = {
       botao: 'Marcar como resolvida',
       titulo: 'Marcar esta avaria como resolvida?',
       feito: 'Avaria resolvida.',
+    },
+    reabrir: { botao: 'Reabrir', titulo: 'Reabrir esta avaria?', feito: 'Avaria reaberta.' },
+    voltar: {
+      botao: 'Voltar a Pendente',
+      titulo: 'Voltar a pôr esta avaria em Pendente?',
+      feito: 'A avaria voltou a Pendente.',
+    },
+    rever: {
+      botao: 'Voltar a rever',
+      titulo: 'Voltar a pôr este reporte em revisão?',
+      feito: 'O reporte voltou à lista por aprovar.',
     },
   },
   flags: {

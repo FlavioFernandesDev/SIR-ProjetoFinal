@@ -88,9 +88,11 @@ stateDiagram-v2
     Pendente --> Rejeitado: reporte falso
     Curso --> Resolvido: técnico termina
     Resolvido --> Curso: reabrir, com motivo
+    Curso --> Pendente: voltar atrás, com motivo
+    Rejeitado --> Revisao: voltar a rever, com motivo
 ```
 
-Os reportes em revisão ou rejeitados só são visíveis para quem os criou e para os técnicos. Reabrir uma avaria resolvida só é possível pela API, por enquanto.
+Os reportes em revisão ou rejeitados só são visíveis para quem os criou e para os técnicos. Para voltar atrás, o técnico tem de indicar o motivo, que fica no histórico.
 
 ## Arquitetura
 

@@ -340,15 +340,16 @@ async function votar(req, res) {
 }
 
 // Mudanças de estado permitidas. Em Revisão → Pendente é aprovar (o reporte passa a público);
-// Resolvido → Em Curso é reabrir (a avaria voltou). Rejeitar também se pode a partir de Pendente,
-// para o caso de a IA ter aprovado um reporte falso.
+// Rejeitar também se pode a partir de Pendente, para o caso de a IA ter aprovado um reporte falso.
 const TRANSICOES = {
   "Em Revisão": ["Pendente", "Rejeitado"],
   Pendente: ["Em Curso", "Rejeitado"],
-  "Em Curso": ["Resolvido"],
+  "Em Curso": ["Resolvido", "Pendente"],
   Resolvido: ["Em Curso"],
-  Rejeitado: [],
+  Rejeitado: ["Em Revisão"],
 };
+// As que voltam atrás (a avaria voltou, ou foi engano) exigem o motivo na nota.
+const RECUOS = { "Em Curso": "Pendente", Resolvido: "Em Curso", Rejeitado: "Em Revisão" };
 const NOTA_MAXIMA = 300;
 
 // Só técnicos (a rota usa exigirPerfil("tecnico")).
@@ -377,9 +378,8 @@ async function mudarEstado(req, res) {
   if (!TRANSICOES[atual].includes(estado)) {
     throw new ErroApi(400, `Não é possível passar de ${atual} para ${estado}`);
   }
-  const reabrir = atual === "Resolvido";
-  if (reabrir && !nota) {
-    throw new ErroApi(400, "Indique na nota o motivo para reabrir o reporte");
+  if (RECUOS[atual] === estado && !nota) {
+    throw new ErroApi(400, `Indique na nota o motivo para voltar a ${estado}`);
   }
 
   // O filtro pelo estado atual impede que dois técnicos mudem o mesmo reporte ao mesmo tempo

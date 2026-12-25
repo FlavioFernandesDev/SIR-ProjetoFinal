@@ -104,6 +104,7 @@ export const en: Textos = {
     nadaPorAprovar: 'Nothing to approve',
     nadaPorAprovarTexto: 'When a report looks suspicious, it shows up here.',
     nota: 'Note (optional)',
+    motivo: 'Reason (required)',
     acoes: 'Actions: {{titulo}}',
     passarA: 'Move to {{estado}}',
     selecionar: 'Select: {{titulo}}',
@@ -120,6 +121,17 @@ export const en: Textos = {
     rejeitar: { botao: 'Reject', titulo: 'Reject this report?', feito: 'Report rejected.' },
     comecar: { botao: 'Start', titulo: 'Start working on this issue?', feito: 'The issue is in progress.' },
     resolver: { botao: 'Mark as resolved', titulo: 'Mark this issue as resolved?', feito: 'Issue resolved.' },
+    reabrir: { botao: 'Reopen', titulo: 'Reopen this issue?', feito: 'Issue reopened.' },
+    voltar: {
+      botao: 'Back to Pending',
+      titulo: 'Move this issue back to Pending?',
+      feito: 'The issue is back to Pending.',
+    },
+    rever: {
+      botao: 'Review again',
+      titulo: 'Send this report back for review?',
+      feito: 'The report is back in the list to approve.',
+    },
   },
   flags: {
     titulo: 'Reasons for suspicion',
