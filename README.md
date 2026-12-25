@@ -55,13 +55,13 @@ São partilhadas por todos: não mudes a palavra-passe nem o perfil destas conta
 
 ### Os estados de uma avaria
 
-| Estado | O que significa | Quem vê | Pode passar a | Pode voltar a (com motivo) |
-|---|---|---|---|---|
-| **Em Revisão** | Espera pela decisão de um técnico | Autor e técnicos | Pendente, Rejeitado | |
-| **Pendente** | Aprovada, à espera de ser tratada | Todos | Em Curso, Rejeitado | |
-| **Em Curso** | Um técnico está a tratar dela | Todos | Resolvido | Pendente |
-| **Resolvido** | Está arranjada e já não aceita votos | Todos | | Em Curso |
-| **Rejeitado** | Um técnico viu que o reporte era falso | Autor e técnicos | | Em Revisão |
+| Estado         | O que significa                        | Quem vê          | Pode passar a       | Pode voltar a (com motivo) |
+| -------------- | -------------------------------------- | ---------------- | ------------------- | -------------------------- |
+| **Em Revisão** | Espera pela decisão de um técnico      | Autor e técnicos | Pendente, Rejeitado |                            |
+| **Pendente**   | Aprovada, à espera de ser tratada      | Todos            | Em Curso, Rejeitado |                            |
+| **Em Curso**   | Um técnico está a tratar dela          | Todos            | Resolvido           | Pendente                   |
+| **Resolvido**  | Está arranjada e já não aceita votos   | Todos            |                     | Em Curso                   |
+| **Rejeitado**  | Um técnico viu que o reporte era falso | Autor e técnicos |                     | Em Revisão                 |
 
 Os reportes em revisão ou rejeitados só são visíveis para quem os criou e para os técnicos. Para voltar atrás, o técnico tem de indicar o motivo, que fica no histórico.
 
